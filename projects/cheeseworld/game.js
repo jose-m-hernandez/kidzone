@@ -4,6 +4,7 @@ const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
 const scoreDisplay = document.getElementById('score');
 const levelDisplay = document.getElementById('level');
+const levelPrefix = document.getElementById('levelPrefix');
 const powerUpDisplay = document.getElementById('powerUpDisplay');
 const touchControls = document.querySelectorAll('[data-control]');
 
@@ -466,12 +467,22 @@ function startLevel(levelNum) {
 // A made level plays on its own; the seeded run waits where it was.
 let seededRun = null;
 
-function loadCustomLevel(level) {
+// The header for a made level: "My level N" for a saved one (N counts from 1,
+// the row in My levels), "New level" for one that is not saved yet.
+// A saved level with a name reads "My level N · Name".
+function setLevelNumber(number, name) {
+    levelPrefix.hidden = true;
+    levelDisplay.textContent = Number.isInteger(number) && number > 0
+        ? 'My level ' + number + (name ? ' \u00b7 ' + name : '')
+        : 'New level';
+}
+
+function loadCustomLevel(level, number) {
     if (game.mode === 'seeded') seededRun = { score: game.score, level: game.level };
     game.mode = 'custom';
     game.score = 0;
     scoreDisplay.textContent = game.score;
-    levelDisplay.textContent = level.name || 'Mine';
+    setLevelNumber(number, level.name);
     applyLevelData(level);
 }
 
@@ -483,6 +494,7 @@ function startSeededRun() {
     }
     game.mode = 'seeded';
     scoreDisplay.textContent = game.score;
+    levelPrefix.hidden = false;
     levelDisplay.textContent = seededLevelName(game.level);
     startLevel(game.level);
 }
@@ -1688,6 +1700,7 @@ document.addEventListener('visibilitychange', () => {
 
 window.cheeseworldGame = {
     loadCustomLevel,
+    setLevelNumber,
     startSeededRun,
     validateLevel,
     withName,
