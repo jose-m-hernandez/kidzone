@@ -2,7 +2,7 @@
 
 Status: QUEUED. Dispatch to xo after the CTO reviews the running task (spawn test plus
 height bar).
-Builds on: `docs/plans/2026-09-12-melon-smash-lab-step-1.md`. That plan's invariants hold
+Builds on: `plans/2026-09-12-melon-smash-lab-step-1.md`. That plan's invariants hold
 except where this file replaces them.
 Branch: `feature/melon-smash-lab`, primary checkout. Language: JavaScript (ES modules).
 
@@ -29,7 +29,7 @@ rename is free now. The CTO has already renamed the branch to `feature/splat-lab
 - **Index:** regenerate `projects/index.json` with the index script.
 - **Verify before §1:** all node tests, Playwright and `check.mjs` pass unchanged, and
   `grep -ri "melon-smash\|melon smash" projects tests` returns nothing.
-- **Leave alone:** docs file names under `docs/plans/` and `docs/decisions/`. Those are
+- **Leave alone:** docs file names under `plans/` and `docs/decisions/`. Those are
   dated history.
 
 All later sections of this plan use the new paths: read `projects/melon-smash-lab/` as
