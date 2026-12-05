@@ -1495,6 +1495,84 @@ test.describe("two saved levels that look the same", () => {
     await deleteRow(page, 2);
     expect(await storedLevels(page)).toEqual([A, B]);
   });
+
+  test("Edit on row 1 of [A, A] changes row 1 and leaves row 2", async ({ page }) => {
+    await putSaved(page, [A, A]);
+    await page.getByRole("button", { name: "My levels" }).first().click();
+    await rowButton(page, 0, "Edit").click();
+    await tool(page, "cheese");
+    await tapCanvas(page, 200, 440);
+    await page.getByRole("button", { name: "Save" }).click();
+    await expect(status(page)).toContainText("Saved as");
+    const stored = await storedLevels(page);
+    expect(stored).toHaveLength(2);
+    expect(stored[0].cheeses).toHaveLength(2);
+    expect(stored[1]).toEqual(A);
+  });
+
+  for (const [row, others] of [[2, [0, 1]], [0, [1, 2]]]) {
+    test(`Edit on row ${row + 1} of [A, B, A] changes row ${row + 1} only`, async ({ page }) => {
+      const list = [A, B, A];
+      await putSaved(page, list);
+      await page.getByRole("button", { name: "My levels" }).first().click();
+      await rowButton(page, row, "Edit").click();
+      await tool(page, "cheese");
+      await tapCanvas(page, 200, 440);
+      await page.getByRole("button", { name: "Save" }).click();
+      await expect(status(page)).toContainText("Saved as");
+      const stored = await storedLevels(page);
+      expect(stored).toHaveLength(3);
+      expect(stored[row].cheeses).toHaveLength(2);
+      for (const other of others) expect(stored[other]).toEqual(list[other]);
+    });
+  }
+
+  test("Delete on row 1 of [A, B, A] removes row 1", async ({ page }) => {
+    await putSaved(page, [A, B, A]);
+    await page.getByRole("button", { name: "My levels" }).first().click();
+    await deleteRow(page, 0);
+    expect(await storedLevels(page)).toEqual([B, A]);
+  });
+
+  test("Delete on row 2 of [A, A] leaves one copy", async ({ page }) => {
+    await putSaved(page, [A, A]);
+    await page.getByRole("button", { name: "My levels" }).first().click();
+    await deleteRow(page, 1);
+    expect(await storedLevels(page)).toEqual([A]);
+  });
+
+  // Edit a row without changing it, go back to the list, delete rows, then open Make a level.
+  async function editThenDelete(page, saved, editRow, deleteRows) {
+    await putSaved(page, saved);
+    await page.getByRole("button", { name: "My levels" }).first().click();
+    await rowButton(page, editRow, "Edit").click();
+    await page.getByRole("button", { name: "Done" }).click();
+    await page.getByRole("button", { name: "My levels" }).first().click();
+    for (const row of deleteRows) await deleteRow(page, row);
+    await page.getByRole("button", { name: "Back" }).click();
+    await page.getByRole("button", { name: "Make a level" }).click();
+  }
+
+  const OTHER_COPY_CASES = [
+    ["[A, A], edit row 2, delete row 1", [A, A], 1, [0]],
+    ["[A, A], edit row 1, delete row 2", [A, A], 0, [1]],
+    ["[A, B, A], edit row 3, delete row 1", [A, B, A], 2, [0]],
+    ["[A, A, A], edit row 3, delete row 1 twice", [A, A, A], 2, [0, 0]],
+  ];
+  for (const [title, saved, editRow, deleteRows] of OTHER_COPY_CASES) {
+    test(`deleting another copy of the level you are editing does not lose the edit: ${title}`, async ({ page }) => {
+      await editThenDelete(page, saved, editRow, deleteRows);
+      expect((await state(page)).cheeses).toHaveLength(0);
+    });
+  }
+
+  test("deleting the very row you are editing, among copies, still starts a new copy on Save", async ({ page }) => {
+    await editThenDelete(page, [A, A], 1, [1]);
+    expect((await state(page)).cheeses).toHaveLength(1);
+    await page.getByRole("button", { name: "Save" }).click();
+    await expect(status(page)).toContainText("Saved as");
+    expect(await storedLevels(page)).toEqual([A, A]);
+  });
 });
 
 test.describe("leaving with unsaved work", () => {

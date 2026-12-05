@@ -456,13 +456,18 @@
         const latest = readSaved();
         const slot = indexOfLevel(latest, json, index);
         if (slot < 0) return showList('That level is already gone.');
+        // The row being edited, found before the list changes (-1 when there is none).
+        const editing = editingOriginal === null ? -1 : indexOfLevel(latest, editingOriginal, editingIndex);
         // Write a copy first; the list only changes once the write has worked.
         const remaining = latest.filter((item, at) => at !== slot);
         if (!writeSaved(remaining)) return say(NO_SAVE);
         saved = remaining;
-        if (json === editingOriginal) {
+        // Only deleting the edited row itself ends the edit; a row above it moves it up one.
+        if (editing === slot) {
             editingOriginal = null;
             editingIndex = null;
+        } else if (editing >= 0) {
+            editingIndex = slot < editing ? editing - 1 : editing;
         }
         showList();
     }
