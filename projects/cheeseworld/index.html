@@ -121,10 +121,31 @@
             color: #fff6b0;
             font-size: 16px;
         }
-        /* The pinned status bar covers the bottom of the screen in edit view: leave room under the last button,
-           and let anything scrolled into view stop above the bar. */
+        /* In edit view the status bar sits directly under the canvas and pins to the bottom of the screen
+           only when the canvas runs past the fold (short screens). Leave room under the last button,
+           and let anything scrolled into view stop above a pinned bar. */
         html {
             scroll-padding-bottom: 80px;
+        }
+        body[data-view="edit"] #gameContainer {
+            display: flex;
+            flex-direction: column;
+        }
+        body[data-view="edit"] #gameContainer > * {
+            order: 2;
+        }
+        body[data-view="edit"] #gameContainer > h1,
+        body[data-view="edit"] #ui,
+        body[data-view="edit"] #gameCanvas {
+            order: 0;
+        }
+        /* The flex column shrinks #ui to its content when its auto side margins apply; span the container again. */
+        body[data-view="edit"] #ui {
+            width: 100%;
+            box-sizing: border-box;
+        }
+        body[data-view="edit"] #editorStatus {
+            order: 1;
         }
         body[data-view="edit"] .editor-grid {
             padding-bottom: 12px;
