@@ -1329,7 +1329,7 @@ test("a saved level gets a generated name that shows everywhere and survives a r
   await expect(status(page)).toHaveText(`Tap Delete again to remove ${name}.`);
   // Play shows it in the HUD.
   await rowButton(page, 0, "Play").click();
-  await expect(page.locator("#level")).toHaveText(name);
+  await expect(page.locator("#level")).toHaveText(`My level 1 \u00b7 ${name}`);
   // Edit and re-save: the same name.
   await page.getByRole("button", { name: "Edit" }).first().click();
   await tool(page, "cheese");
@@ -1658,4 +1658,49 @@ test("walking off the edge of a wheel moves no further sideways than a normal st
   await page.keyboard.up("ArrowRight");
   expect(result.speed).toBe(5);
   expect(result.widest).toBeLessThanOrEqual(result.speed + 0.5);
+});
+
+test("the header names the open level: My level N in play and edit, New level when unsaved", async ({ page }) => {
+  await putSaved(page, [level(), level({ cheeses: [{ x: 500, y: 430 }] })]);
+  const header = page.locator("#level");
+  const prefix = page.locator("#levelPrefix");
+  await page.getByRole("button", { name: "My levels" }).first().click();
+  const names = await page.locator("#levelList li .level-name").allInnerTexts();
+  expect(names).toHaveLength(2);
+  for (const row of [0, 1]) {
+    const n = `${row + 1} \u00b7 ${names[row]}`;
+    await rowButton(page, row, "Play").click();
+    await expect(page.locator("body")).toHaveAttribute("data-view", "play-custom");
+    await expect(header).toHaveText(`My level ${n}`);
+    await expect(prefix).toBeHidden();
+    await page.getByRole("button", { name: "Edit" }).first().click();
+    await expect(page.locator("body")).toHaveAttribute("data-view", "edit");
+    await expect(header).toHaveText(`My level ${n}`);
+    await page.getByRole("button", { name: "Play" }).click();
+    await expect(header).toHaveText(`My level ${n}`);
+    await page.getByRole("button", { name: "My levels" }).first().click();
+    await rowButton(page, row, "Edit").click();
+    await expect(page.locator("body")).toHaveAttribute("data-view", "edit");
+    await expect(header).toHaveText(`My level ${n}`);
+    await page.getByRole("button", { name: "Done" }).click();
+    await page.getByRole("button", { name: "My levels" }).first().click();
+  }
+});
+
+test("an unsaved new level reads New level, then My level N once saved, and the seeded header comes back", async ({ page }) => {
+  const header = page.locator("#level");
+  const seeded = await header.innerText();
+  await putSaved(page, [level()]);
+  await buildSmallLevel(page);
+  await expect(header).toHaveText("New level");
+  await page.getByRole("button", { name: "Play" }).click();
+  await expect(header).toHaveText("New level");
+  await page.getByRole("button", { name: "Edit" }).first().click();
+  await expect(header).toHaveText("New level");
+  await page.getByRole("button", { name: "Save" }).click();
+  const savedName = (await status(page).innerText()).match(/Saved as (.+?)\. /)[1];
+  await expect(header).toHaveText(`My level 2 \u00b7 ${savedName}`);
+  await page.getByRole("button", { name: "Done" }).click();
+  await expect(page.locator("#levelPrefix")).toBeVisible();
+  await expect(header).toHaveText(seeded);
 });

@@ -85,7 +85,7 @@
     }
 
     function refresh(message) {
-        cw.loadCustomLevel(serialize(draft));
+        cw.loadCustomLevel(serialize(draft), editingIndex === null ? null : editingIndex + 1);
         game.running = false;
         say(message);
     }
@@ -103,7 +103,7 @@
 
     function playLevel(level, original, index) {
         playing = { level, original, index: index === undefined ? null : index };
-        cw.loadCustomLevel(level);
+        cw.loadCustomLevel(level, playing.index === null ? null : playing.index + 1);
         setView('play-custom');
         say('');
     }
@@ -371,6 +371,7 @@
         editingOriginal = JSON.stringify(level);
         editingIndex = slot;
         draft.name = level.name;
+        cw.setLevelNumber(slot + 1, level.name);
         say('Saved as ' + level.name + '.');
     }
 
