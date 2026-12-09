@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="344" viewBox="0 0 720 344" role="img" aria-labelledby="title description">
+  <title id="title">From a kid’s idea to a playable game</title>
+  <desc id="description">A kid brings an idea. The new-game skill asks questions. A parent reviews the plan, and riskier ideas pause for approval. The agent drafts the game. The kid and parent play and refine it. A small pull request goes through automated checks that read text patterns for undeclared URLs, camera use, file upload, and browser storage. The game goes live on GitHub Pages. Teal marks steps led by the kid or parent.</desc>
+  <rect width="720" height="344" fill="#fcfcfc"/>
+
+  <defs>
+    <marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M0 0l8 4-8 4z" fill="#737373"/>
+    </marker>
+  </defs>
+
+  <g font-family="system-ui, Helvetica, Arial, sans-serif" fill="#222222">
+    <text x="28" y="47" font-size="24" font-weight="700">From a kid’s idea to a playable game</text>
+
+    <g stroke="#737373" stroke-width="1.5" fill="none" marker-end="url(#arrow)">
+      <path d="M174 115h23"/>
+      <path d="M346 115h23"/>
+      <path d="M518 115h23"/>
+      <path d="M618 160v30"/>
+      <path d="M546 246h-23"/>
+      <path d="M374 246h-23"/>
+      <path d="M202 246h-23"/>
+    </g>
+
+    <g fill="#ffffff" stroke="#bdbdbd">
+      <rect x="202" y="70" width="144" height="90" rx="8"/>
+      <rect x="546" y="70" width="144" height="90" rx="8"/>
+      <rect x="374" y="195" width="144" height="102" rx="8"/>
+      <rect x="202" y="195" width="144" height="102" rx="8"/>
+      <rect x="30" y="195" width="144" height="102" rx="8" stroke="#222222"/>
+    </g>
+    <g fill="#e0f7f7" stroke="#737373">
+      <rect x="30" y="70" width="144" height="90" rx="8"/>
+      <rect x="374" y="70" width="144" height="90" rx="8"/>
+      <rect x="546" y="195" width="144" height="102" rx="8"/>
+      <rect x="30" y="312" width="15" height="15" rx="4"/>
+    </g>
+
+    <g text-anchor="middle" font-size="15" font-weight="600">
+      <text x="102" y="120">A kid’s idea</text>
+      <text x="274" y="110">The new-game skill<tspan x="274" dy="19">asks questions</tspan></text>
+      <text x="446" y="94">A parent reviews<tspan x="446" dy="19">the plan</tspan></text>
+      <text x="618" y="110">The agent drafts<tspan x="618" dy="19">the game</tspan></text>
+      <text x="618" y="241">Play it and<tspan x="618" dy="19">refine it</tspan></text>
+      <text x="446" y="241">A small<tspan x="446" dy="19">pull request</tspan></text>
+      <text x="274" y="216">Automatic checks</text>
+      <text x="102" y="251">Live</text>
+    </g>
+
+    <g text-anchor="middle" font-size="13" fill="#565656">
+      <text x="446" y="134">Riskier ideas pause<tspan x="446" dy="15">for approval</tspan></text>
+      <text x="274" y="234">Scans text for<tspan x="274" dy="16">undeclared URLs,</tspan><tspan x="274" dy="16">camera, file upload,</tspan><tspan x="274" dy="16">browser storage</tspan></text>
+      <text x="102" y="271">GitHub Pages</text>
+    </g>
+    <text x="54" y="324" font-size="13" fill="#565656">A kid or parent leads this step</text>
+  </g>
+</svg>

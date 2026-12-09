@@ -2,6 +2,10 @@
 
 A small open-source playground where kids make web games and creative tools with a trusted adult.
 
+![Cheese World gameplay where you guide a mouse to collect cheese and dodge hazards](docs/images/cheeseworld.png)
+
+*Cheese World mid-play in a backyard full of cheese.*
+
 Play it: https://jose-m-hernandez.github.io/kidzone/
 
 Built by Jose Miguel Hernandez (https://jose.io) with dezi-bot and a crew of young game designers.
@@ -51,6 +55,10 @@ The guardrails:
 - `AGENTS.md` gives any agent the house rules: no network, storage, camera, microphone or sharing unless the project declares it, and controls that really work.
 - `scripts/check.mjs` runs on every push and pull request (`.github/workflows/checks.yml`). It checks the declarations it can see: external URLs, camera use, file upload, and browser storage.
 - Most games have Playwright tests that play the main path, so a game that can't be won, or controls that stop working, turn up when someone runs them (see Run The Tests). CI runs only `check.mjs`, not these tests.
+
+![A kid brings an idea, the new-game skill asks questions, and a parent reviews the plan. Riskier ideas pause for approval. The agent drafts the game, then the kid and parent play and refine it. A small pull request goes through automated text checks for undeclared URLs, camera use, file upload, and browser storage. The game goes live on GitHub Pages.](docs/images/production-flow.svg)
+
+*A kid and parent shape the game from the first idea through play and refinement.*
 
 ## Play Locally
 
