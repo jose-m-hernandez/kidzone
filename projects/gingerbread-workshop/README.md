@@ -1,7 +1,8 @@
 # Gingerbread Workshop
 
 A self-contained, static gingerbread-house decorator. Decorate flat walls,
-roof panels, and the floor with icing, gumdrops, or peppermints, then inspect
+roof panels, and the floor with icing, gumdrops, peppermints, lollipops, candy
+corn, red-and-white candy canes, chocolate Kisses, chocolate bars, pale-blue sugar stars, and frosting windows, then inspect
 an assembled 3D house. The room includes a bed, bedside table, and lamp.
 
 ## Play
@@ -9,7 +10,14 @@ an assembled 3D house. The room includes a bed, bedside table, and lamp.
 Serve the repository with `node server.mjs` and open
 `/projects/gingerbread-workshop/`. No build step or runtime network access.
 
-Pick a panel, tool, and color. Drag to draw icing; tap to place candy.
+Pick a panel, tool, and color. Gumdrops have a still, sparkly sugar coating in the flat and 3D views.
+Lollipops have six rainbow spiral ribbons with thin vanilla seams. Candy canes, chocolates, candy corn, and
+sugar stars have their own fixed colors; the palette colors icing, gumdrops,
+peppermints, and frosting-window frames.
+
+Hold and drag to draw icing with a mouse, pen, or finger; tap to place candy.
+Icing appears on the 3D house as you draw. You can start a drag on the paper
+and move onto the piece; leaving and re-entering starts a new icing segment.
 Undo and clear apply only to the current panel. With the panel focused,
 arrows move a marker and Space/Enter place a decoration. Outside, drag or use
 arrows to orbit; +/− zoom. Inside, drag to look, use left/right to turn and
@@ -26,6 +34,7 @@ frames render, and rendering pauses while hidden, including reduced-motion use.
 ## Implementation
 
 - `model.js`: panel shapes, decorations, undo, and bounded interior steps.
+- `candy.js`: original candy artwork shared by the editor and 3D geometry.
 - `app.js`: SVG editing, input ownership, and DOM status.
 - `view.js`: Three.js rendering and camera navigation. One pending render frame;
   input is released on blur, pointer cancellation, capture loss, and hiding.

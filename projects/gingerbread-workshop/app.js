@@ -1,9 +1,11 @@
+import {extraCandies,candyParts} from './candy.js';
 import {panels,createDesign,contains,addDecoration,undo} from './model.js';
 const $=id=>document.getElementById(id),svgNS='http://www.w3.org/2000/svg';
 const design=createDesign();let selected=panels[0],tool='icing',color='#fff3d5',cursor=[200,190],stroke=null,view=null;
+for(const candy of extraCandies){const b=document.createElement('button');b.dataset.tool=candy.id;b.setAttribute('aria-pressed','false');b.textContent=`${candy.icon} ${candy.label}`;document.querySelector('.tools').append(b);}
 const colors=[['Vanilla','#fff3d5'],['Berry','#ce5262'],['Mint','#65a596'],['Honey','#edbd59'],['Cocoa','#684333']];
 $('panel').replaceChildren(...panels.map(p=>{const option=document.createElement('option');option.value=p.id;option.textContent=p.name;return option;}));
-for(const [name,value] of colors){const b=document.createElement('button');b.type='button';b.setAttribute('aria-label',name);b.setAttribute('aria-pressed',String(value===color));b.style.setProperty('--swatch',value);b.onclick=()=>{finishStroke();color=value;for(const button of document.querySelector('.palette').children)button.setAttribute('aria-pressed',String(button===b));};document.querySelector('.palette').append(b);}
+for(const [name,value] of colors){const b=document.createElement('button');b.type='button';b.setAttribute('aria-label',name);b.setAttribute('aria-pressed',String(value===color));b.style.setProperty('--swatch',value);b.onclick=()=>{release();color=value;for(const button of document.querySelector('.palette').children)button.setAttribute('aria-pressed',String(button===b));};document.querySelector('.palette').append(b);}
 function element(tag,attributes){const el=document.createElementNS(svgNS,tag);for(const [key,value]of Object.entries(attributes))el.setAttribute(key,value);return el;}
 function render(){
  const p=selected;const path=p.gable?`M0 120L200 0L400 120V380H0Z`:`M0 0H${p.w}V${p.h}H0Z`;$('clip-shape').setAttribute('d',path);$('editor').setAttribute('viewBox',`-20 -20 ${p.w+40} ${p.h+40}`);$('art').replaceChildren(element('path',{d:path,fill:'#b77c49',stroke:'#925c36','stroke-width':3}));
@@ -11,22 +13,76 @@ function render(){
  if(p.id==='left'||p.id==='right'){$('art').append(element('rect',{x:141,y:61,width:118,height:86,fill:'#a8c7ba',stroke:'#fff3d5','stroke-width':7}),element('path',{d:'M200 61V147M141 104H259',stroke:'#fff3d5','stroke-width':6}));}
  for(const item of [...design[p.id],...(stroke?[stroke]:[])]){
   if(item.tool==='icing'){$('art').append(element('polyline',{points:item.points.map(pt=>pt.join(',')).join(' '),fill:'none',stroke:item.color,'stroke-width':7,'stroke-linecap':'round','stroke-linejoin':'round'}));if(item.points.length===1)$('art').append(element('circle',{cx:item.points[0][0],cy:item.points[0][1],r:3.5,fill:item.color}));}
-  else {const [x,y]=item.points[0];$('art').append(element('circle',{cx:x,cy:y,r:11,fill:item.color,stroke:'#fff6dc','stroke-width':item.tool==='mint'?4:1}));if(item.tool==='mint')$('art').append(element('path',{d:`M${x-6} ${y}h12M${x} ${y-6}v12`,stroke:'#fff3d5','stroke-width':3}));else $('art').append(element('circle',{cx:x-3,cy:y-4,r:3,fill:'#ffffff70'}));}
+  else if(candyParts(item.tool,item.color).length){const [x,y]=item.points[0],group=element('g',{transform:`translate(${x} ${y})`,'data-candy':item.tool});for(const part of candyParts(item.tool,item.color))group.append(element('polygon',{points:part.points.map(pt=>pt.join(',')).join(' '),fill:part.color}));$('art').append(group);}
+  else {const [x,y]=item.points[0];$('art').append(element('circle',{cx:x,cy:y,r:11,fill:item.color,stroke:'#fff6dc','stroke-width':item.tool==='mint'?4:1}));if(item.tool==='mint')$('art').append(element('path',{d:`M${x-6} ${y}h12M${x} ${y-6}v12`,stroke:'#fff3d5','stroke-width':3}));else {
+   $('art').append(element('circle',{cx:x-3,cy:y-4,r:3,fill:'#ffffff70'}));
+   const sugar=element('g',{'data-sparkles':'gumdrop','pointer-events':'none'});
+   for(const [dx,dy] of [[-6,2],[2,5],[6,-2],[-1,-7]])sugar.append(element('circle',{cx:x+dx,cy:y+dy,r:.8,fill:'#fffdf1'}));
+   for(const [dx,dy,r] of [[-4,-4,3],[5,3,2.5]])sugar.append(element('path',{d:`M${x+dx-r} ${y+dy}l${r*.7} ${-r*.3}l${r*.3} ${-r*.7}l${r*.3} ${r*.7}l${r*.7} ${r*.3}l${-r*.7} ${r*.3}l${-r*.3} ${r*.7}l${-r*.3} ${-r*.7}Z`,fill:'#ffffff'}));
+   $('art').append(sugar);
+  }}
  }
  $('marker').setAttribute('transform',`translate(${cursor.join(' ')})`);$('undo').disabled=!design[p.id].length;$('clear').disabled=!design[p.id].length;
  const total=Object.values(design).reduce((n,list)=>n+list.length,0);$('status').textContent=`${p.name} · ${design[p.id].length} decorations here · ${total} on your house · ${tool} marker at ${cursor[0]}, ${cursor[1]}`;
- if(view)view.update(design,panels);
+ if(view)view.update(stroke?{...design,[p.id]:[...design[p.id],stroke]}:design,panels);
 }
 function finishStroke(){if(!stroke)return;addDecoration(design,selected.id,stroke);stroke=null;render();}
-$('panel').onchange=()=>{finishStroke();selected=panels.find(p=>p.id===$('panel').value);cursor=[selected.w/2,selected.h/2];render();};
-for(const button of document.querySelectorAll('[data-tool]'))button.onclick=()=>{finishStroke();tool=button.dataset.tool;for(const b of document.querySelectorAll('[data-tool]'))b.setAttribute('aria-pressed',String(b===button));};
-$('undo').onclick=()=>{finishStroke();undo(design,selected.id);render();};$('clear').onclick=()=>{finishStroke();design[selected.id]=[];render();};
+$('panel').onchange=()=>{release();selected=panels.find(p=>p.id===$('panel').value);cursor=[selected.w/2,selected.h/2];render();};
+for(const button of document.querySelectorAll('[data-tool]'))button.onclick=()=>{release();tool=button.dataset.tool;render();for(const b of document.querySelectorAll('[data-tool]'))b.setAttribute('aria-pressed',String(b===button));};
+$('undo').onclick=()=>{release();undo(design,selected.id);render();};$('clear').onclick=()=>{release();design[selected.id]=[];render();};
 function point(event){const pt=new DOMPoint(event.clientX,event.clientY).matrixTransform($('editor').getScreenCTM().inverse());return [Math.round(pt.x),Math.round(pt.y)];}
 let pointer=null;
-$('editor').addEventListener('pointerdown',e=>{if(e.button!==0)return;const [x,y]=point(e);if(!contains(selected,x,y))return;finishStroke();$('editor').focus({preventScroll:true});cursor=[x,y];pointer=e.pointerId;$('editor').setPointerCapture(e.pointerId);if(tool==='icing')stroke={tool,color,points:[[x,y]]};else addDecoration(design,selected.id,{tool,color,points:[[x,y]]});render();});
-$('editor').addEventListener('pointermove',e=>{if(pointer!==e.pointerId||!stroke)return;const pt=point(e);if(!contains(selected,...pt)){finishStroke();return;}const prev=stroke.points.at(-1);if(Math.hypot(pt[0]-prev[0],pt[1]-prev[1])>=3){stroke.points.push(pt);cursor=pt;render();}});
-function release(){pointer=null;finishStroke();}
-for(const event of ['pointerup','pointercancel','lostpointercapture','blur'])$('editor').addEventListener(event,release);window.addEventListener('blur',release);document.addEventListener('visibilitychange',()=>{if(document.hidden)release();});
+function drawAt(pt){
+ if(!contains(selected,...pt)){
+  // Leaving a piece ends this segment, but the held brush can come back in.
+  finishStroke();
+  return;
+ }
+ if(!stroke)stroke={tool:'icing',color,points:[pt]};
+ else{
+  const prev=stroke.points.at(-1);
+  if(Math.hypot(pt[0]-prev[0],pt[1]-prev[1])<2)return;
+  stroke.points.push(pt);
+ }
+ cursor=pt;
+ render();
+}
+$('editor').addEventListener('pointerdown',e=>{
+ if(e.button!==0||pointer!==null)return;
+ e.preventDefault();
+ finishStroke();
+ $('editor').focus({preventScroll:true});
+ pointer=e.pointerId;
+ $('editor').setPointerCapture(e.pointerId);
+ const pt=point(e);
+ if(tool==='icing')drawAt(pt);
+ else if(contains(selected,...pt)){
+  cursor=pt;
+  addDecoration(design,selected.id,{tool,color,points:[pt]});
+  render();
+ }
+});
+$('editor').addEventListener('pointermove',e=>{
+ if(pointer!==e.pointerId||tool!=='icing')return;
+ e.preventDefault();
+ const samples=e.getCoalescedEvents?.()??[];
+ for(const sample of samples.length?samples:[e])drawAt(point(sample));
+});
+function release(){
+ const id=pointer;
+ pointer=null;
+ finishStroke();
+ if(id!==null&&$('editor').hasPointerCapture(id))$('editor').releasePointerCapture(id);
+}
+$('editor').addEventListener('pointerup',e=>{
+ if(e.pointerId!==pointer)return;
+ if(tool==='icing')drawAt(point(e));
+ release();
+});
+for(const event of ['pointercancel','lostpointercapture'])$('editor').addEventListener(event,e=>{if(e.pointerId===pointer)release();});
+$('editor').addEventListener('blur',release);
+window.addEventListener('blur',release);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)release();});
 $('editor').addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown',' ','Enter'].includes(e.key)){e.preventDefault();finishStroke();if(e.key===' '||e.key==='Enter'){addDecoration(design,selected.id,{tool,color,points:[[...cursor]]});}else{const next=[cursor[0]+(e.key==='ArrowLeft'?-10:e.key==='ArrowRight'?10:0),cursor[1]+(e.key==='ArrowUp'?-10:e.key==='ArrowDown'?10:0)];if(contains(selected,...next))cursor=next;}render();}});
 render();
 try{

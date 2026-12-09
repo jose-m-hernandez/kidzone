@@ -1,3 +1,4 @@
+import {candyParts} from './candy.js';
 import * as THREE from './vendor/three.module.js';
 import {moveInside} from './model.js';
 export function createView(host,report){
@@ -6,6 +7,23 @@ export function createView(host,report){
  const house=new THREE.Group();scene.add(house);const decorations=new THREE.Group();house.add(decorations);const surfaces=new Map();const roof=new THREE.Group();house.add(roof);
  const mintTextures=new Map();
  function mintTexture(color){if(mintTextures.has(color))return mintTextures.get(color);const canvas=document.createElement('canvas');canvas.width=canvas.height=64;const ctx=canvas.getContext('2d');ctx.fillStyle='#fff3d5';ctx.fillRect(0,0,64,64);ctx.fillStyle=color;for(let i=0;i<8;i+=2){ctx.beginPath();ctx.moveTo(32,32);ctx.arc(32,32,45,i*Math.PI/4,(i+1)*Math.PI/4);ctx.closePath();ctx.fill();}const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;mintTextures.set(color,texture);return texture;}
+ const gumdropTextures=new Map();
+ function gumdropTexture(color){
+  if(gumdropTextures.has(color))return gumdropTextures.get(color);
+  const canvas=document.createElement('canvas');canvas.width=canvas.height=128;
+  const ctx=canvas.getContext('2d');ctx.fillStyle=color;ctx.fillRect(0,0,128,128);
+  // Fixed sugar flecks stay still: no flashing, timers, or random shimmer.
+  for(let i=0;i<130;i++){
+   ctx.fillStyle=i%3?'#fffdf18c':'#ffffff';
+   ctx.fillRect((i*47+13)%128,(i*71+19)%128,1.5,1.5);
+  }
+  ctx.fillStyle='#ffffff';
+  for(let i=0;i<14;i++){
+   const x=(i*43+21)%116+6,y=(i*67+29)%116+6,r=3;
+   ctx.beginPath();ctx.moveTo(x-r,y);ctx.lineTo(x-1,y-1);ctx.lineTo(x,y-r);ctx.lineTo(x+1,y-1);ctx.lineTo(x+r,y);ctx.lineTo(x+1,y+1);ctx.lineTo(x,y+r);ctx.lineTo(x-1,y+1);ctx.closePath();ctx.fill();
+  }
+  const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;gumdropTextures.set(color,texture);return texture;
+ }
  const material=(color)=>new THREE.MeshStandardMaterial({color,roughness:.85});
  const cookie=material('#b77944'), cream=material('#fff3d5');
  function box(parent,w,h,d,color,x,y,z){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),typeof color==='string'?material(color):color);m.position.set(x,y,z);parent.add(m);return m;}
@@ -43,7 +61,7 @@ export function createView(host,report){
  }
  function status(){report({mode,lifted,text:mode==='outside'?`Outside · roof ${lifted?'lifted':'on'}`:`Inside · bed, bedside table, and lamp · position ${position.x.toFixed(1)}, ${position.z.toFixed(1)}`});invalidate();}
  function update(design,panels){
-  for(const old of [...decorations.children]){decorations.remove(old);old.geometry.dispose();old.material.dispose();}
+  for(const old of [...decorations.children]){decorations.remove(old);old.traverse(child=>{child.geometry?.dispose();child.material?.dispose();});}
   for(const p of panels){const {canvas,texture,s}=surfaces.get(p.id),ctx=canvas.getContext('2d');ctx.fillStyle=p.id==='floor'?'#c29462':'#b77c49';ctx.fillRect(0,0,512,512);
    // Deterministic cookie speckles, generated without stored or remote assets.
    for(let i=0;i<180;i++){ctx.fillStyle=i%2?'#9a61352b':'#f4ca8d38';ctx.beginPath();ctx.arc((i*137+17)%512,(i*211+83)%512,1+i%3,0,7);ctx.fill();}
@@ -57,8 +75,21 @@ export function createView(host,report){
      const points=item.points.map(([x,y])=>s.point(x/p.w,y/p.h,.035));
      if(points.length===1){mesh=new THREE.Mesh(new THREE.SphereGeometry(.035,8,6),material(item.color));mesh.position.copy(points[0]);}
      else{const curve=new THREE.CatmullRomCurve3(points);mesh=new THREE.Mesh(new THREE.TubeGeometry(curve,Math.min(400,points.length*3),.035,6,false),material(item.color));}
+    }else if(item.tool==='chocolate'){
+     const profile=[[0,-.15],[.12,-.15],[.16,-.10],[.145,-.04],[.10,.03],[.055,.11],[.018,.18],[0,.21]];
+     mesh=new THREE.Mesh(new THREE.LatheGeometry(profile.map(([r,y])=>new THREE.Vector2(r,y)),24),new THREE.MeshStandardMaterial({color:'#603728',roughness:.42}));
+     const [x,y]=item.points[0];mesh.position.copy(s.point(x/p.w,y/p.h,.17));
+     mesh.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(vec(s.u).normalize(),vec(s.v).normalize().negate(),s.normal));
+    }else if(candyParts(item.tool,item.color).length){
+     mesh=new THREE.Group();
+     const [x,y]=item.points[0];mesh.position.copy(s.point(x/p.w,y/p.h,.035));
+     mesh.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(vec(s.u).normalize(),vec(s.v).normalize().negate(),s.normal));
+     candyParts(item.tool,item.color).forEach((part,i)=>{
+      const shape=new THREE.Shape(part.points.map(([x,y])=>new THREE.Vector2(x/100,-y/100)));
+      const piece=new THREE.Mesh(new THREE.ExtrudeGeometry(shape,{depth:.045,bevelEnabled:false}),material(part.color));piece.position.z=i*.002;mesh.add(piece);
+     });
     }else{
-     const [x,y]=item.points[0];mesh=new THREE.Mesh(item.tool==='mint'?new THREE.CylinderGeometry(.11,.11,.055,20):new THREE.SphereGeometry(.12,14,10),item.tool==='mint'?new THREE.MeshStandardMaterial({map:mintTexture(item.color),roughness:.8}):material(item.color));mesh.position.copy(s.point(x/p.w,y/p.h,.08));
+     const [x,y]=item.points[0];mesh=new THREE.Mesh(item.tool==='mint'?new THREE.CylinderGeometry(.11,.11,.055,20):new THREE.SphereGeometry(.12,14,10),item.tool==='mint'?new THREE.MeshStandardMaterial({map:mintTexture(item.color),roughness:.8}):new THREE.MeshStandardMaterial({map:gumdropTexture(item.color),roughness:.38}));mesh.position.copy(s.point(x/p.w,y/p.h,.08));
      if(item.tool==='mint')mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),s.normal);else mesh.scale.setScalar(1);
     }
     mesh.userData.roof=!!s.roof;mesh.visible=!s.roof||!lifted;decorations.add(mesh);
