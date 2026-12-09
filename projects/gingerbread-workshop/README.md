@@ -1,0 +1,63 @@
+# Gingerbread Workshop
+
+A self-contained, static gingerbread-house decorator. Decorate flat walls,
+roof panels, and the floor with icing, gumdrops, or peppermints, then inspect
+an assembled 3D house. The room includes a bed, bedside table, and lamp.
+
+## Play
+
+Serve the repository with `node server.mjs` and open
+`/projects/gingerbread-workshop/`. No build step or runtime network access.
+
+Pick a panel, tool, and color. Drag to draw icing; tap to place candy.
+Undo and clear apply only to the current panel. With the panel focused,
+arrows move a marker and Space/Enter place a decoration. Outside, drag or use
+arrows to orbit; +/− zoom. Inside, drag to look, use left/right to turn and
+up/down to step. All navigation also has visible buttons. Walls and furniture
+block walking. Lift the roof to inspect the room from above.
+
+Everything stays in memory. Reloading starts fresh. There is no saving,
+export, printing, audio, upload, analytics, or sharing. The house is a visual
+sketch, not a measured cutting template. Windows and doors are painted
+features; use Step inside to enter. Panels have no modeled material thickness.
+Camera changes are immediate, with no auto-motion or inertia; only invalidated
+frames render, and rendering pauses while hidden, including reduced-motion use.
+
+## Implementation
+
+- `model.js`: panel shapes, decorations, undo, and bounded interior steps.
+- `app.js`: SVG editing, input ownership, and DOM status.
+- `view.js`: Three.js rendering and camera navigation. One pending render frame;
+  input is released on blur, pointer cancellation, capture loss, and hiding.
+- `vendor/`: Three.js 0.186.0, copied from the repository's pinned package.
+
+Panel coordinates are shared by the SVG editor and the 3D surface mapping.
+The fixed kit has front/back gables, two side walls, two roof panels, and a floor.
+Simple geometry supplies furniture and raised candy/icing. No physics engine.
+
+## Assets and licenses
+
+All project artwork, furniture geometry, cookie speckles, textures, and interface
+are authored in code for Kidzone and covered by the repository MIT license.
+No external images, fonts, audio, or generated bitmap assets are used.
+
+Three.js 0.186.0 is MIT licensed, copyright its contributors:
+https://github.com/mrdoob/three.js/tree/r186
+The license is retained at `vendor/THREE-LICENSE.txt` and in the module headers.
+Documentation URLs in vendored comments have their scheme removed so the
+repository's source URL scanner does not mistake documentation for network use.
+Executable library code is unchanged. There are no runtime external dependencies;
+the bundled library is credited here rather than in the contract's network list.
+
+## Verification
+
+```
+node --test projects/gingerbread-workshop/tests/*.test.mjs
+node scripts/check.mjs
+node node_modules/@playwright/test/cli.js test tests/gingerbread-workshop.spec.mjs --global-timeout=280000
+```
+
+Browser coverage: desktop Chromium and a 390px Chromium phone emulation,
+including touch candy placement, icing, keyboard placement/navigation, undo,
+panel isolation, roof controls, interior steps, reduced motion, console errors,
+and absence of external requests. Real phones and Safari are not yet tested.

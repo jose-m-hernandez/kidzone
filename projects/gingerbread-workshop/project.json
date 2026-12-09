@@ -1,0 +1,33 @@
+{
+  "title": "Gingerbread Workshop",
+  "summary": "Paint gingerbread panels with icing and candy, then step inside your little house.",
+  "description": "Decorate seven flat pieces and explore a 3D house with a bed, bedside table, and lamp. A creative sketch for a future real-world build.",
+  "date": "2026-12-09",
+  "dateSource": "project metadata",
+  "entry": "index.html",
+  "cta": "Decorate a house",
+  "tags": [
+    "create",
+    "3d",
+    "craft"
+  ],
+  "order": 10,
+  "ageRange": "6+ with help",
+  "interaction": [
+    "pointer",
+    "touch",
+    "keyboard"
+  ],
+  "safety": {
+    "privacy": "No accounts, saved data, uploads, sharing, or network requests. Designs live only in the current tab.",
+    "adultHelp": "An adult can help with 3D navigation and translating the sketch to a physical craft.",
+    "notes": "No timers, losing, sound, or automatic camera motion. Not a cutting template or baking guide."
+  },
+  "runtime": {
+    "type": "static",
+    "requiresServer": false,
+    "networkAccess": "none",
+    "storesData": false,
+    "externalDependencies": []
+  }
+}
