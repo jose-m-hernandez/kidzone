@@ -1,0 +1,192 @@
+# Progress
+
+## Step reached
+
+Step 1: The Wish — approved December 3, 2026.
+Step 2: The Secret — approved December 9, 2026, including the author’s addition that Max is wild.
+Step 3: People and Places — approved December 9, 2026. Step 1’s opening updated to match.
+Step 4: The Clue Trail — approved December 9, 2026, including clue collection, picture mapping, replay, retries, and hints. Reasoning and discoverability concerns are recorded for the paper playtest in `4-clues.md`.
+Step 5: The Look and the Play — approved December 9, 2026, including the browser mock-up and flooring changes. Final painted pixel art is still pending.
+Step 6: Choose the First Chapter — approved December 9, 2026, in `6-chapter.md`. Missing-star/green-truck hook is deferred to `later.md`.
+Step 7: Play It on Paper — script saved in `7-playtest.md`. No new tester was available; the author explicitly chose to build without that test. No new-player results exist.
+Step 8: Build the First Version — first playable built and technically checked. Awaiting the author’s playthrough and feedback; not declared complete under GUIDE.md’s new-player criterion.
+
+## Decisions made
+
+- Use the proposed Christmas-tree mystery as the starting point.
+- The girl is stressed and yells at the pets, calling their names and asking why, or saying “You little rat!”
+- Broken ornaments make her sad.
+- She hears a pet playing with something on the floor, goes to look, and finds a broken ornament.
+- Discovering what happened leaves her surprised and pissed off.
+- The approved Step 1 wording is in `1-wish.md`.
+- Step 2 change: Max escapes with the ornament instead of the cookie.
+- Confirmed sequence: Max bats the ornament with his paw and knocks it onto sleeping Tippie. Tippie wakes up and knocks down the tree. Max escapes with the ornament.
+- The author calls the dog Tippie and describes her as white with little brown spots on her white ears (updating the starting sketch’s spelling and description).
+- Arlo sits watching the whole thing happen. He is a mellow, mild-mannered black cat, slightly bigger and fluffier than Max, who is also a black cat.
+- Max is wild.
+- The girl wants the ornament Max stole. She has had it since she was born, and it is special to her. It is gold with glitter and St. Nicholas on it.
+- Max took the ornament to the bathroom and is tapping it with his paw across the bathroom floor.
+- Her special gold, glittery St. Nicholas ornament is broken and cracked when she finds Max playing with it in the bathroom.
+- She picks up the broken ornament and yells at Max.
+- Max knows he is in trouble, but is more preoccupied with getting away than with her being upset. He just wants to play with everything.
+- When she yells at Max, Arlo stoically watches and gives a soft little meow. Tippie watches and cocks her head.
+- The author chose Desiree as the girl’s name in the draft. Before any sharing, revisit character names under the guide’s privacy rules.
+- The Christmas tree is in the living room. The living room connects to an open kitchen, and the bathroom is just past the kitchen.
+- Just past the bathroom is the master bedroom, where Desiree and Jose are sleeping.
+- Approved opening revision: Desiree hears Max playing with the ornament in the bathroom, and that sound wakes her up. This replaces waking to the crash; `1-wish.md` now matches.
+- Jose wakes up and watches Desiree get out of bed and go to the bathroom. He hears her reaction and laughs. Tippie runs into bed with Jose.
+- Arlo is also in the bathroom, watching the scene unfold when Desiree finds Max.
+- Step 4 clue: Tippie has glitter on her face and nose, connecting her to the glittery ornament. This shows contact, but does not by itself establish how the ornament reached her or who knocked it down.
+- The tree is small and sits on a cabinet about four feet off the ground. Tippie cannot reach the ornaments, but can reach the base and pull the tree down by pulling on the tree gown.
+- Max often plays with ornaments on the tree; this is not his first time. This supports suspicion of Max but is not conclusive proof of this incident.
+- Step 4 clue: bite marks on the tree gown show Tippie pulled it.
+- Arlo’s mellow demeanor and Max’s guilty look make Desiree suspect Max.
+- Arlo has no glitter on him. This supports ruling him out, but does not alone prove he never touched the ornament.
+- Max has glitter on his paws from batting the ornament.
+- To discover the glitter on Max’s paws, Desiree picks him up and inspects them.
+- Max squirms and tries to get away while Desiree inspects his paws.
+- Desiree follows a trail of glitter past the kitchen to the living room. She sees the tree, ornaments, lights, decorations, and tree gown on the ground. She picks up the tree gown and inspects it to discover the bite marks.
+- After finding the bite marks, Desiree returns to the bedroom, where Tippie is in bed with Jose. She looks at Tippie’s face and nose and discovers the glitter. Jose starts to lose it laughing.
+- The clues are displayed as little pictures that the player puts in the correct order of events. Once assembled, the whole scene plays out.
+- Cute Arlo watches throughout the scenes and replay; keep him visibly present as a calm observer.
+- For an incorrect picture order, Desiree says: “hmm... I don't think that is right.” The player can keep rearranging until they get it right.
+- Optional hint: selecting a question mark button highlights the first or next correct picture without moving it. The player moves it into place themselves.
+- Each clue picture appears as its clue is found. All clues must be discovered before the ordering puzzle opens.
+- While exploring, the question mark button highlights the area containing a missing clue.
+- The collectible pictures show the events revealed by the clues, not pictures of the clues themselves.
+- Finding glitter on Max’s paws unlocks the event picture of him batting the ornament on the tree.
+- The author approved the full four-picture mapping in `4-clues.md`: Max’s glittery paws → batting; Tippie’s glittery face and nose → ornament landing on her; gown bite marks → pulling down the tree; Max with the ornament → escaping with it.
+
+## Next question
+
+After playing `index.html`, what would the author like to change? A new-player playtest is still pending.
+
+## Step 5 decisions
+
+- The author liked the initial mock-up. Floors: cream carpet in living room and bedroom, bathroom linoleum, kitchen parquet wood. Updated the two existing mock-up scenes (bedroom and bathroom); living room and kitchen remain design notes until drawn.
+
+- The bed comforter is bluish green.
+- Created `mockup.html`, a local-only layout preview using original placeholder pixel shapes. Checked bedroom-to-bathroom navigation, paw close-up, bag, and absence of page errors in desktop Chromium. Sound and full gameplay are not implemented.
+
+- Jose wears a white shirt and black sweats. Character descriptions and outfits are ready for the authorized mock-up.
+
+- Desiree wears a blue top and pajama pants. Jose says a couple of dad jokes at occasional random moments throughout the game; exact jokes remain to be chosen.
+
+- Before drawing the mock-up, describe Desiree and Jose. Desiree has long dark blond hair and blue eyes. Jose has thick brown hair, hazel eyes, and a nice smile. He is funny, makes dad jokes, and feels bad for Desiree while also being unable to help laughing at the situation.
+
+- Use a variation mixing views.
+- When Desiree hears the ornament in the bathroom from the master bedroom, use faces and dialogue.
+- When she gets out of bed, switch to a side-on view, like a stage.
+- Zoom in to a close-up when Desiree inspects clues such as Max’s paws or the tree gown.
+- Screen layout: full picture, with the bag hidden until the player opens it.
+- Controls: point and click to walk or inspect.
+- Between puzzles: walk from room to room and discover them.
+- Palette: 256 colours with a painted look, like early 1990s adventures; retain crisp retro pixels.
+- No losing: the player can always keep exploring and trying again. This replaces GUIDE.md’s suggested first-chapter loss requirement.
+- Sound: ornament clinking in the opening; Max meowing aggressively during paw inspection; Arlo’s cute meow before Desiree leaves the bathroom; Tippie whimpering during face/nose inspection; Jose laughing; simple soft background music throughout.
+- Choices are collected in `5-look-and-play.md`. Browser mock screen and final Step 5 review are still pending.
+
+## Boundaries and status
+
+- Desiree’s first bathroom reaction now uses an exasperated front expression: raised/asymmetric brows and an open frustrated mouth during her entrance line and Tippie’s reaction. Normal expression resumes afterward. Accessible status names the expression. Rendering-scale, focused bathroom-flow/browser, screenshot, repository and whitespace checks passed.
+
+- Jose’s front ears made smaller and moved inward to overlap the face edge, removing the floating gaps. Side-view neck slimmed by replacing the broad head backing with a tapered silhouette and a narrower neck. Rendering-scale, browser bed/pose, screenshot, repository and whitespace checks passed.
+
+- Front-facing faces refined: replaced rectangular face fills with tapered cheeks/jawlines, narrower Jose face, smaller nose shading, eyebrows, defined chins, visible necks, and shaped shirt necklines. Side-profile drawings preserved as requested. Rendering-scale test, front-view screenshot/bed interaction check, repository and whitespace checks passed.
+
+- Desiree’s hair revised from the supplied reference into original dark-blonde pixel waves with a side part, curved locks, tapered ends, and soft highlights; removed the rectangular hair blocks in front and side views. Photo remains a reference only and is not bundled/uploaded.
+- Both side profiles now have smaller nose silhouettes, clearer chins/jawlines and necks, and repositioned eyes/mouths. Rendering-scale test, focused front/side bed interaction checks, screenshot review, and repository/whitespace checks passed.
+
+- Jose’s hair revised from the supplied hairstyle reference: short tapered sides, fuller wavy brown top swept to one side, with pixel highlights and an exposed neck/ears instead of a long rectangular hair block. Updated both front and side sprites, including the title/resting views. Original code-drawn art; reference photo is not bundled or uploaded. Rendering-scale test, browser bed/pose check, screenshot inspection, repository and whitespace checks passed.
+
+- Jose now turns onto his side facing Desiree while rubbing her back. Added a matching original side-profile sprite with brown hair/hazel eye/white shirt.
+- First bedroom opening now starts Desiree lying on the pillow; the first actual opening-clink playback triggers an elapsed-time sit-up motion. Muted/reduced-motion behavior is preserved; restart resets it, and clicking to get up during the motion transitions without a pose jump. Seven Node tests, focused wake/playback and repeated-bed browser checks, visual inspection, and repository/whitespace checks passed.
+
+- Desiree now turns onto her side, facing away from Jose with her back toward his comforting hand, while resting under the covers. Tippie’s arrived state is now drawn in both the standing-bedroom and in-bed/opening views, so getting into bed no longer hides her. Seven Node tests, focused bed/arrival/pose browser checks, visual inspection, and repository/whitespace checks passed.
+
+- Jose now lies on his pillow with the covers pulled up, with his interaction target repositioned to match. When Desiree is resting beside him he gently rubs her back using a locally drawn arm/hand animation; it stops as she gets up, pauses on blur/hidden, and is still under reduced motion. Seven Node tests, desktop/narrow full game paths, repeated bed cycles with resting-pose/arm-motion regressions, focused visual review, and repository/whitespace checks passed.
+
+- Returning to bed now lowers Desiree’s head onto the pillow and pulls the comforter up; her body/feet remain hidden under it. Getting up reverses the recline before the existing seated/step-down poses. Seven Node tests, full desktop/narrow paths, repeated bed cycles, a reclined-pose regression, and visual inspection passed.
+- Removed the glitter trail’s automatic exit-highlighting code, including clearing any existing trail highlight when clicked. It now gives only its description (plus normal joke behavior); only requested hints apply yellow highlights. Browser regression verifies no highlighted room exit after trail clicks; repository/whitespace checks passed.
+
+- Both characters reduced about 10% (Desiree scale 1.45, Jose 1.56) with matching in-bed/walking sizes and unchanged floor anchoring. Bed clicks now toggle getting in/out: Desiree approaches it, reverses the covers/seated/step animation to climb in, and can get out again without resetting progress. Added repeated normal/reduced-motion bed-cycle checks. Seven Node tests, desktop/narrow full play paths, focused bed/opening/entrance checks, and repository/whitespace checks passed.
+
+- Bathroom flow revised: Max actively bats the ornament until pickup. On first entry Desiree sees him and yells immediately in the main scene. Continuing the line lets Tippie react/run, then Jose laughs. No automatic ornament zoom or picture collection; its clicked inspection no longer repeats the yell. Entry now counts as seeing the ornament for Tippie’s arrival. Animation uses the existing elapsed-time loop, pauses with the page/dialogue, and is static under reduced motion. Seven Node tests, full desktop/narrow playthroughs, and focused reaction-order/animation/no-auto-zoom checks passed; repository/whitespace checks passed.
+
+- Reworked Desiree’s bed exit: lifts her side of the comforter, sits on the bed edge with bent legs, steps down, then stands on the floor. Removed the shrinking interpolation; her scale is consistently 1.6 in bed, during all exit poses, walking, and doorway travel. Jose uses 1.72 (slightly taller) with matching proportions. Seven Node tests include a rendering-scale regression; complete desktop/narrow browser paths, repository/whitespace checks, and four-pose visual review passed.
+
+- Clues control enlarged and unboxed: original cartoon magnifying glass with blue lens, gold rim/handle, chunky outlines and shine; larger bold gold Clues text. Transparent background and no border, with responsive sizing. Browser checks verified styling, panel opening, and narrow layout; screenshot inspected and repository/whitespace checks passed.
+
+- Replaced the visible Bag control with an original inline magnifying-glass icon and the word Clues, retaining the picture count. Updated the panel heading, close label, discovery/status text, and browser selector. Browser control/panel checks, repository checks, and whitespace checks passed.
+
+- Tippie now starts in the bathroom and visibly runs toward the bedroom after the ornament is first observed. If it is picked up, the run waits until the inspection closes. Her paws animate during the run; she reaches Jose’s bed only when it finishes. The run uses the existing elapsed-time animation loop, pauses when hidden/blurred, resets with the chapter, and becomes immediate with reduced motion. Browser checks cover the visible run, delayed face target, arrival, and reset.
+- Mouse hover/click highlights removed from objects and exits. Yellow highlights now appear only on requested hints. Keyboard Tab navigation retains a quiet dotted focus indicator separate from hints. Browser checks cover unmarked hover and requested hint styling.
+
+- Tippie’s bedroom arrival is now gated by seeing the ornament in the bathroom (right-click observation or picking it up). Before that, she is absent from the bed, descriptions, and interaction targets; her face clue cannot be collected. Reset clears the arrival state. Initial bedroom hints direct players to the bathroom doorway. Six Node tests and desktop/narrow full playthroughs passed, plus focused rendered-visibility, right-click arrival, hint, and reset checks.
+
+- Bedroom return now starts Desiree inside the open doorway (with depth/scale), then she walks down into the room and stops beside it. Reduced motion places her at the doorway’s inner standing position immediately. Return-position regression checks and full desktop/narrow playthroughs passed.
+- Added alternating bent-knee/foot poses to Desiree’s original pixel sprite while walking. Stride is tied to distance travelled (and elapsed time on the doorway approach/entry), stops with movement, and is disabled for reduced motion. Uses the existing owned animation loop; no new timers or assets. Five Node tests, repository/whitespace checks, and full desktop/narrow game checks passed.
+
+- Bedroom-only doorway revision: replaced the window with an open doorway showing an almost-closed inner door and warm light just outside it. CLINK CLINK moved onto that doorway with an upward marker. The bedroom-to-bathroom exit now overlays the doorway with an up-arrow cursor; Desiree approaches it and walks up into it. Other rooms and their existing left/right arrows were preserved. Five Node tests, full desktop/narrow playthroughs, focused up-cursor/other-arrow checks, repository/whitespace checks, and bedroom screenshot inspection passed.
+
+- Start-screen hierarchy revised: **Desiree & the Usual Suspects** is the large main title; **Episode 1: A Very Merry Cat-astrophe** appears below, with the episode name italicized. Screenshot inspected.
+- Opening movement revised: the first scene click animates Desiree climbing out of bed and leaves her standing in the bedroom. She does not enter the bathroom automatically. Exit clicks now walk her to the edge before switching rooms; she stops after entering and waits for another click. Floor clicks change/cancel the destination; opening clinks continue until bathroom entry. Reduced motion makes these transitions immediate. Five Node tests, desktop/narrow full playthroughs, a focused opening-clink/bedroom-transition check, and repository/whitespace checks passed.
+
+- Game title chosen by the author: **Desiree & the Usual Suspects**. Episode title: **A Very Merry Cat-astrophe**. Added a local start screen with original pixel cast/tree art, a click-to-start prompt, and control hints. Clicking the screen or pressing Enter/Space on the start control reveals the opening and starts the clinks. Updated page/story/project titles and generated index. Five Node tests, repository/whitespace checks, and full desktop/narrow browser playthroughs passed; title-screen screenshot inspected.
+
+- CLINK CLINK styling: bright neon pink (#ff1493), transparent background, no border or box shadow. Existing synchronized playback/caption timing is unchanged. Browser styling and repository checks passed.
+
+- Opening clinks rebuilt as a louder, distinctive double glass-clink effect (local CC0 source and adaptations credited in README.md). Pairs repeat with one cancellable 1.8-second gap; CLINK CLINK appears on actual playback and hides between pairs. First bathroom entry, mute, blur/hidden, or restart cancels the old loop. Five Node tests and desktop/narrow browser checks passed, including two media playbacks/caption transitions and no repeat after bathroom entry.
+
+- Tippie’s face inspection now plays a real, locally bundled CC0 dog whimper (four-second faded excerpt by qubodup; source and adaptations in README.md). Stops on inspection close, room change, mute, hidden/blur, or reset.
+- Sound is enabled by default on initial load and Start again. Browser autoplay restrictions still apply: the first click/key activates audio and opening clinks; a mute choice is respected during play. Browser tests cover actual whimper playback/stop, default/restart state, and opening oscillator activation after the first gesture, alongside full desktop/narrow playthroughs.
+
+- Arlo: locally bundled real CC0 purr recording by Joseph SARDIN, credited in README.md. Added clickable Arlo targets to the living room and every replay frame, as well as the bathroom. Clicking during jokes/replay purrs without advancing or disrupting the conversation. Caption is now “Prrrr…”.
+- Jose: locally bundled CC0 genuine male laugh by JotrainG, credited in README.md, replaces the synthesized laugh at joke punchlines and existing laugh cues. Sound toggle, mute/blur/hidden/reset lifecycle applies to all recordings. Browser checks cover real media playback, mute, Arlo’s scene targets, and full game completion at desktop/narrow widths.
+
+- Max’s paw inspection now plays a real locally bundled CC0 cat-meow recording (`assets/max-meow.mp3`), credited to tuberatanka with original/distribution/licence links in README.md. Existing Sound toggle controls playback; mute, hidden/blur, and restart stop/rewind it. Verified actual browser media playback events, mute, and the complete offline path at desktop/narrow widths; rule/repository/whitespace checks passed. Other pet/laugh cues remain synthesized.
+
+- Descriptions now have no speaker label and use a separate warm-ivory colour. This includes the opening, rooms, right-click observations, replay narration, and inspection descriptions. Actual spoken lines retain character names/colours; inspection speech is separated from descriptive text. Joke resumption preserves whether the previous line was a description.
+
+- Dialogue typography enlarged to 24px on desktop and 18px at narrow widths, with Century Gothic first in a device-local font stack. Speaker labels, jokes, observations, inspections, and puzzle dialogue use the matching family. No fonts are downloaded. Verified computed sizes/font stack, narrow layout, and desktop screenshot; repository and whitespace checks passed.
+
+- Dialogue panel removed: dialogue now has no background, border, or box shadow. Character colours remain, with dark text outlines/shadows for readability over the room. Verified transparent styling and scene clicks in Chromium; repository/whitespace checks passed.
+
+- Room flow reversed at the author’s request: bedroom → bathroom → kitchen → living room now advances via the right edge; return trips use the left edge. Updated directional observations and opening clink placement/arrow to match the bathroom on the right.
+
+- Joke repetition fixed: automatic jokes occur at most once per room per playthrough, and each joke is told only once across rooms. Talk to Jose offers an untold joke, or a short response when all are used. Starting over resets this in-memory history. Four rule tests and full desktop/narrow-width playthroughs passed, including returning to the bathroom after its joke; repository and whitespace checks passed.
+
+- Exit labels removed: side exit areas are visually transparent, including on hover. Only the directional cursor indicates the mouse exit. Accessible room names and keyboard focus outlines remain. Browser check verified invisible labels, arrow cursor, and click navigation; repository checks passed.
+
+- Room exit cursor: hovering an available side exit shows an original cream arrow pointing left or right toward the adjoining room. Custom cursors are inline SVG with native directional fallbacks. Browser checks verified both hover styles and bedroom navigation.
+
+- Direct mouse controls: left-click the floor to walk (including the bedroom), objects/pets to interact or pick up, Jose to talk, and scene-edge doorways to change rooms. Right-click looks/describes without picking up the ornament; gown/nose observations reveal their clues. Furniture/background regions have descriptions. Click scene dialogue to reveal/advance and inspection text/art to reveal/close. Bag/hint/exit controls moved inside the scene; picture art is directly selectable. Keyboard alternatives retained, including Shift+F10 to observe. Desktop and narrow-width browser playthroughs verify right-click descriptions, no pickup on observation, movement, keyboard observation, jokes, clues, and completion.
+
+- Jose’s jokes are now four-line conversations: “Hey, Desiree!”, setup, Desiree’s response, then punchline. Exploration and walking pause; bag, hints, and clue hotspots are unavailable until Back to exploring. Each line advances at the player’s pace with the typewriter effect and character colours. Jokes triggered during an inspection wait until it closes. Previous dialogue/observations are restored afterward. No automatic jokes in the bedroom; Talk to Jose starts the same exchange there. Full desktop/phone playthroughs verify turn order, paused controls, and resumption; Node, repository, and whitespace checks passed.
+
+- Bedroom jokes: returning to the bedroom clears any carried-over automatic joke and its pending text reveal. Automatic exploration jokes do not trigger in the bedroom, including when inspecting Tippie. Talk to Jose still gives his jokes directly; the affectionate ending is preserved.
+
+- Dialogue reveal: the author clarified that lines should appear gradually, not be read aloud. Added elapsed-time typewriter text for dialogue, pet lines, Jose’s jokes, and puzzle feedback. Show full text reveals immediately; reduced motion bypasses the effect. Reveal pauses on hidden/blurred pages, replacement lines invalidate earlier reveals, and reset clears pending work. No speech-synthesis feature or voice-service dependency was added. Desktop reveal/skip and phone-width reduced-motion checks passed with the complete game path.
+
+- Opening sound caption: “CLINK CLINK” in capitals on the left side of the room, with a left-pointing marker toward the bathroom. Separate from Desiree’s dialogue; hidden after getting up and restored on restart. Desktop/phone browser checks and repository checks passed; opening screenshot inspected.
+
+- Pet sounds now appear as direct, character-coloured dialogue: Arlo “Mew!”, Max “Mrrr—MEOW!”, and Tippie “Whiiiine…”. Arlo’s no-glitter observation remains separate from his speech. Technical browser checks cover all three lines.
+
+- Dialogue now appears in a scrollable panel inside the main scene. Character colours: Desiree light blue, Jose warm gold, Max green, Arlo lavender, Tippie pink; speaker names remain visible. Pet cue captions in close-ups use their own colours too. Complete desktop and phone-width browser checks passed, including overlay placement and distinct speaker colours; Node, repository, and whitespace checks passed.
+
+- Bedroom return fix: Desiree appears in bed only during the opening. After getting up, she stands in the room with her side of the bed empty; Jose stays in bed. Desktop and phone-width browser regression checks, rule tests, repository checks, and whitespace checks passed.
+
+- Build explicitly authorized: the author requested the first version and emphasized Jose’s dad jokes during clue hunting. Original placeholder art and synthesized sound cues are in place; finished painted art and recorded vocals are not.
+- Technical checks passed: three Node rule tests; `node ./scripts/check.mjs`; `node projects/my-mystery-game/browser-check.mjs` (desktop and phone-width/reduced-motion complete offline playthroughs, wrong-order retry, clues gate, hints, reset, keyboard inspection, sound toggle, clean console and no network).
+- Working version backed up in `versions/first-playable/`. The approved layout mock-up is retained separately.
+
+- Step 6 decision: drop the disappearing star and green truck from this chapter for now; keep them only as a possible next mystery in `later.md`.
+- Ending: after the replay, Desiree lovingly says “Oh these crazy pets!” then tells Jose: “What do you call Max after this? A cat-astrophe!” The author liked all three proposed jokes, most of all this one; the other two are saved in `later.md`.
+- Jose is surprised in a good way and laughs at Desiree’s joke. This is why he loves Desiree.
+
+- Follow `GUIDE.md`: one question at a time; show each step’s page and wait for approval before moving on.
+- The remaining starting sketch is a draft, not an approved set of decisions.
+- First playable code and original placeholder art have been created under the author’s build authorization. No installations were needed. The generated local project index was refreshed as required by the repository; the project is off the landing-page shelf.
+- No publishing, uploading, pushing, sharing, or installations authorized.
+
+- Dialogue animates the speaking character’s mouth as the sentence appears. Jose visibly laughs at his punchlines and after Desiree’s bathroom yell; a transparent portrait shows him calling or laughing from the bedroom while Desiree explores. Animations use the owned scene frame loop, pause when hidden, and respect reduced motion. Desktop and phone playthroughs, focused mouth/laughter checks, project tests, and repository checks passed.

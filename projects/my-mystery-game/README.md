@@ -1,0 +1,95 @@
+# Desiree & the Usual Suspects
+
+The on-screen magnifying-glass **Clues** control opens the collected event pictures and ordering puzzle (formerly labelled Bag). Its icon is original inline SVG with no external assets.
+
+Episode one: **A Very Merry Cat-astrophe** (previous working title: The Tree).
+
+The game opens on a title screen with the cast and Christmas tree. Click the screen or choose Click to start; Enter/Space also starts from that button. This reveals the bedroom opening and activates the repeating opening clinks. Gameplay and opening sounds wait until the title screen is dismissed.
+
+Open `index.html` directly in a browser. No server, installation, accounts, or internet connection is needed. Desktop/laptop is the design target. All dialogue is in `story.js`.
+
+Explore directly in the scene: left-click the floor to walk, an object to pick it up or interact, a pet to interact, Jose to talk, or a doorway at the scene edge to change rooms. Right-click an object or furnishing to observe it and read a description. Looking at the ornament does not pick it up; left-click it to collect it. Pick up Max to inspect his paws. Right-click the tree gown or Tippie’s face to uncover their clues. Furniture and ordinary room areas also have descriptions.
+
+The room flow advances to the right: bedroom → bathroom → kitchen → living room. Use the left edge to go back. Exit areas have directional arrow cursors without visible labels.
+
+Bedroom exception: its bathroom exit is now the open doorway where the window used to be. Hover there for an upward arrow and click to walk through. An almost-closed door and warm light are visible beyond it; the neon-pink opening clink caption appears there. Other scenes retain their existing side exits.
+
+On return from the bathroom, Desiree enters through that same doorway and walks into the bedroom. Her legs alternate bent-knee and foot poses while she walks, including doorway movement, and return to a standing pose when she stops. Reduced motion skips the walking animation.
+
+Desiree keeps the same size in bed, while getting up, and while walking through rooms and doorways. Getting up lifts/folds her side of the covers, moves her into a seated pose on the bed edge, swings her legs down, and steps onto the floor. Jose’s proportions match, with a slightly taller sprite.
+
+Both characters have since been made about 10% smaller while preserving that proportion and consistent scale. Click Desiree’s side of the bed to get in or out. She walks to it before getting in, then reverses the covers/bed-edge animation. This can be repeated without resetting the clues or entrance reactions.
+
+When back in bed, Desiree lies with her head on the pillow and pulls the covers up; she does not stay upright. Getting out sits her up first. Clicking the glitter trail describes it without highlighting exits; highlights come only from requested hints.
+
+Jose also lies on his pillow beneath the covers. When Desiree is resting beside him, his arm makes a gentle back-rubbing motion. It uses the existing elapsed-time animation loop and pauses with the page; reduced motion shows a still comforting pose. His dialogue target follows his lowered position.
+
+Desiree rests on her side with her back toward Jose. Once Tippie has arrived from the bathroom, she remains visible on the bed even while Desiree is lying down or getting in and out.
+
+During the back rub, Jose also turns onto his side facing Desiree. In the first bedroom scene, Desiree starts lying down and sits up when the first actual clink sound begins. Muted play leaves her lying down until she chooses to get up; reduced motion skips the sit-up animation. Restart resets the wake-up sequence.
+
+Tippie appears in bed with Jose only after Desiree has looked at or picked up the ornament in the bathroom. Her bedroom descriptions, inspection target, and face clue follow that arrival state. Starting over resets it.
+
+Tippie first runs visibly out of the bathroom. Her bed arrival and face target become available after she finishes running. Reduced motion skips the animation while preserving the sequence.
+
+Updated entrance sequence: first entering the bathroom now counts as seeing Max playing with the ornament. Desiree immediately yells in the main scene; click to continue her line, then Tippie reacts/runs to the bedroom and Jose laughs afterward. No ornament close-up or picture is awarded on entry. Click the ornament to open its close-up and collect the picture; the yell is not repeated there. Max’s paw and the ornament animate during the entrance and normal exploration until pickup, using the existing elapsed-time loop. Reduced motion uses a still playing pose. The entrance reaction runs only once per playthrough.
+
+Scene targets do not highlight on mouse hover or click; yellow highlighting is reserved for requested hints. Keyboard navigation keeps a subtle dotted focus marker.
+
+The first click in the bedroom gets Desiree out of bed; she remains in the room. Exit clicks make her walk to the edge before changing rooms, then stop inside the next room. A floor click sets a new walking destination and cancels a pending exit. Reduced motion uses immediate transitions. Opening clinks continue while she is still in the bedroom and stop at first bathroom entry.
+
+Click dialogue to reveal the full line; during the opening, jokes, or replay, another click continues. Click an inspection picture/text to reveal it, then click again to close. Bag and hint icons are inside the scene. Picture cards can be clicked directly to select/swap, with native buttons retained as alternatives. Find all four clues to unlock the ordering puzzle. There is no losing. Native controls support Tab and Enter/Space; Shift+F10 observes a focused object.
+
+Jose tells occasional random dad jokes during clue hunting, with the first guaranteed after two exploration interactions. Each joke pauses exploring for four player-paced lines: Jose calls “Hey, Desiree!”, gives the setup, Desiree responds, and Jose delivers the punchline. Continue joke advances each line; Back to exploring restores the prior dialogue and room. Clue inspections finish before a queued joke starts. Joke timing is tied to actions rather than interrupting idle play. The seed resets with the chapter for reproducible debugging. Talk to Jose to hear another joke.
+
+Automatic jokes happen outside the bedroom. Returning to the bedroom clears the carried-over joke; use Talk to Jose there instead.
+
+Automatic jokes happen at most once per room per playthrough. Jokes are not repeated across rooms either. Talking to Jose uses an untold joke; once all are told, he saves the next one for later. Starting over resets the joke history; nothing is saved between sessions.
+
+Sound starts enabled, including after Start again. Browsers may require the first click or keypress to activate audio; opening clinks play as soon as that gesture permits. A distinctive double glass-clink repeats until the first bathroom entry. CLINK CLINK is shown only during each actual playback and disappears between pairs. Mute, blur, hidden tabs, and bathroom entry cancel pending repeats. Use Sound to mute during play. The game includes a recorded cat meow during Max’s paw inspection, a real purr when Arlo is clicked, recorded laughter for Jose, and a recorded whimper when Tippie’s face is inspected, plus quiet synthesized clinks and soft music. The synthesized sounds remain electronic placeholders. All cues also have text. Hidden/blurred pages pause audio and movement. Movement uses elapsed time and becomes immediate with reduced motion. There is no automatic replay timer. Muting, hiding, blurring, or restarting stops and rewinds the recorded meow.
+
+Dialogue is shown inside the main scene, with speaker names and colours: Desiree light blue, Jose gold, Max green, Arlo lavender, and Tippie pink. Long dialogue panels scroll so they do not cover the clue controls.
+
+Descriptions use warm ivory and no speaker name. Actual character speech keeps its name and colour; inspection dialogue is separate from the descriptive clue text.
+
+Lines appear gradually with a typewriter effect. Choose Show full text to reveal them immediately (also available during inspections). Reduced motion shows complete lines immediately. Complete dialogue labels remain available to assistive technology; the main dialogue is announced once rather than letter by letter. This is a visual text effect, not spoken narration.
+
+## Scope and known rough edges
+
+This is an untested-by-new-player first version. The author elected to build without an available paper tester. It has the whole clue-to-ending path, but the finished painted 256-colour art, real vocal sound assets, and polished walking/pet animations remain future work. The discovery evidence suggests rather than logically proves every causal link; the event cards provide the intended reconstruction. Revisit after someone new plays.
+
+The kitchen is a passage, not an additional puzzle. Replay advances at the player’s pace. Names and home details need author review before sharing. Nothing has been published, pushed, or uploaded. The project is off the landing-page shelf.
+
+## Assets and versions
+
+All art in `art.js` and the layout mock-up is original code-drawn placeholder pixel art authored for this project. Synthesized sounds are created locally by `game.js`. These original art and synthesized sound assets are available under CC0-1.0. Story and character choices belong to the author. No remote assets, fonts, or libraries are loaded while playing.
+
+Recorded asset: `assets/max-meow.mp3`, “cat meow” by tuberatanka, [original Freesound recording](https://freesound.org/people/tuberatanka/sounds/110011/), released under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). MP3 obtained December 9, 2026 from the [Slap Alert distribution page](https://slapalert.com/sounds/cat-meow), which credits the same recording and licence. Bundled unchanged; plays at 55% volume. This is a real cat recording, not a recording of the author’s own Max. The browser playback test verifies the media `playing` event and mute behavior offline; subjective audio quality has not been checked by ear.
+
+Recorded asset: `assets/arlo-purr.mp3`, [“Cat Purr” #0436](https://bigsoundbank.com/cat-purr-s0436.html) by Joseph SARDIN / BigSoundBank, CC0. Downloaded December 9, 2026, bundled unchanged, at 65% volume. Arlo purrs when left-clicked wherever he appears in the live scenes or replay; clicking him during a paused joke/replay does not advance it. Repeat clicks restart one player rather than layering sounds. Leaving a room stops his purr.
+
+Recorded asset: `assets/jose-laugh.mp3`, [“Wholesome Genuine Laugh (male)”](https://freesound.org/people/JotrainG/sounds/720133/) by JotrainG, CC0. Downloaded December 9, 2026 from the source’s high-quality MP3 preview, bundled unchanged, at 50% volume. Plays at Jose’s joke punchlines and other existing laugh cues. This is a licensed performer recording, not a recording of Jose himself.
+
+Both recordings are local, optional, and controlled by Sound. Mute, blur, hidden tabs, and restart stop/rewind them. Playback-event and mute checks cover recorded purrs and laughter; subjective sound quality still needs the author’s review.
+
+`mockup.html` is the approved layout prototype, retained for comparison. `versions/layout-approved.html` is its pre-game backup. Every saved working version stays local.
+
+`versions/first-playable/` is the tested first-game backup. Open its `index.html` to compare it after later changes.
+
+## Validation
+
+- `node --test projects/my-mystery-game/logic.test.mjs`
+- `node ./scripts/check.mjs`
+- `node projects/my-mystery-game/browser-check.mjs` (uses the repository’s existing Playwright installation).
+- Browser path: opening → bathroom ornament and paws → kitchen → living-room gown → bedroom Tippie → bag → arrange → four replay frames → ending.
+- Test wrong orders, hints, revisit, restart, sound toggle, keyboard controls, narrow viewport, reduced motion, console errors, and offline file opening.
+
+The draft design pages and `7-playtest.md` remain the record for future author and new-player review.
+
+First-version results: all three rule tests and repository checks passed. Desktop and phone-width/reduced-motion offline browser playthroughs passed, including wrong orders, picture hints, four-clue gate, replay, ending, restart, keyboard inspection, sound toggle and blur/focus. No page/console errors or network requests occurred. Screenshots were inspected. Physical phones, audio quality by ear, and a new-player comprehension test have not been checked.
+
+Recorded asset: `assets/tippie-whimper.wav`, a four-second excerpt (0:00–0:04) of [“Whining Dog.flac”](https://freesound.org/people/qubodup/sounds/184808/) by qubodup, CC0. Downloaded December 9, 2026 from the source’s MP3 preview, converted to 16-bit mono WAV with short edge fades. Plays at 65% volume. No new library or installation. Stops on inspection close, room change, mute, hidden/blur, or restart. Browser tests verify the media playing event during face inspection and stop on close; subjective audio quality is for the author to review.
+
+Opening asset: `assets/opening-clinks.wav`, adapted from [“Glass tap” by Slap Alert](https://slapalert.com/sounds/glass-tap), released under CC0 1.0 on the source page. Downloaded December 9, 2026; converted to mono PCM WAV and mixed into two taps 0.42 seconds apart, with the second at 88% of the first and peaks limited to avoid clipping. Plays at 80% media volume. `opening-clinks.js` owns one player and a cancellable 1.8-second gap between pairs. Captions follow `playing`/`ended`/`pause` media events, not an unrelated visual timer.
+
+- Dialogue animates the speaking character’s mouth as the sentence appears. Jose visibly laughs at his punchlines and after Desiree’s bathroom yell; a transparent portrait shows him calling or laughing from the bedroom while Desiree explores. Animations use the owned scene frame loop, pause when hidden, and respect reduced motion. Desktop and phone playthroughs, focused mouth/laughter checks, project tests, and repository checks passed.
