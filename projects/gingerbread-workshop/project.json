@@ -19,7 +19,7 @@
     "keyboard"
   ],
   "safety": {
-    "privacy": "No accounts, saved data, uploads, sharing, or network requests. Designs live only in the current tab.",
+    "privacy": "Named creations are saved only in this browser on this device when Save a copy is pressed. No accounts, uploads, sharing, or network requests. Saved houses can be deleted.",
     "adultHelp": "An adult can help with 3D navigation and translating the sketch to a physical craft.",
     "notes": "No timers, losing, sound, or automatic camera motion. Not a cutting template or baking guide."
   },
@@ -27,7 +27,7 @@
     "type": "static",
     "requiresServer": false,
     "networkAccess": "none",
-    "storesData": false,
+    "storesData": true,
     "externalDependencies": []
   }
 }

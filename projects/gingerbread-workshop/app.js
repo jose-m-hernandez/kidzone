@@ -1,25 +1,27 @@
+import {readCreations,writeCreations} from './saves.js';
 import {extraCandies,candyParts} from './candy.js';
-import {panels,createDesign,contains,addDecoration,undo} from './model.js';
+import {panels,createDesign,contains,addDecoration,undo,decorationScale,nextLayer} from './model.js';
 const $=id=>document.getElementById(id),svgNS='http://www.w3.org/2000/svg';
-const design=createDesign();let selected=panels[0],tool='icing',color='#fff3d5',cursor=[200,190],stroke=null,view=null;
+const design=createDesign();let selected=panels[0],tool='icing',color='#fff3d5',cursor=[200,190],stroke=null,view=null,decorationSize=1;
 for(const candy of extraCandies){const b=document.createElement('button');b.dataset.tool=candy.id;b.setAttribute('aria-pressed','false');b.textContent=`${candy.icon} ${candy.label}`;document.querySelector('.tools').append(b);}
 const colors=[['Vanilla','#fff3d5'],['Berry','#ce5262'],['Mint','#65a596'],['Honey','#edbd59'],['Cocoa','#684333']];
 $('panel').replaceChildren(...panels.map(p=>{const option=document.createElement('option');option.value=p.id;option.textContent=p.name;return option;}));
 for(const [name,value] of colors){const b=document.createElement('button');b.type='button';b.setAttribute('aria-label',name);b.setAttribute('aria-pressed',String(value===color));b.style.setProperty('--swatch',value);b.onclick=()=>{release();color=value;for(const button of document.querySelector('.palette').children)button.setAttribute('aria-pressed',String(button===b));};document.querySelector('.palette').append(b);}
 function element(tag,attributes){const el=document.createElementNS(svgNS,tag);for(const [key,value]of Object.entries(attributes))el.setAttribute(key,value);return el;}
 function render(){
+ $('decoration-size-value').textContent=`${Math.round(decorationSize*100)}%`;
  const p=selected;const path=p.gable?`M0 120L200 0L400 120V380H0Z`:`M0 0H${p.w}V${p.h}H0Z`;$('clip-shape').setAttribute('d',path);$('editor').setAttribute('viewBox',`-20 -20 ${p.w+40} ${p.h+40}`);$('art').replaceChildren(element('path',{d:path,fill:'#b77c49',stroke:'#925c36','stroke-width':3}));
  if(p.id==='front'||p.id==='back'){$('art').append(element('rect',{x:160,y:246,width:80,height:134,fill:'#77472f',stroke:'#fff3d5','stroke-width':6}),element('circle',{cx:221,cy:324,r:5,fill:'#edbd59'}));}
  if(p.id==='left'||p.id==='right'){$('art').append(element('rect',{x:141,y:61,width:118,height:86,fill:'#a8c7ba',stroke:'#fff3d5','stroke-width':7}),element('path',{d:'M200 61V147M141 104H259',stroke:'#fff3d5','stroke-width':6}));}
  for(const item of [...design[p.id],...(stroke?[stroke]:[])]){
-  if(item.tool==='icing'){$('art').append(element('polyline',{points:item.points.map(pt=>pt.join(',')).join(' '),fill:'none',stroke:item.color,'stroke-width':7,'stroke-linecap':'round','stroke-linejoin':'round'}));if(item.points.length===1)$('art').append(element('circle',{cx:item.points[0][0],cy:item.points[0][1],r:3.5,fill:item.color}));}
-  else if(candyParts(item.tool,item.color).length){const [x,y]=item.points[0],group=element('g',{transform:`translate(${x} ${y})`,'data-candy':item.tool});for(const part of candyParts(item.tool,item.color))group.append(element('polygon',{points:part.points.map(pt=>pt.join(',')).join(' '),fill:part.color}));$('art').append(group);}
-  else {const [x,y]=item.points[0];$('art').append(element('circle',{cx:x,cy:y,r:11,fill:item.color,stroke:'#fff6dc','stroke-width':item.tool==='mint'?4:1}));if(item.tool==='mint')$('art').append(element('path',{d:`M${x-6} ${y}h12M${x} ${y-6}v12`,stroke:'#fff3d5','stroke-width':3}));else {
-   $('art').append(element('circle',{cx:x-3,cy:y-4,r:3,fill:'#ffffff70'}));
+  if(item.tool==='icing'){$('art').append(element('polyline',{points:item.points.map(pt=>pt.join(',')).join(' '),fill:'none',stroke:item.color,'stroke-width':7*decorationScale(item),'stroke-linecap':'round','stroke-linejoin':'round'}));if(item.points.length===1)$('art').append(element('circle',{cx:item.points[0][0],cy:item.points[0][1],r:3.5*decorationScale(item),fill:item.color}));}
+  else if(candyParts(item.tool,item.color).length){const [x,y]=item.points[0],group=element('g',{transform:`translate(${x} ${y}) scale(${decorationScale(item)})`,'data-candy':item.tool});for(const part of candyParts(item.tool,item.color))group.append(element('polygon',{points:part.points.map(pt=>pt.join(',')).join(' '),fill:part.color}));$('art').append(group);}
+  else {const [x,y]=item.points[0];const stamp=element('g',{transform:`translate(${x} ${y}) scale(${decorationScale(item)}) translate(${-x} ${-y})`,'data-candy':item.tool});$('art').append(stamp);stamp.append(element('circle',{cx:x,cy:y,r:11,fill:item.color,stroke:'#fff6dc','stroke-width':item.tool==='mint'?4:1}));if(item.tool==='mint')stamp.append(element('path',{d:`M${x-6} ${y}h12M${x} ${y-6}v12`,stroke:'#fff3d5','stroke-width':3}));else {
+   stamp.append(element('circle',{cx:x-3,cy:y-4,r:3,fill:'#ffffff70'}));
    const sugar=element('g',{'data-sparkles':'gumdrop','pointer-events':'none'});
    for(const [dx,dy] of [[-6,2],[2,5],[6,-2],[-1,-7]])sugar.append(element('circle',{cx:x+dx,cy:y+dy,r:.8,fill:'#fffdf1'}));
    for(const [dx,dy,r] of [[-4,-4,3],[5,3,2.5]])sugar.append(element('path',{d:`M${x+dx-r} ${y+dy}l${r*.7} ${-r*.3}l${r*.3} ${-r*.7}l${r*.3} ${r*.7}l${r*.7} ${r*.3}l${-r*.7} ${r*.3}l${-r*.3} ${r*.7}l${-r*.3} ${-r*.7}Z`,fill:'#ffffff'}));
-   $('art').append(sugar);
+   stamp.append(sugar);
   }}
  }
  $('marker').setAttribute('transform',`translate(${cursor.join(' ')})`);$('undo').disabled=!design[p.id].length;$('clear').disabled=!design[p.id].length;
@@ -27,6 +29,7 @@ function render(){
  if(view)view.update(stroke?{...design,[p.id]:[...design[p.id],stroke]}:design,panels);
 }
 function finishStroke(){if(!stroke)return;addDecoration(design,selected.id,stroke);stroke=null;render();}
+$('decoration-size').oninput=()=>{release();decorationSize=Number($('decoration-size').value)/100;render();};
 $('panel').onchange=()=>{release();selected=panels.find(p=>p.id===$('panel').value);cursor=[selected.w/2,selected.h/2];render();};
 for(const button of document.querySelectorAll('[data-tool]'))button.onclick=()=>{release();tool=button.dataset.tool;render();for(const b of document.querySelectorAll('[data-tool]'))b.setAttribute('aria-pressed',String(b===button));};
 $('undo').onclick=()=>{release();undo(design,selected.id);render();};$('clear').onclick=()=>{release();design[selected.id]=[];render();};
@@ -38,7 +41,7 @@ function drawAt(pt){
   finishStroke();
   return;
  }
- if(!stroke)stroke={tool:'icing',color,points:[pt]};
+ if(!stroke)stroke={tool:'icing',color,size:decorationSize,layer:nextLayer(design),points:[pt]};
  else{
   const prev=stroke.points.at(-1);
   if(Math.hypot(pt[0]-prev[0],pt[1]-prev[1])<2)return;
@@ -58,7 +61,7 @@ $('editor').addEventListener('pointerdown',e=>{
  if(tool==='icing')drawAt(pt);
  else if(contains(selected,...pt)){
   cursor=pt;
-  addDecoration(design,selected.id,{tool,color,points:[pt]});
+  addDecoration(design,selected.id,{tool,color,size:decorationSize,points:[pt]});
   render();
  }
 });
@@ -83,7 +86,33 @@ for(const event of ['pointercancel','lostpointercapture'])$('editor').addEventLi
 $('editor').addEventListener('blur',release);
 window.addEventListener('blur',release);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)release();});
-$('editor').addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown',' ','Enter'].includes(e.key)){e.preventDefault();finishStroke();if(e.key===' '||e.key==='Enter'){addDecoration(design,selected.id,{tool,color,points:[[...cursor]]});}else{const next=[cursor[0]+(e.key==='ArrowLeft'?-10:e.key==='ArrowRight'?10:0),cursor[1]+(e.key==='ArrowUp'?-10:e.key==='ArrowDown'?10:0)];if(contains(selected,...next))cursor=next;}render();}});
+$('editor').addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown',' ','Enter'].includes(e.key)){e.preventDefault();finishStroke();if(e.key===' '||e.key==='Enter'){addDecoration(design,selected.id,{tool,color,size:decorationSize,points:[[...cursor]]});}else{const next=[cursor[0]+(e.key==='ArrowLeft'?-10:e.key==='ArrowRight'?10:0),cursor[1]+(e.key==='ArrowUp'?-10:e.key==='ArrowDown'?10:0)];if(contains(selected,...next))cursor=next;}render();}});
+let creations=[],storage=null;
+function showCreations(preferred){
+ $('saved-creation').replaceChildren(...(creations.length?creations.map(entry=>{const option=document.createElement('option');option.value=entry.id;option.textContent=entry.name;return option;}):[Object.assign(document.createElement('option'),{textContent:'No saved houses yet',value:''})]));
+ if(preferred)$('saved-creation').value=preferred;
+ $('load-creation').disabled=$('delete-creation').disabled=!creations.length;
+}
+try{storage=window.localStorage;creations=readCreations(storage);}
+catch{storage=null;$('save-status').textContent='Saved houses could not be read. Browser storage may be blocked or the saved data may be damaged. Decorating still works; existing data was left unchanged.';}
+showCreations();$('save-creation').disabled=!storage;
+$('save-creation').onclick=()=>{
+ release();
+ if(creations.length>=20){$('save-status').textContent='You have 20 saved houses. Delete an older copy to make room.';return;}
+ const name=$('creation-name').value.trim()||`Candy cottage ${creations.length+1}`;
+ const entry={id:crypto.randomUUID(),name,design:structuredClone(design)};
+ try{const next=[entry,...creations];writeCreations(storage,next);creations=next;showCreations(entry.id);$('save-status').textContent=`Saved “${name}” in this browser.`;}
+ catch{$('save-status').textContent='Could not save this copy. Browser storage may be full or blocked. Your current design is still here.';}
+};
+$('load-creation').onclick=()=>{
+ const entry=creations.find(c=>c.id===$('saved-creation').value);if(!entry)return;
+ release();Object.assign(design,structuredClone(entry.design));$('creation-name').value=entry.name;render();$('save-status').textContent=`Opened “${entry.name}”. Changes are saved only when you save another copy.`;
+};
+$('delete-creation').onclick=()=>{
+ const entry=creations.find(c=>c.id===$('saved-creation').value);if(!entry)return;
+ try{const next=creations.filter(c=>c.id!==entry.id);writeCreations(storage,next);creations=next;showCreations();$('save-status').textContent=`Deleted saved copy “${entry.name}”. Your current design is unchanged.`;}
+ catch{$('save-status').textContent='Could not delete this saved copy. It is still in the list.';}
+};
 render();
 try{
  const {createView}=await import('./view.js');

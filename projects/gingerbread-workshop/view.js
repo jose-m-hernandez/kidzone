@@ -1,6 +1,6 @@
 import {candyParts} from './candy.js';
 import * as THREE from './vendor/three.module.js';
-import {moveInside} from './model.js';
+import {moveInside,decorationScale} from './model.js';
 export function createView(host,report){
  const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setClearColor('#e8ede6');renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1;host.replaceChildren(renderer.domElement);
  const scene=new THREE.Scene(), camera=new THREE.PerspectiveCamera(48,1,.05,100);scene.add(new THREE.HemisphereLight(0xfff4d9,0x8e9d95,2.4));const sun=new THREE.DirectionalLight(0xffe5c5,3);sun.position.set(3,7,5);scene.add(sun);
@@ -70,28 +70,32 @@ export function createView(host,report){
    texture.needsUpdate=true;
    for(const item of design[p.id]){
     // Decoration visibility follows its panel when the roof is lifted.
-    let mesh;
+    let mesh;const size=decorationScale(item);
     if(item.tool==='icing'){
-     const points=item.points.map(([x,y])=>s.point(x/p.w,y/p.h,.035));
-     if(points.length===1){mesh=new THREE.Mesh(new THREE.SphereGeometry(.035,8,6),material(item.color));mesh.position.copy(points[0]);}
-     else{const curve=new THREE.CatmullRomCurve3(points);mesh=new THREE.Mesh(new THREE.TubeGeometry(curve,Math.min(400,points.length*3),.035,6,false),material(item.color));}
+     const points=item.points.map(([x,y])=>s.point(x/p.w,y/p.h,.035*size));
+     if(points.length===1){mesh=new THREE.Mesh(new THREE.SphereGeometry(.035*size,8,6),material(item.color));mesh.position.copy(points[0]);}
+     else{const curve=new THREE.CatmullRomCurve3(points);mesh=new THREE.Mesh(new THREE.TubeGeometry(curve,Math.min(400,points.length*3),.035*size,6,false),material(item.color));}
     }else if(item.tool==='chocolate'){
      const profile=[[0,-.15],[.12,-.15],[.16,-.10],[.145,-.04],[.10,.03],[.055,.11],[.018,.18],[0,.21]];
      mesh=new THREE.Mesh(new THREE.LatheGeometry(profile.map(([r,y])=>new THREE.Vector2(r,y)),24),new THREE.MeshStandardMaterial({color:'#603728',roughness:.42}));
-     const [x,y]=item.points[0];mesh.position.copy(s.point(x/p.w,y/p.h,.17));
+     const [x,y]=item.points[0];mesh.position.copy(s.point(x/p.w,y/p.h,.17*size));
      mesh.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(vec(s.u).normalize(),vec(s.v).normalize().negate(),s.normal));
     }else if(candyParts(item.tool,item.color).length){
      mesh=new THREE.Group();
-     const [x,y]=item.points[0];mesh.position.copy(s.point(x/p.w,y/p.h,.035));
+     const [x,y]=item.points[0];mesh.position.copy(s.point(x/p.w,y/p.h,.035*size));
      mesh.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(vec(s.u).normalize(),vec(s.v).normalize().negate(),s.normal));
      candyParts(item.tool,item.color).forEach((part,i)=>{
       const shape=new THREE.Shape(part.points.map(([x,y])=>new THREE.Vector2(x/100,-y/100)));
       const piece=new THREE.Mesh(new THREE.ExtrudeGeometry(shape,{depth:.045,bevelEnabled:false}),material(part.color));piece.position.z=i*.002;mesh.add(piece);
      });
     }else{
-     const [x,y]=item.points[0];mesh=new THREE.Mesh(item.tool==='mint'?new THREE.CylinderGeometry(.11,.11,.055,20):new THREE.SphereGeometry(.12,14,10),item.tool==='mint'?new THREE.MeshStandardMaterial({map:mintTexture(item.color),roughness:.8}):new THREE.MeshStandardMaterial({map:gumdropTexture(item.color),roughness:.38}));mesh.position.copy(s.point(x/p.w,y/p.h,.08));
+     const [x,y]=item.points[0];mesh=new THREE.Mesh(item.tool==='mint'?new THREE.CylinderGeometry(.11,.11,.055,20):new THREE.SphereGeometry(.12,14,10),item.tool==='mint'?new THREE.MeshStandardMaterial({map:mintTexture(item.color),roughness:.8}):new THREE.MeshStandardMaterial({map:gumdropTexture(item.color),roughness:.38}));mesh.position.copy(s.point(x/p.w,y/p.h,.08*size));
      if(item.tool==='mint')mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),s.normal);else mesh.scale.setScalar(1);
     }
+    if(item.tool!=='icing')mesh.scale.multiplyScalar(size);
+    // Test against the house, but do not let an older candy's depth hide new art.
+    // Ascending order paints newer decorations last while walls still occlude them.
+    mesh.traverse(part=>{if(part.isMesh){part.renderOrder=item.layer||design[p.id].indexOf(item)+1;part.material.depthWrite=false;}});
     mesh.userData.roof=!!s.roof;mesh.visible=!s.roof||!lifted;decorations.add(mesh);
    }
   }invalidate();

@@ -5,13 +5,51 @@ export const extraCandies=[
  {id:'lollipop',label:'Lollipop',icon:'🍭'},
  {id:'candy-corn',label:'Candy corn',icon:'▲'},
  {id:'candy-cane',label:'Candy cane',icon:'⌁'},
+ {id:'candy-cane-flipped',label:'Flipped candy cane',icon:'↔'},
+ {id:'poop',label:'Poop emoji',icon:'💩'},
+ {id:'gingerbread-person',label:'Gingerbread man',icon:'♟'},
  {id:'chocolate',label:'Chocolate Kiss',icon:'♦'},
  {id:'chocolate-bar',label:'Chocolate bar',icon:'▦'},
  {id:'star',label:'Sugar star',icon:'★'},
- {id:'frosting-window',label:'Frosting window',icon:'⊞'}
+ {id:'frosting-window',label:'Frosting window',icon:'⊞'},
+ {id:'arched-window',label:'Arched frosting window',icon:'⌒'}
 ];
 export function candyParts(tool,color){
  const cream='#fff3d5';
+ if(tool==='candy-cane-flipped')return candyParts('candy-cane',color).map(part=>({...part,points:part.points.map(([x,y])=>[-x,y]).reverse()}));
+ if(tool==='poop')return [
+  {color:'#865136',points:[[-17,16],[-22,10],[-21,5],[-15,0],[-15,-4],[-8,-10],[-6,-17],[-2,-23],[2,-16],[8,-12],[10,-5],[16,-1],[16,3],[21,7],[21,12],[16,16]]},
+  {color:'#ac7250',points:[[-17,5],[-9,1],[10,0],[16,3],[8,4],[-6,5]]},
+  {color:'#ac7250',points:[[-11,-6],[-6,-10],[5,-11],[9,-7],[1,-7]]},
+  circle(-7,5,4,'#ffffff'),circle(7,5,4,'#ffffff'),
+  circle(-6,5,1.7,'#38291f'),circle(6,5,1.7,'#38291f'),
+  {color:'#ffffff',points:[[-6,11],[6,11],[3,14],[-3,14]]}
+ ];
+ if(tool==='gingerbread-person'){
+  const cookie=color,icing=color==='#fff3d5'?'#684333':cream;
+  const buttonColor=color==='#ce5262'?'#edbd59':'#ce5262';
+  return [
+   {color:cookie,points:[[-7,-12],[7,-12],[12,-8],[23,-4],[22,4],[12,2],[9,1],[8,12],[16,25],[9,30],[0,18],[-9,30],[-16,25],[-8,12],[-9,1],[-12,2],[-22,4],[-23,-4],[-12,-8]]},
+   circle(0,-22,11,cookie),circle(-22,0,4,cookie),circle(22,0,4,cookie),
+   circle(-12,26,4,cookie),circle(12,26,4,cookie),
+   circle(-4,-24,1.6,icing),circle(4,-24,1.6,icing),
+   {color:icing,points:[[-5,-18],[-3,-16],[3,-16],[5,-18],[3,-19],[2,-18],[-2,-18],[-3,-19]]},
+   circle(0,-3,2,buttonColor),circle(0,4,2,buttonColor),circle(0,11,2,buttonColor)
+  ];
+ }
+
+ if(tool==='arched-window'){
+  const arc=(radius,reverse=false)=>Array.from({length:33},(_,i)=>{
+   const angle=Math.PI+(reverse?32-i:i)*Math.PI/32;
+   return [Math.cos(angle)*radius,-4+Math.sin(angle)*radius];
+  });
+  return [
+   {color,points:[...arc(26),...arc(20,true)]},
+   rectangle(-26,-4,6,31,color),rectangle(20,-4,6,31,color),
+   rectangle(-26,24,52,6,color),rectangle(-2,-24,4,48,color),
+   rectangle(-20,2,40,4,color),circle(-23,27,3,color),circle(23,27,3,color)
+  ];
+ }
  if(tool==='frosting-window')return [
   rectangle(-26,-30,52,6,color),rectangle(-26,24,52,6,color),
   rectangle(-26,-24,6,48,color),rectangle(20,-24,6,48,color),

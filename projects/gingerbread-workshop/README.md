@@ -2,7 +2,8 @@
 
 A self-contained, static gingerbread-house decorator. Decorate flat walls,
 roof panels, and the floor with icing, gumdrops, peppermints, lollipops, candy
-corn, red-and-white candy canes, chocolate Kisses, chocolate bars, pale-blue sugar stars, and frosting windows, then inspect
+corn, red-and-white candy canes facing either direction, poop emojis,
+gingerbread-person cutouts, chocolate Kisses, chocolate bars, pale-blue sugar stars, and rectangular or arched frosting windows, then inspect
 an assembled 3D house. The room includes a bed, bedside table, and lamp.
 
 ## Play
@@ -12,20 +13,27 @@ Serve the repository with `node server.mjs` and open
 
 Pick a panel, tool, and color. Gumdrops have a still, sparkly sugar coating in the flat and 3D views.
 Lollipops have six rainbow spiral ribbons with thin vanilla seams. Candy canes, chocolates, candy corn, and
-sugar stars have their own fixed colors; the palette colors icing, gumdrops,
+sugar stars have their own fixed colors; the palette colors gingerbread people, icing, gumdrops,
 peppermints, and frosting-window frames.
 
 Hold and drag to draw icing with a mouse, pen, or finger; tap to place candy.
 Icing appears on the 3D house as you draw. You can start a drag on the paper
 and move onto the piece; leaving and re-entering starts a new icing segment.
+Use Decoration size (50–200%) before placing any candy or window. For icing,
+it adjusts line thickness. Each placed decoration keeps its own size in 2D and 3D. New decorations
+layer over earlier decorations, including over thicker candy. Undo reveals
+the previous layer. Walls still hide decorations on the far side of the house.
 Undo and clear apply only to the current panel. With the panel focused,
 arrows move a marker and Space/Enter place a decoration. Outside, drag or use
 arrows to orbit; +/− zoom. Inside, drag to look, use left/right to turn and
 up/down to step. All navigation also has visible buttons. Walls and furniture
 block walking. Lift the roof to inspect the room from above.
 
-Everything stays in memory. Reloading starts fresh. There is no saving,
-export, printing, audio, upload, analytics, or sharing. The house is a visual
+Use Save a copy to keep up to 20 named designs in this browser on this device.
+Open saved house restores a copy; save again to keep edits as a new version.
+Delete saved house removes that saved copy without changing the current design.
+Unsaved changes reset on reload. Browser data clearing or private browsing can
+remove saves; there is no sync, export, printing, audio, upload, analytics, or sharing. The house is a visual
 sketch, not a measured cutting template. Windows and doors are painted
 features; use Step inside to enter. Panels have no modeled material thickness.
 Camera changes are immediate, with no auto-motion or inertia; only invalidated
@@ -33,6 +41,7 @@ frames render, and rendering pauses while hidden, including reduced-motion use.
 
 ## Implementation
 
+- `saves.js`: versioned browser storage, schema validation, and safe error handling.
 - `model.js`: panel shapes, decorations, undo, and bounded interior steps.
 - `candy.js`: original candy artwork shared by the editor and 3D geometry.
 - `app.js`: SVG editing, input ownership, and DOM status.
