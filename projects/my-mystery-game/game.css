@@ -104,3 +104,6 @@
 .scene-narration p{margin:6px 0;padding:0}
 
 .scene .hotspot,.scene canvas.inspectable{cursor:url("./assets/inspect-cursor.svg") 15 15,help}
+
+.scene .tools #hint{background:#f6cf59;color:#26313a;border:2px solid #9a7229;border-radius:5px;font-size:17px;font-weight:700;min-height:40px;padding:5px 12px;box-shadow:0 2px 0 #604b2b}
+.scene .tools #hint:hover:not(:disabled){background:#ffe388}

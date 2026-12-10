@@ -230,3 +230,5 @@ After playing `index.html`, what would the author like to change? A new-player p
 - Removed the Close and Show full text buttons from Max’s paw close-up. Back to exploring remains available.
 
 - Removed Close and Show full text from every clue close-up. Back to exploring remains the visible exit; clicking the close-up still reveals any unfinished text.
+
+- Replaced the main question-mark hint control with a yellow box labeled Hint, preserving the existing hint behavior and accessible label.
