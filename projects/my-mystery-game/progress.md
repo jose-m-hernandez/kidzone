@@ -189,4 +189,44 @@ After playing `index.html`, what would the author like to change? A new-player p
 - First playable code and original placeholder art have been created under the author’s build authorization. No installations were needed. The generated local project index was refreshed as required by the repository; the project is off the landing-page shelf.
 - No publishing, uploading, pushing, sharing, or installations authorized.
 
-- Dialogue animates the speaking character’s mouth as the sentence appears. Jose visibly laughs at his punchlines and after Desiree’s bathroom yell; a transparent portrait shows him calling or laughing from the bedroom while Desiree explores. Animations use the owned scene frame loop, pause when hidden, and respect reduced motion. Desktop and phone playthroughs, focused mouth/laughter checks, project tests, and repository checks passed.
+- Dialogue animates the speaking character’s mouth as the sentence appears. Jose visibly laughs at his punchlines and after Desiree’s bathroom yell; his dialogue remains visible while he is off-screen, with no floating portrait. Animations use the owned scene frame loop, pause when hidden, and respect reduced motion. Desktop and phone playthroughs, focused mouth/laughter checks, project tests, and repository checks passed.
+
+- After Tippie runs out, Desiree says “Oh, Max you have been playing with it.” Max answers with his meow and recorded cat sound, then Jose laughs from bed. The paw inspection keeps the glitter clue and removes this dialogue and meow.
+
+- Max’s paw close-up now uses tapered forelegs, four rounded toes, directional black fur, soft shading, retracted claws, and scattered gold glitter. Original code-drawn illustration; no new assets or network use.
+
+- Paw inspection now plays Max’s recorded meow on every visit, respecting mute. No written meow or repeated Desiree speech appears in the inspection.
+
+- Main-scene dialogue now follows the speaking character, with text placed beside their head and kept within scene bounds. Jose’s off-screen lines stay near the exit toward the bedroom. Narration keeps its neutral upper-scene position; existing colours and unboxed text remain.
+
+- Raised Jose’s off-screen dialogue to the upper-left of the scene (12% from the top), retaining the bedroom-direction placement.
+
+- Narration now appears in the upper center of the scene, with centered text and its existing distinct colour.
+
+- Scene descriptions, including Tippie running into the bedroom and Arlo’s glitter observation, now have a separate upper-center narration layer. Character dialogue stays beside the speaker.
+
+- Narration stays visible through automatic animation and speech updates until the next mouse click. Speech moves below the measured narration area when their rectangles would overlap, including narrow screens and resized text.
+
+- Moved the bathroom sink and vanity directly under the mirror and updated right-click inspection to the new position.
+
+- Added a porcelain toilet under the bathroom window. Right-click describes it; left-click plays an original synthesized water flush with a text equivalent. The sound respects mute and the existing audio teardown; no new media or network access.
+
+- When Desiree returns to bed, Jose lies closer on his side. His back-rubbing arm now has a bent sleeve at the shoulder and elbow, a visible forearm, and a relaxed hand with fingers.
+
+- Jose now cuddles directly behind Desiree with his head near hers. His shoulder and elbow stay close to his body; a smaller, relaxed palm rests against her back with subtle finger detail and gentler rubbing motion.
+
+- Every dad-joke punchline is followed by Desiree rolling her eyes, gently shaking her head, and smiling. Reduced motion keeps the smile without the head shake. The flush now includes a longer initial rush, swirling drain, low gurgles, and a fading refill sound.
+
+- Removed the floor-click and bathroom-doorway instructions from the getting-out-of-bed narration.
+
+- Added an original cartoon magnifying-glass cursor for inspectable pets, clues, and furnishings. Empty floor keeps the walking cursor and exits retain arrows.
+
+- Strengthened Desiree’s post-joke reaction: raised brows, a surprised OMG mouth, a visible upward eye roll, a bigger head shake, and an amused crooked smile. Reduced motion uses a still eye-roll smile.
+
+- Shortened the toilet flush to 2.4 seconds, compressing its rush, swirl, and gurgle together.
+
+- Tippie gives a short, gentle tail wag occasionally while on the bed, with quiet pauses between bursts. Uses the existing elapsed-time scene loop, pauses when hidden, and stays still with reduced motion.
+
+- Removed the Close and Show full text buttons from Max’s paw close-up. Back to exploring remains available.
+
+- Removed Close and Show full text from every clue close-up. Back to exploring remains the visible exit; clicking the close-up still reveals any unfinished text.

@@ -12,10 +12,11 @@ window.TreeStory = {
   },
   clues: {
     escape: { title: 'Max escapes with the ornament', caption: 'You pick up your broken gold St. Nicholas ornament. Its glitter catches the light.' },
-    paws: { title: 'Max bats the ornament', caption: 'Gold glitter on Max’s paws. He squirms.', speech: '“Oh, Max… you have been playing with it.”' },
+    paws: { title: 'Max bats the ornament', caption: 'Gold glitter on Max’s paws. He squirms.' },
     gown: { title: 'Tippie pulls down the tree', caption: 'Bite marks in the tree gown! Tippie cannot reach the ornaments, but she can grab the gown at the base.' },
     nose: { title: 'The ornament lands on Tippie', caption: 'Glitter on Tippie’s face and nose. Jose starts losing it laughing.' }
   },
+  afterTippie: '“Oh, Max, have you been playing with my ornament?”',
   entranceYell: '“Max! Why?! You little rat!”',
   arlo: 'Prrrr…',
   arloObservation: 'Not a speck of glitter on Arlo. Bigger, fluffier, and so very mellow.',
@@ -40,6 +41,7 @@ window.TreeStory = {
     bedEmpty: 'A bed with a bluish-green comforter and cream pillows. Jose is tucked in.',
     bed: 'A bed with a bluish-green comforter and cream pillows. Jose is tucked in, with Tippie beside him.',
     doorway: 'An open doorway leads toward the bathroom. Beyond it, another door is almost closed, with a warm light on just outside it.',
+    toilet: 'A white porcelain toilet sits beneath the window. Left-click to flush it.',
     sink: 'A pale bathroom sink with a silver tap, above a cupboard.',
     mirror: 'A broad mirror hangs above the sink. Nothing glittery is hiding here.',
     fridge: 'A cream refrigerator stands beside the kitchen worktop.',

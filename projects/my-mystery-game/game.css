@@ -92,4 +92,15 @@
 #bag #badge{font-size:18px;color:#fff4d6;margin-left:0}
 @media(max-width:650px){.scene .tools{max-width:40%}.scene .tools #bag{font-size:21px;gap:5px;padding:2px}#bag .clues-icon{width:35px;height:35px}#bag #badge{font-size:15px}}
 
-.speaker-portrait{position:absolute;right:2%;top:22%;width:21%;height:auto;z-index:2;pointer-events:none;image-rendering:pixelated}
+/* Speaker placement follows the character; narration stays above the scene. */
+.conversation{max-height:44%;padding:4px 6px}
+.conversation[data-anchor="offscreen"]{text-align:left}
+
+#game[data-phase="explore"] .conversation{pointer-events:none}
+
+.conversation[data-anchor="description"]{text-align:center}
+
+.scene-narration{position:absolute;z-index:2;left:22%;top:9%;width:56%;max-height:44%;overflow:auto;text-align:center;pointer-events:none;font-family:"Century Gothic",CenturyGothic,AppleGothic,"URW Gothic",sans-serif;line-height:1.45;text-shadow:1px 1px 0 #101d24,-1px -1px 0 #101d24,1px -1px 0 #101d24,-1px 1px 0 #101d24,0 2px 3px #101d24}
+.scene-narration p{margin:6px 0;padding:0}
+
+.scene .hotspot,.scene canvas.inspectable{cursor:url("./assets/inspect-cursor.svg") 15 15,help}
