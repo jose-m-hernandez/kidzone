@@ -32,6 +32,8 @@ block walking. Lift the roof to inspect the room from above.
 Use Save a copy to keep up to 20 named designs in this browser on this device.
 Open saved house restores a copy; save again to keep edits as a new version.
 Delete saved house removes that saved copy without changing the current design.
+Saved-house lists stay in sync between tabs; saving or deleting rereads the
+latest stored list so it does not overwrite another tab’s copies.
 Unsaved changes reset on reload. Browser data clearing or private browsing can
 remove saves; there is no sync, export, printing, audio, upload, analytics, or sharing. The house is a visual
 sketch, not a measured cutting template. Windows and doors are painted

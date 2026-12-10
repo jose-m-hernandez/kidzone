@@ -145,3 +145,13 @@ for(const touch of [false,true])test(`gingerbread men keep their chosen palette 
  const bodies=page.locator('[data-candy="gingerbread-person"] > polygon:first-child');for(let i=0;i<palette.length;i++)await expect(bodies.nth(i)).toHaveAttribute('fill',palette[i][1]);
  await page.screenshot({path:`test-results/gingerbread-colors-${touch?'phone':'desktop'}.png`,fullPage:true});expect(errors).toEqual([]);await context.close();
 });
+
+test('saving from two tabs preserves both creations',async({context})=>{
+ const first=await context.newPage(),second=await context.newPage();
+ for(const page of [first,second]){await page.goto('http://127.0.0.1:4173/projects/gingerbread-workshop/');await expect(page.locator('#scene canvas')).toBeVisible();}
+ await first.getByLabel('Creation name').fill('First tab cottage');await first.getByRole('button',{name:'Save a copy',exact:true}).click();
+ await second.getByLabel('Creation name').fill('Second tab cottage');await second.getByRole('button',{name:'Save a copy',exact:true}).click();
+ await first.reload();await expect(first.getByLabel('Saved houses').locator('option')).toHaveCount(2);
+ await first.getByLabel('Saved houses').selectOption({label:'First tab cottage'});await first.getByRole('button',{name:'Delete saved house',exact:true}).click();
+ await second.reload();await expect(second.getByLabel('Saved houses').locator('option')).toHaveText(['Second tab cottage']);
+});

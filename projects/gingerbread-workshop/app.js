@@ -1,4 +1,4 @@
-import {readCreations,writeCreations} from './saves.js';
+import {SAVE_KEY,readCreations,writeCreations} from './saves.js';
 import {extraCandies,candyParts} from './candy.js';
 import {panels,createDesign,contains,addDecoration,undo,decorationScale,nextLayer} from './model.js';
 const $=id=>document.getElementById(id),svgNS='http://www.w3.org/2000/svg';
@@ -96,23 +96,38 @@ function showCreations(preferred){
 try{storage=window.localStorage;creations=readCreations(storage);}
 catch{storage=null;$('save-status').textContent='Saved houses could not be read. Browser storage may be blocked or the saved data may be damaged. Decorating still works; existing data was left unchanged.';}
 showCreations();$('save-creation').disabled=!storage;
+// Read again before every mutation so another tab's saved copies are preserved.
+window.addEventListener('storage',event=>{
+ if(!storage||(event.key!==SAVE_KEY&&event.key!==null))return;
+ try{
+  const selectedId=$('saved-creation').value;
+  creations=readCreations(storage);showCreations(creations.some(c=>c.id===selectedId)?selectedId:undefined);
+  $('save-status').textContent='Saved-house list updated from another tab. Your current design is unchanged.';
+ }catch{$('save-status').textContent='The saved-house list could not be refreshed. Your current design is unchanged.';}
+});
 $('save-creation').onclick=()=>{
  release();
- if(creations.length>=20){$('save-status').textContent='You have 20 saved houses. Delete an older copy to make room.';return;}
- const name=$('creation-name').value.trim()||`Candy cottage ${creations.length+1}`;
- const entry={id:crypto.randomUUID(),name,design:structuredClone(design)};
- try{const next=[entry,...creations];writeCreations(storage,next);creations=next;showCreations(entry.id);$('save-status').textContent=`Saved “${name}” in this browser.`;}
- catch{$('save-status').textContent='Could not save this copy. Browser storage may be full or blocked. Your current design is still here.';}
+ try{
+  const latest=readCreations(storage);
+  if(latest.length>=20){creations=latest;showCreations();$('save-status').textContent='You have 20 saved houses. Delete an older copy to make room.';return;}
+  const name=$('creation-name').value.trim()||`Candy cottage ${latest.length+1}`;
+  const entry={id:crypto.randomUUID(),name,design:structuredClone(design)};
+  const next=[entry,...latest];writeCreations(storage,next);creations=next;showCreations(entry.id);$('save-status').textContent=`Saved “${name}” in this browser.`;
+ }catch{$('save-status').textContent='Could not save this copy. Browser storage may be full, blocked, or unreadable. Your current design is still here.';}
 };
 $('load-creation').onclick=()=>{
  const entry=creations.find(c=>c.id===$('saved-creation').value);if(!entry)return;
  release();Object.assign(design,structuredClone(entry.design));$('creation-name').value=entry.name;render();$('save-status').textContent=`Opened “${entry.name}”. Changes are saved only when you save another copy.`;
 };
 $('delete-creation').onclick=()=>{
- const entry=creations.find(c=>c.id===$('saved-creation').value);if(!entry)return;
- try{const next=creations.filter(c=>c.id!==entry.id);writeCreations(storage,next);creations=next;showCreations();$('save-status').textContent=`Deleted saved copy “${entry.name}”. Your current design is unchanged.`;}
- catch{$('save-status').textContent='Could not delete this saved copy. It is still in the list.';}
+ const id=$('saved-creation').value;
+ try{
+  const latest=readCreations(storage),entry=latest.find(c=>c.id===id);
+  if(!entry){creations=latest;showCreations();$('save-status').textContent='This saved copy was already removed in another tab.';return;}
+  const next=latest.filter(c=>c.id!==id);writeCreations(storage,next);creations=next;showCreations();$('save-status').textContent=`Deleted saved copy “${entry.name}”. Your current design is unchanged.`;
+ }catch{$('save-status').textContent='Could not delete this saved copy. Existing saved houses were left unchanged.';}
 };
+
 render();
 try{
  const {createView}=await import('./view.js');
