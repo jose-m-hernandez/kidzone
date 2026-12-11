@@ -312,3 +312,9 @@ After playing `index.html`, what would the author like to change? A new-player p
 - Desiree now walks in profile when moving left or right and shows her back while walking up through the bedroom doorway. Returning through that doorway shows her front. The new poses retain her size and use the existing elapsed-time gait, with arm swing and alternating steps; resting and dialogue poses remain front-facing.
 
 - Bathroom dialogue advances by scene clicks with no Continue button. The kitchen freezer and refrigerator doors open independently and light their interiors; after five seconds open, a soft beep repeats every three seconds while in the kitchen until both doors close. Beeps use the existing paused clock and owned audio nodes, and stop on close, leave, mute, or restart. Refined Desiree’s walking-profile hair into narrower flowing waves with a little gait-driven sway.
+
+- Restored the complete chin and added a visible shaded neck above the pajama collar in both side-facing walking poses. Hair stays behind the neck.
+
+- Added a clipped, softly tinted reflection of Desiree in the bathroom mirror that follows her position and walking pose, showing the back of her hair when she faces away from the mirror. Extended Max’s tail base into his body in the shared cat sprite, including room scenes, title, and ending.
+
+- Raised the refrigerator reminder beep from .012 to .026 gain so it is easier to hear while retaining its short, gentle tone and existing mute/close behavior.
