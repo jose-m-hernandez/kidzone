@@ -1,6 +1,42 @@
 {
   "projects": [
     {
+      "slug": "gingerbread-workshop",
+      "title": "Gingerbread Workshop",
+      "description": "Decorate seven flat pieces and explore a 3D house with a bed, bedside table, and lamp. A creative sketch for a future real-world build.",
+      "date": "2026-12-09",
+      "dateSource": "project metadata",
+      "summary": "Paint gingerbread panels with icing and candy, then step inside your little house.",
+      "href": "./projects/gingerbread-workshop/",
+      "entry": "index.html",
+      "cta": "Decorate a house",
+      "tags": [
+        "create",
+        "3d",
+        "craft"
+      ],
+      "order": 10,
+      "shelf": true,
+      "ageRange": "6+ with help",
+      "interaction": [
+        "pointer",
+        "touch",
+        "keyboard"
+      ],
+      "safety": {
+        "privacy": "Named creations are saved only in this browser on this device when Save a copy is pressed. No accounts, uploads, sharing, or network requests. Saved houses can be deleted.",
+        "adultHelp": "An adult can help with 3D navigation and translating the sketch to a physical craft.",
+        "notes": "No timers, losing, sound, or automatic camera motion. Not a cutting template or baking guide."
+      },
+      "runtime": {
+        "type": "static",
+        "requiresServer": false,
+        "networkAccess": "none",
+        "storesData": true,
+        "externalDependencies": []
+      }
+    },
+    {
       "slug": "brush-max",
       "title": "Brush Max… If You Dare!",
       "description": "A grungy photo-collage timing game about grooming Max carefully and respecting a cat's body language.",

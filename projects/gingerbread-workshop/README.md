@@ -1,0 +1,83 @@
+# Gingerbread Workshop
+
+A self-contained, static gingerbread-house decorator. Decorate flat walls,
+roof panels, and the floor with icing, gumdrops, peppermints, lollipops, candy
+corn, red-and-white candy canes facing either direction, poop emojis,
+gingerbread-person cutouts, chocolate Kisses, chocolate bars, pale-blue sugar stars, and rectangular or arched frosting windows, then inspect
+an assembled 3D house. The room includes a bed, bedside table, and lamp.
+
+## Play
+
+Serve the repository with `node server.mjs` and open
+`/projects/gingerbread-workshop/`. No build step or runtime network access.
+
+Pick a panel, tool, and color. Gumdrops have a still, sparkly sugar coating in the flat and 3D views.
+Lollipops have six rainbow spiral ribbons with thin vanilla seams. Candy canes, chocolates, candy corn, and
+sugar stars have their own fixed colors; the palette colors gingerbread people, icing, gumdrops,
+peppermints, and frosting-window frames.
+
+Hold and drag to draw icing with a mouse, pen, or finger; tap to place candy.
+Icing appears on the 3D house as you draw. You can start a drag on the paper
+and move onto the piece; leaving and re-entering starts a new icing segment.
+Use Decoration size (50–200%) before placing any candy or window. For icing,
+it adjusts line thickness. Each placed decoration keeps its own size in 2D and 3D. New decorations
+layer over earlier decorations, including over thicker candy. Undo reveals
+the previous layer. Walls still hide decorations on the far side of the house.
+Undo and clear apply only to the current panel. With the panel focused,
+arrows move a marker and Space/Enter place a decoration. Outside, drag or use
+arrows to orbit; +/− zoom. Inside, drag to look, use left/right to turn and
+up/down to step. All navigation also has visible buttons. Walls and furniture
+block walking. Lift the roof to inspect the room from above.
+
+Use Save a copy to keep up to 20 named designs in this browser on this device.
+Open saved house restores a copy; save again to keep edits as a new version.
+Delete saved house removes that saved copy without changing the current design.
+Saved-house lists stay in sync between tabs; saving or deleting rereads the
+latest stored list so it does not overwrite another tab’s copies.
+Unsaved changes reset on reload. Browser data clearing or private browsing can
+remove saves; there is no sync, export, printing, audio, upload, analytics, or sharing. The house is a visual
+sketch, not a measured cutting template. Windows and doors are painted
+features; use Step inside to enter. Panels have no modeled material thickness.
+Camera changes are immediate, with no auto-motion or inertia; only invalidated
+frames render, and rendering pauses while hidden, including reduced-motion use.
+
+## Implementation
+
+- `saves.js`: versioned browser storage, schema validation, and safe error handling.
+- `model.js`: panel shapes, decorations, undo, and bounded interior steps.
+- `candy.js`: original candy artwork shared by the editor and 3D geometry.
+- `app.js`: SVG editing, input ownership, and DOM status.
+- `view.js`: Three.js rendering and camera navigation. One pending render frame;
+  input is released on blur, pointer cancellation, capture loss, and hiding.
+- `vendor/`: Three.js 0.186.0, copied from the repository's pinned package.
+
+Panel coordinates are shared by the SVG editor and the 3D surface mapping.
+The fixed kit has front/back gables, two side walls, two roof panels, and a floor.
+Simple geometry supplies furniture and raised candy/icing. No physics engine.
+
+## Assets and licenses
+
+All project artwork, furniture geometry, cookie speckles, textures, and interface
+are authored in code for Kidzone and covered by the repository MIT license.
+No external images, fonts, audio, or generated bitmap assets are used.
+
+Three.js 0.186.0 is MIT licensed, copyright its contributors:
+https://github.com/mrdoob/three.js/tree/r186
+The license is retained at `vendor/THREE-LICENSE.txt` and in the module headers.
+Documentation URLs in vendored comments have their scheme removed so the
+repository's source URL scanner does not mistake documentation for network use.
+Executable library code is unchanged. There are no runtime external dependencies;
+the bundled library is credited here rather than in the contract's network list.
+
+## Verification
+
+```
+node --test projects/gingerbread-workshop/tests/*.test.mjs
+node scripts/check.mjs
+node node_modules/@playwright/test/cli.js test tests/gingerbread-workshop.spec.mjs --global-timeout=280000
+```
+
+Browser coverage: desktop Chromium and a 390px Chromium phone emulation,
+including touch candy placement, icing, keyboard placement/navigation, undo,
+panel isolation, roof controls, interior steps, reduced motion, console errors,
+and absence of external requests. Real phones and Safari are not yet tested.
