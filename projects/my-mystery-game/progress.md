@@ -324,3 +324,5 @@ After playing `index.html`, what would the author like to change? A new-player p
 - Refined Desiree’s profile neck with a slimmer curved contour. Extended the bathroom mirror slightly toward the sink and offset the reflected view sideways, preserving body height while keeping the reflection visible. Cartoon Max wears green and Arlo blue; pet shadows now fade softly into the surface and stay on the ground during jumps. The return to the bedroom uses concentric image ripples that settle into a crossfade, with reduced motion still skipping the effect.
 
 - Changed the refrigerator reminder to a sharper 1760 Hz appliance beep every 0.65 seconds after the initial five-second delay. Volume stays at .026 gain; closing the doors, leaving, or muting still stops it.
+
+- Refrigerator reminder now plays two louder 1760 Hz beeps 0.23 seconds apart, pauses, and repeats each 1.25 seconds until both doors close. Both tones belong to the fridge audio group so closing cancels even a scheduled second beep.
