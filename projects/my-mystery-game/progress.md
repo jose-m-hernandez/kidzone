@@ -296,3 +296,5 @@ After playing `index.html`, what would the author like to change? A new-player p
 - The once-per-game kitchen bird moment now pauses walking and inspections for 3.2 seconds. After the window bump, Desiree briefly raises concerned brows with a small surprised mouth; exploring resumes automatically. Clicks cannot skip it, and the shared clock pauses on blur and supports reduced motion.
 
 - The kitchen bird window bump has a soft, original synthesized thump (a short low tone with a filtered tap), synchronized to contact on the shared animation clock. It respects mute and pause, and plays once per bird visit without a delayed timer.
+
+- Jose no longer tells dad jokes when clicked in the bedroom. In the living room, his joke waits for a click on the tree and does not repeat. A surprised squirrel peeks up at the window on room entry, then ducks away; reduced motion uses a still peek. An original code-drawn framed portrait shows only Desiree, Jose, Max, Arlo, and Tippie, with a description when inspected.

@@ -121,3 +121,5 @@ Both kitchen and bathroom faucets toggle their own blue water streams independen
 An open faucet plays a soft running-water loop while its room is active. Turning it off, muting, leaving the room, hiding the tab, or restarting stops that loop. Closing a newly collected clue briefly lights up the Clues magnifying glass and count; repeat inspections do not retrigger it.
 
 - The kitchen bird window bump has a soft, original synthesized thump (a short low tone with a filtered tap), synchronized to contact on the shared animation clock. It respects mute and pause, and plays once per bird visit without a delayed timer.
+
+- Jose no longer tells dad jokes when clicked in the bedroom. In the living room, his joke waits for a click on the tree and does not repeat. A surprised squirrel peeks up at the window on room entry, then ducks away; reduced motion uses a still peek. An original code-drawn framed portrait shows only Desiree, Jose, Max, Arlo, and Tippie, with a description when inspected.
