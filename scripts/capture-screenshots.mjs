@@ -106,11 +106,6 @@ const setups = {
   "world-of-poo": async (page) => {
     await page.locator('.level-btn[data-level="2"]').click();
     await wait(1500);
-  },
-  // cat-city-rampage is a meta-refresh stub; its picture is taken after it lands
-  // on cat-city-mayhem (see captureOne), so this setup is the same game's start.
-  "cat-city-rampage": async (page) => {
-    await wait(1500);
   }
 };
 
@@ -224,10 +219,6 @@ async function captureOne(browser, baseUrl, project) {
   });
 
   await page.goto(new URL(project.href, baseUrl).href, { waitUntil: "load" });
-
-  if (project.slug === "cat-city-rampage") {
-    await page.waitForURL(/\/projects\/cat-city-mayhem\//);
-  }
 
   await (setups[project.slug] ?? (() => wait(1000)))(page);
 
