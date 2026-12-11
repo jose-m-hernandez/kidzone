@@ -70,7 +70,7 @@ try{
  await page.getByRole('button',{name:'Look at the tree',exact:true}).click();assert.equal(await page.locator('#game').getAttribute('data-phase'),'joke','Tree click starts the living-room joke');await finishJoke();await page.getByRole('button',{name:'Look at the glitter',exact:true}).click();assert.match(await page.locator('#line').getAttribute('aria-label'),/fallen tree/);await page.getByRole('button',{name:'Look at the glitter',exact:true}).click();assert.equal(await page.locator('#line').textContent(),'');
  await page.getByRole('button',{name:'Pet Arlo',exact:true}).click();await finishJoke();
  await page.getByRole('button',{name:'Pick up the tree gown',exact:true}).click({button:'right'});await finishJoke();await page.getByRole('button',{name:'Back to exploring',exact:true}).click();await finishJoke();
- await page.evaluate(()=>{window.birdThumps=[];const set=AudioParam.prototype.setValueAtTime;AudioParam.prototype.setValueAtTime=function(value,...args){if(value===110)window.birdThumps.push(performance.now());return set.call(this,value,...args)}});
+ await page.evaluate(()=>{window.birdThumps=[];window.birdSlides=[];const set=AudioParam.prototype.setValueAtTime;AudioParam.prototype.setValueAtTime=function(value,...args){if(value===110)window.birdThumps.push(performance.now());if(value===930||value===660)window.birdSlides.push(value);return set.call(this,value,...args)}});
  await page.getByRole('button',{name:'Sound: off',exact:true}).click();
  await page.getByRole('button',{name:'Walk to kitchen',exact:true}).click();
  await page.waitForFunction(()=>document.querySelector('#game').dataset.phase==='birdwatch');
@@ -78,9 +78,14 @@ try{
  await page.locator('#scene').click({position:{x:30,y:100},clickCount:2});
  assert.equal(await page.locator('#game').getAttribute('data-phase'),'birdwatch','Clicks cannot skip the bird');
  await page.waitForFunction(()=>document.querySelector('#game').dataset.reaction==='concerned');
+ if(!narrow){
+  const birdHeight=()=>page.locator('#scene').evaluate(c=>{const d=c.getContext('2d').getImageData(250,41,30,62).data;let sum=0,count=0;for(let i=0;i<d.length;i+=4)if(d[i]===114&&d[i+1]===157&&d[i+2]===175){sum+=Math.floor(i/4/30);count++}return count?sum/count:-1});
+  const impactHeight=await birdHeight();await page.screenshot({path:'/private/tmp/mystery-bird-splat.png'});await page.waitForTimeout(1800);assert.ok(await birdHeight()>impactHeight+8,'Bird slowly slides down the window after impact');await page.screenshot({path:'/private/tmp/mystery-bird-slide.png'});
+ }
+
  await page.waitForFunction(()=>document.querySelector('#game').dataset.phase==='explore');
  assert.equal(await page.locator('#game').getAttribute('data-reaction'),'');
- assert.equal(await page.evaluate(()=>window.birdThumps.length),1,'One soft thump plays at the window bump');
+ assert.equal(await page.evaluate(()=>window.birdThumps.length),1,'One soft splat plays at the window impact');assert.deepEqual(await page.evaluate(()=>window.birdSlides),[930,660],'Short sliding squeaks follow the impact');
  await page.getByRole('button',{name:'Sound: on',exact:true}).click();
  await finishJoke();await page.getByRole('button',{name:'Walk to bathroom',exact:true}).click();await finishJoke();await page.getByRole('button',{name:'Walk to bedroom',exact:true}).click();await finishJoke();
  assert.equal(await page.locator('#joke').isVisible(),false,'Bedroom entry clears automatic joke');
