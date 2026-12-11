@@ -308,3 +308,5 @@ After playing `index.html`, what would the author like to change? A new-player p
 - Kept the kitchen bird outside the window: glass reflections and the intact window crossbars now draw in front of it throughout approach, splat, and slide. A browser regression compares the window frame against the empty window at several animation positions.
 
 - Refined the small window squirrel with a curved bushy tail, shaded fur, rounded ears, dark alert eyes, a soft muzzle, whiskers, and little paws. Its brief surprised peek and reduced-motion pose remain.
+
+- Desiree now walks in profile when moving left or right and shows her back while walking up through the bedroom doorway. Returning through that doorway shows her front. The new poses retain her size and use the existing elapsed-time gait, with arm swing and alternating steps; resting and dialogue poses remain front-facing.
