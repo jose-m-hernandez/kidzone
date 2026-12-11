@@ -58,7 +58,15 @@ try{
  await page.getByRole('button',{name:'Walk to kitchen',exact:true}).click();await finishJoke();await page.getByRole('button',{name:'Turn on the faucet',exact:true}).click();assert.equal(await page.locator('#scene').evaluate(c=>{const d=c.getContext('2d').getImageData(339,104,3,16).data;for(let i=0;i<d.length;i+=4)if(d[i]===82&&d[i+1]===184&&d[i+2]===240)return true;return false}),true);await page.getByRole('button',{name:'Turn off the faucet',exact:true}).click();await page.getByRole('button',{name:'Walk to living room',exact:true}).click();await finishJoke();await page.getByRole('button',{name:'Look at the glitter',exact:true}).click();assert.match(await page.locator('#line').getAttribute('aria-label'),/fallen tree/);await page.getByRole('button',{name:'Look at the glitter',exact:true}).click();assert.equal(await page.locator('#line').textContent(),'');
  await page.getByRole('button',{name:'Pet Arlo',exact:true}).click();await finishJoke();
  await page.getByRole('button',{name:'Pick up the tree gown',exact:true}).click({button:'right'});await finishJoke();await page.getByRole('button',{name:'Back to exploring',exact:true}).click();await finishJoke();
- await page.getByRole('button',{name:'Walk to kitchen',exact:true}).click();await finishJoke();await page.getByRole('button',{name:'Walk to bathroom',exact:true}).click();await finishJoke();await page.getByRole('button',{name:'Walk to bedroom',exact:true}).click();await finishJoke();
+ await page.getByRole('button',{name:'Walk to kitchen',exact:true}).click();
+ await page.waitForFunction(()=>document.querySelector('#game').dataset.phase==='birdwatch');
+ assert.equal(await page.locator('.room-exit').count(),0,'Bird moment pauses walking exits');
+ await page.locator('#scene').click({position:{x:30,y:100},clickCount:2});
+ assert.equal(await page.locator('#game').getAttribute('data-phase'),'birdwatch','Clicks cannot skip the bird');
+ await page.waitForFunction(()=>document.querySelector('#game').dataset.reaction==='concerned');
+ await page.waitForFunction(()=>document.querySelector('#game').dataset.phase==='explore');
+ assert.equal(await page.locator('#game').getAttribute('data-reaction'),'');
+ await finishJoke();await page.getByRole('button',{name:'Walk to bathroom',exact:true}).click();await finishJoke();await page.getByRole('button',{name:'Walk to bedroom',exact:true}).click();await finishJoke();
  assert.equal(await page.locator('#joke').isVisible(),false,'Bedroom entry clears automatic joke');
  // Returning from the bathroom places Desiree at the doorway, not at the side.
  const entryPixel=await page.locator('#scene').evaluate(canvas=>Array.from(canvas.getContext('2d').getImageData(120,170,1,1).data));
