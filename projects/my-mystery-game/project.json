@@ -21,7 +21,7 @@
   "safety": {
     "privacy": "Offline local play. No accounts, messages, sharing, tracking, saved data, or device permissions. Draft names must be reviewed before any publishing.",
     "adultHelp": "A reader may help with dialogue and arranging the event pictures.",
-    "notes": "No losing, timer pressure, or retry limit. Optional quiet synthesized music, sound cues, and locally bundled recordings of a cat meow, cat purr, dog whimper, and cheerful laughter, enabled by default with a mute button; browser activation may require a click, with text equivalents. A treasured ornament is broken; Desiree yells at Max, then the ending is affectionate."
+    "notes": "No losing, timer pressure, or retry limit. Optional quiet synthesized background and circus music, running-water sounds, sound cues, and locally bundled recordings of a cat meow, cat purr, dog whimper, a short dog bark, and cheerful laughter, enabled by default with a mute button; browser activation may require a click, with text equivalents. A treasured ornament is broken; Desiree yells at Max, then the ending is affectionate."
   },
   "runtime": {
     "type": "static",

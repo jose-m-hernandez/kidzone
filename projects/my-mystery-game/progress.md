@@ -232,3 +232,63 @@ After playing `index.html`, what would the author like to change? A new-player p
 - Removed Close and Show full text from every clue close-up. Back to exploring remains the visible exit; clicking the close-up still reveals any unfinished text.
 
 - Replaced the main question-mark hint control with a yellow box labeled Hint, preserving the existing hint behavior and accessible label.
+
+- Tippie’s close-up now describes only the glitter on her face and nose; Jose stays quiet during inspection. Closing it triggers his laugh and visible laughing expression in bed, with the normal sound toggle respected.
+
+- Increased the number beside Clues to 24px on desktop and 20px on narrow screens.
+
+- Repeating an object interaction toggles its sound and dialogue off; a third click activates it again. Hint and picture-hint controls toggle their highlights off on repeat clicks. Closing inspections stops pet sounds; room changes and restart clear toggle state.
+
+- Tippie occasionally peeks out a little pink tongue in the bathroom and while on the bed, then tucks it away. This shares the existing elapsed-time animation loop and respects reduced motion and hidden-tab pauses.
+
+- When all four clues are collected, the magnifying glass and Clues control gently grow and shrink repeatedly until the replay begins. Pulsing pauses behind dialogs or when the page loses focus; reduced motion uses a static gold emphasis.
+
+- Brightened clue close-ups with pastel backgrounds, softer shapes, clearer glitter, and original cartoon artwork. Event cards now reorder by dragging and dropping into a new position; removed selection and arrow buttons. Keyboard users can pick up with Space, move with arrows, and drop with Space.
+
+- Ending now advances by player clicks: Desiree’s affectionate comment, her joke setup, and her punchline each have their own step. Only the following click brings in Jose’s laugh and the closing narration. Waiting or finishing the typewriter never advances the story automatically.
+
+- Ending conversation: Desiree says “Oh, these crazy cats!”, “Hey, Jose!”; Jose answers “What?”; she asks the joke, he says “I don’t know. What?”, and she delivers “A cat-astrophe!” Each line waits for a click, with laughter and narration after the punchline.
+
+- Keep exploring is hidden in the Clues bag after all four clues are collected; it remains available while clues are missing.
+
+- Arlo follows into the kitchen and can be petted or inspected there. Jose’s Arlo joke is reserved for the first kitchen visit and does not repeat on return. Double-clicking an exit skips the walk and enters the adjoining room immediately; single-click walking remains.
+
+- Correctly assembled clues now start an automatic four-part cartoon: Max bats the ornament, it falls onto Tippie, she pulls the gown and topples the tree, then Max escapes and plays in the bathroom with Arlo watching. Sound effects follow the action. The existing animation loop owns playback and pauses when hidden; reduced motion uses still key poses. The ending joke remains click-paced.
+
+- After the final narration, the next click opens The End. Desiree, Jose, Max, Arlo, and Tippie gather around the title, then Episode 2 coming soon appears. The shared animation loop pauses when hidden; reduced motion shows the completed layout immediately. Play again remains available.
+
+- Arlo’s cartoon purr stops and rewinds as soon as playback returns to the bedroom for the final conversation.
+
+- Desiree now uses the bathroom’s exasperated brows and mouth when she enters the living room and sees the fallen tree. Her smiling dad-joke reaction still takes precedence during a punchline.
+
+- Cartoon reconstruction now uses side-on four-legged pets, articulated walking paws, a curled sleeping Tippie who wakes up, a bouncing ornament, a cloth tug, and a gravity-driven tree fall. Removed visible narration and scene UI during playback; action descriptions remain available to screen readers. Desiree’s dad-joke eye roll now has angled brows and an annoyed frown instead of a happy smile.
+
+- Desiree’s living-room exasperation is now a brief two-second reaction on first seeing the fallen tree, then her face returns to normal. It does not repeat on return visits.
+
+- Softened the post-joke eye roll to a mix of annoyance and amusement: one raised eyebrow, half-lidded upward eyes, a gentle head shake, and a small one-sided smile.
+
+- After Jose laughs in the bathroom entrance sequence, Desiree says: “Let’s look for clues as to what happened. I’ll be sure to check each room and pet.” The line waits for a click before exploring resumes.
+
+- Desiree’s first bedroom line after the cartoon is now “Oh, these fur-children!”
+
+- Episode 2 Coming Soon now spirals inward and settles in the center, then the whole cast waves hands or paws. Motion uses the shared elapsed-time loop, pauses on blur/hidden pages, and uses a still raised-hand pose with reduced motion.
+
+- Removed the separate Arrange event pictures button from the room. With all four clues collected, opening the magnifying-glass Clues bag shows Arrange event pictures as its heading.
+
+- Added a gentle, softly blurred warm crossfade from the cartoon back to the bedroom. At the waving finale, Max gives a short meow, Arlo purrs briefly, and Tippie gives a soft single bark and shows her tongue, in sequence. Audio and transition share the existing playback clock and teardown.
+
+- Added an original looping fairground calliope melody with an oom-pah accompaniment: bathroom entrance through Jose’s laugh, a 2.5-second living-room sting, the whole cartoon, and the final end screen. It uses one music scheduler, switches back to soft music elsewhere, ducks under the short finale pet sounds, and respects mute/blur/hidden/reset.
+
+- Removed automatic opening/room-entry narration and Tippie/Arlo scene captions; glitter narration appears on glitter clicks, and bedroom narration appears on bed interactions. Right-click inspections and clue descriptions remain available. Jose’s joke sequences now advance by scene clicks without corner buttons. The faucet toggles a blue water stream on/off. The arranging dialog is now pastel and cartoon-styled. Removed narration after the final joke, preserving Jose’s laugh. Human waving arms and hands are 15 percent smaller.
+
+- Restyled the restart confirmation with a cream panel, rounded gold border, original paw badge, softer backdrop, and spaced yellow/mint buttons. Restart and keep-playing behavior is unchanged.
+
+- Kitchen faucet now toggles its own blue stream independently from the bathroom faucet. Living-room glitter can be clicked for upper-center narration about the fallen tree and the trail back through the kitchen; repeat click dismisses it. Glitter descriptions no longer immediately trigger a joke that covers them.
+
+- Both faucets now play an original synthesized running-water loop while on and audible in the current room, with one source owner and immediate stop on off/mute/leave/blur/reset. Newly collected clue close-ups trigger a 1.6-second glow on the Clues magnifier and number when closed; revisits do not retrigger it.
+
+- Returning from the living room to the kitchen triggers one little bird fluttering up to the window, gently bumping the glass, and flying away. It happens only once per playthrough, uses the existing paused animation clock, and uses a still bird pose with reduced motion.
+
+- Removed the Continue/Finish chapter corner controls from the ending conversation. Scene clicks (or Enter/Space on focused dialogue) reveal and advance the final joke and open The End after Jose’s laugh.
+
+- The bedside lamp now toggles warm light inside its shade and a soft glow on/off, including while Desiree is in bed. The all-clues readiness pulse now keeps a golden glow on the magnifier, Clues label, and count until playback.

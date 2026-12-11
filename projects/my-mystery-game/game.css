@@ -89,8 +89,8 @@
 /* Large, unboxed cartoon clue control. */
 .scene .tools #bag,.scene .tools #bag:hover{background:transparent;border:0;box-shadow:none;padding:4px;gap:9px;color:#ffe0a0;font-family:"Century Gothic",CenturyGothic,AppleGothic,sans-serif;font-size:26px;font-weight:900;letter-spacing:.3px;text-shadow:2px 2px 0 #172830,-1px -1px 0 #172830,1px -1px 0 #172830,-1px 1px 0 #172830}
 #bag .clues-icon{width:46px;height:46px;filter:drop-shadow(1px 2px 0 #10202988)}
-#bag #badge{font-size:18px;color:#fff4d6;margin-left:0}
-@media(max-width:650px){.scene .tools{max-width:40%}.scene .tools #bag{font-size:21px;gap:5px;padding:2px}#bag .clues-icon{width:35px;height:35px}#bag #badge{font-size:15px}}
+#bag #badge{font-size:24px;color:#fff4d6;margin-left:0}
+@media(max-width:650px){.scene .tools{max-width:40%}.scene .tools #bag{font-size:21px;gap:5px;padding:2px}#bag .clues-icon{width:35px;height:35px}#bag #badge{font-size:20px}}
 
 /* Speaker placement follows the character; narration stays above the scene. */
 .conversation{max-height:44%;padding:4px 6px}
@@ -107,3 +107,68 @@
 
 .scene .tools #hint{background:#f6cf59;color:#26313a;border:2px solid #9a7229;border-radius:5px;font-size:17px;font-weight:700;min-height:40px;padding:5px 12px;box-shadow:0 2px 0 #604b2b}
 .scene .tools #hint:hover:not(:disabled){background:#ffe388}
+
+.scene .tools{pointer-events:none}
+.scene .tools button{pointer-events:auto}
+
+@keyframes clues-ready-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
+#bag.clues-ready{animation:clues-ready-pulse 1.6s ease-in-out infinite;transform-origin:right center}
+.motion-paused #bag.clues-ready,body:has(dialog[open]) #bag.clues-ready{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){#bag.clues-ready{animation:none;color:#ffe294;text-shadow:0 0 5px #d8ae56}}
+
+#detail{background:#fff1d6;color:#34465a;border:3px solid #d9b775;border-radius:18px}
+#detail canvas{border:2px solid #e1cba1;border-radius:12px}
+#detail #detailtext,#detail #newpicture{color:#4c5c6b}
+#detail #petline[data-character="tippie"]{color:#a04671}
+#cards .card{position:relative;min-width:0;background:#fff1d6;color:#34465a;border:2px solid #d9b775;border-radius:12px;padding:10px;user-select:none}
+#cards .card[tabindex="0"]{touch-action:none;cursor:grab}
+#cards .card canvas{border:0;border-radius:7px;pointer-events:none}
+#cards .card h3{font-family:"Century Gothic",sans-serif;font-size:15px}
+#cards .position,#cards .drag-cue{color:#785b35;font:12px/1.4 system-ui}
+#cards .dragging{z-index:5;cursor:grabbing;pointer-events:none;box-shadow:0 10px 24px #0005}
+#cards .drop-target,#cards .keyboard-dragging{outline:3px solid #f3c357;outline-offset:2px}
+
+.end-stage{position:relative;aspect-ratio:12/7;overflow:hidden;border:2px solid #c7b57e;border-radius:12px;background:#648e84}
+.end-stage canvas{width:100%;height:100%}
+#endtitle{position:absolute;top:23%;left:50%;transform:translateX(-50%);margin:0;width:65%;text-align:center;font:700 clamp(36px,7vw,82px)/1.1 "Century Gothic",sans-serif;color:#fff1bd;text-shadow:2px 3px 0 #38575a}
+#episodecoming{position:absolute;top:53%;left:50%;transform:translateX(-50%);width:64%;margin:0;text-align:center;font:700 clamp(14px,2.6vw,30px)/1.3 "Century Gothic",sans-serif;color:#fff5d3;text-shadow:1px 2px 0 #38575a}
+.end-actions{text-align:center;padding:14px}
+
+#game[data-phase="replay"] .conversation,#game[data-phase="replay"] .scene-narration,#game[data-phase="replay"] .scene-heading,#game[data-phase="replay"] .tools{visibility:hidden}
+
+#game[data-phase="replay"] #status{visibility:hidden}
+
+#game[data-phase="dreamreturn"] .conversation,#game[data-phase="dreamreturn"] .scene-narration,#game[data-phase="dreamreturn"] .scene-heading,#game[data-phase="dreamreturn"] .tools,#game[data-phase="dreamreturn"] #status{visibility:hidden}
+
+#inventory{background:#fff4dc;color:#344c5f;border:3px solid #d6ad66;border-radius:20px;box-shadow:0 12px 50px #0005}
+#inventory h2{font-family:"Century Gothic",sans-serif;color:#45696c}
+#inventory #bagintro{color:#526b77}
+#inventory button{background:#f4ce72;color:#34465a;border:2px solid #b69250;border-radius:11px;font-weight:600}
+#inventory button:hover:not(:disabled){background:#ffe4a2}
+#inventory #puzzlefeedback{color:#4b6a78}
+#inventory #puzzlefeedback[data-character="desiree"]{color:#356789}
+#cards .card:nth-child(4n+1){background:#e1f0ec}
+#cards .card:nth-child(4n+2){background:#e2eff6}
+#cards .card:nth-child(4n+3){background:#fae3dc}
+#cards .card:nth-child(4n){background:#fff0c5}
+
+#confirm{width:min(92vw,600px);padding:28px;background:#fff4dc;color:#405b69;border:4px solid #d8b372;border-radius:24px;box-shadow:0 9px 0 #b68d5266,0 18px 60px #182d3444;text-align:center;font-family:"Century Gothic",sans-serif}
+#confirm::backdrop{background:#263c4273}
+#confirm .restart-paw{display:block;width:62px;height:62px;margin:0 auto 14px}
+#confirm h2{font-family:inherit;font-size:clamp(23px,3vw,30px);line-height:1.25;color:#3e696c;margin:0 0 12px}
+#confirm p{font-size:17px;line-height:1.5;margin:0 0 24px;color:#576e79}
+#confirm .restart-actions{display:flex;flex-wrap:wrap;gap:14px;justify-content:center}
+#confirm button{flex:1 1 140px;min-height:48px;border:2px solid #bf9654;border-radius:13px;background:#f5d27b;color:#405263;font:700 17px/1.3 "Century Gothic",sans-serif;box-shadow:0 3px 0 #d4b270}
+#confirm button[data-close]{background:#d1e9de;border-color:#8ab4a6;box-shadow:0 3px 0 #a0c4b6}
+#confirm button:hover{filter:brightness(1.04)}
+#confirm button:focus-visible{outline:3px solid #579294;outline-offset:4px}
+@media(max-width:650px){#confirm{padding:22px}#confirm .restart-actions{gap:12px}}
+
+#bag.clue-new .clues-icon{filter:drop-shadow(0 0 4px #fff4af) drop-shadow(0 0 10px #f6c64e)}
+#bag.clue-new #badge{color:#fff2a8;text-shadow:0 0 4px #fff3bc,0 0 10px #ffd05c,0 0 16px #efb137}
+
+#bag.clues-ready{color:#ffe8a3;text-shadow:0 0 5px #ffd773,0 0 10px #efb137}
+#bag.clues-ready .clues-icon{filter:drop-shadow(0 0 4px #fff4af) drop-shadow(0 0 10px #f6c64e)}
+#bag.clues-ready #badge{color:#fff2a8;text-shadow:0 0 4px #fff3bc,0 0 10px #ffd05c,0 0 16px #efb137}
+
+#game[data-room="bedroom"] .scene .tools{right:15%;max-width:none;flex-wrap:nowrap}

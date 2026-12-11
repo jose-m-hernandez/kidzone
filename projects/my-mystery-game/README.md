@@ -38,21 +38,21 @@ Scene targets do not highlight on mouse hover or click; yellow highlighting is r
 
 The first click in the bedroom gets Desiree out of bed; she remains in the room. Exit clicks make her walk to the edge before changing rooms, then stop inside the next room. A floor click sets a new walking destination and cancels a pending exit. Reduced motion uses immediate transitions. Opening clinks continue while she is still in the bedroom and stop at first bathroom entry.
 
-Click dialogue to reveal the full line; during the opening, jokes, or replay, another click continues. Click an inspection picture/text to reveal it, then click again to close. Bag and hint icons are inside the scene. Picture cards can be clicked directly to select/swap, with native buttons retained as alternatives. Find all four clues to unlock the ordering puzzle. There is no losing. Native controls support Tab and Enter/Space; Shift+F10 observes a focused object.
+Click dialogue to reveal the full line; during the opening, jokes, or ending, another click continues. Click an inspection picture/text to reveal it, then click again to close. Bag and hint icons are inside the scene. Picture cards reorder only by dragging and dropping; keyboard users can pick up with Space, move with arrows, and drop with Space. Find all four clues to unlock the ordering puzzle. There is no losing. Native controls support Tab and Enter/Space; Shift+F10 observes a focused object.
 
-Jose tells occasional random dad jokes during clue hunting, with the first guaranteed after two exploration interactions. Each joke pauses exploring for four player-paced lines: Jose calls “Hey, Desiree!”, gives the setup, Desiree responds, and Jose delivers the punchline. Continue joke advances each line; Back to exploring restores the prior dialogue and room. Clue inspections finish before a queued joke starts. Joke timing is tied to actions rather than interrupting idle play. The seed resets with the chapter for reproducible debugging. Talk to Jose to hear another joke.
+Jose tells occasional random dad jokes during clue hunting, with the first guaranteed after two exploration interactions. Each joke pauses exploring for four player-paced lines: Jose calls “Hey, Desiree!”, gives the setup, Desiree responds, and Jose delivers the punchline. Click the scene to reveal or advance each line; there are no corner joke buttons. Keyboard users can focus the dialogue and use Enter or Space. Clue inspections finish before a queued joke starts. Joke timing is tied to actions rather than interrupting idle play. The seed resets with the chapter for reproducible debugging. Talk to Jose to hear another joke.
 
 Automatic jokes happen outside the bedroom. Returning to the bedroom clears the carried-over joke; use Talk to Jose there instead.
 
 Automatic jokes happen at most once per room per playthrough. Jokes are not repeated across rooms either. Talking to Jose uses an untold joke; once all are told, he saves the next one for later. Starting over resets the joke history; nothing is saved between sessions.
 
-Sound starts enabled, including after Start again. Browsers may require the first click or keypress to activate audio; opening clinks play as soon as that gesture permits. A distinctive double glass-clink repeats until the first bathroom entry. CLINK CLINK is shown only during each actual playback and disappears between pairs. Mute, blur, hidden tabs, and bathroom entry cancel pending repeats. Use Sound to mute during play. The game includes a recorded cat meow during Max’s paw inspection, a real purr when Arlo is clicked, recorded laughter for Jose, and a recorded whimper when Tippie’s face is inspected, plus quiet synthesized clinks and soft music. The synthesized sounds remain electronic placeholders. All cues also have text. Hidden/blurred pages pause audio and movement. Movement uses elapsed time and becomes immediate with reduced motion. There is no automatic replay timer. Muting, hiding, blurring, or restarting stops and rewinds the recorded meow.
+Sound starts enabled, including after Start again. Browsers may require the first click or keypress to activate audio; opening clinks play as soon as that gesture permits. A distinctive double glass-clink repeats until the first bathroom entry. CLINK CLINK is shown only during each actual playback and disappears between pairs. Mute, blur, hidden tabs, and bathroom entry cancel pending repeats. Use Sound to mute during play. The game includes a recorded cat meow during Max’s paw inspection, a real purr when Arlo is clicked, recorded laughter for Jose, and a recorded whimper when Tippie’s face is inspected, plus quiet synthesized clinks and soft music. The synthesized sounds remain electronic placeholders. All cues also have text. Hidden/blurred pages pause audio and movement. Movement uses elapsed time and becomes immediate with reduced motion. The solved reconstruction plays automatically using the shared animation clock. Muting, hiding, blurring, or restarting stops and rewinds the recorded meow.
 
 Dialogue is shown inside the main scene, with speaker names and colours: Desiree light blue, Jose gold, Max green, Arlo lavender, and Tippie pink. Long dialogue panels scroll so they do not cover the clue controls.
 
 Descriptions use warm ivory and no speaker name. Actual character speech keeps its name and colour; inspection dialogue is separate from the descriptive clue text.
 
-Lines appear gradually with a typewriter effect. Choose Show full text to reveal them immediately (also available during inspections). Reduced motion shows complete lines immediately. Complete dialogue labels remain available to assistive technology; the main dialogue is announced once rather than letter by letter. This is a visual text effect, not spoken narration.
+Lines appear gradually with a typewriter effect. Choose Show full text to reveal dialogue immediately; in inspections, click the picture or text. Reduced motion shows complete lines immediately. Complete dialogue labels remain available to assistive technology; the main dialogue is announced once rather than letter by letter. This is a visual text effect, not spoken narration.
 
 ## Scope and known rough edges
 
@@ -66,7 +66,7 @@ All art in `art.js` and the layout mock-up is original code-drawn placeholder pi
 
 Recorded asset: `assets/max-meow.mp3`, “cat meow” by tuberatanka, [original Freesound recording](https://freesound.org/people/tuberatanka/sounds/110011/), released under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). MP3 obtained December 9, 2026 from the [Slap Alert distribution page](https://slapalert.com/sounds/cat-meow), which credits the same recording and licence. Bundled unchanged; plays at 55% volume. This is a real cat recording, not a recording of the author’s own Max. The browser playback test verifies the media `playing` event and mute behavior offline; subjective audio quality has not been checked by ear.
 
-Recorded asset: `assets/arlo-purr.mp3`, [“Cat Purr” #0436](https://bigsoundbank.com/cat-purr-s0436.html) by Joseph SARDIN / BigSoundBank, CC0. Downloaded December 9, 2026, bundled unchanged, at 65% volume. Arlo purrs when left-clicked wherever he appears in the live scenes or replay; clicking him during a paused joke/replay does not advance it. Repeat clicks restart one player rather than layering sounds. Leaving a room stops his purr.
+Recorded asset: `assets/arlo-purr.mp3`, [“Cat Purr” #0436](https://bigsoundbank.com/cat-purr-s0436.html) by Joseph SARDIN / BigSoundBank, CC0. Downloaded December 9, 2026, bundled unchanged, at 65% volume. Arlo purrs when left-clicked in the live scenes; clicking him during a paused joke does not advance it. Repeat clicks toggle his purr off. The cartoon has its own synchronized purr cue. Leaving a room stops his purr.
 
 Recorded asset: `assets/jose-laugh.mp3`, [“Wholesome Genuine Laugh (male)”](https://freesound.org/people/JotrainG/sounds/720133/) by JotrainG, CC0. Downloaded December 9, 2026 from the source’s high-quality MP3 preview, bundled unchanged, at 50% volume. Plays at Jose’s joke punchlines and other existing laugh cues. This is a licensed performer recording, not a recording of Jose himself.
 
@@ -81,7 +81,7 @@ Both recordings are local, optional, and controlled by Sound. Mute, blur, hidden
 - `node --test projects/my-mystery-game/logic.test.mjs`
 - `node ./scripts/check.mjs`
 - `node projects/my-mystery-game/browser-check.mjs` (uses the repository’s existing Playwright installation).
-- Browser path: opening → bathroom ornament and paws → kitchen → living-room gown → bedroom Tippie → bag → arrange → four replay frames → ending.
+- Browser path: opening → bathroom ornament and paws → kitchen → living-room gown → bedroom Tippie → bag → arrange → automatic cartoon → click-paced ending.
 - Test wrong orders, hints, revisit, restart, sound toggle, keyboard controls, narrow viewport, reduced motion, console errors, and offline file opening.
 
 The draft design pages and `7-playtest.md` remain the record for future author and new-player review.
@@ -95,3 +95,27 @@ Opening asset: `assets/opening-clinks.wav`, adapted from [“Glass tap” by Sla
 - Dialogue animates the speaking character’s mouth as the sentence appears. Jose visibly laughs at his punchlines and after Desiree’s bathroom yell; his dialogue remains visible while he is off-screen, with no floating portrait. Animations use the owned scene frame loop, pause when hidden, and respect reduced motion. Desktop and phone playthroughs, focused mouth/laughter checks, project tests, and repository checks passed.
 
 The cartoon magnifying-glass cursor marks inspectable objects and furnishings; exits keep their directional arrows. The cursor SVG is original project art.
+
+Clue close-ups use original bright cartoon illustrations. Once all clues are found, drag and drop event cards into order. No selection or arrow buttons remain; Space, arrow keys, and Space provide keyboard pickup, movement, and drop, with Escape to cancel.
+
+Single-click exits to walk to the next room, or double-click to enter immediately. Arlo follows into the kitchen, where Jose tells his Arlo joke once.
+
+After solving the picture order, Play the scene runs the animated reconstruction automatically through pet action and synchronized local sound effects, without visible narration. It pauses when the page is hidden and uses still poses with reduced motion. The final conversation continues by clicks.
+
+After the final joke and Jose’s laugh, another click opens The End, with the full cast gathering around the title and an Episode 2 coming soon reveal. The replay purr stops when the bedroom returns.
+
+Desiree reacts to Jose’s dad jokes with a wry eye roll, gentle head shake, and one-sided half smile.
+
+On The End screen, Episode 2 Coming Soon spirals into the center, then the whole cast waves. Reduced motion shows a still message and raised hands/paws.
+
+The cartoon returns to the bedroom through a soft, warm crossfade. At the waving finale, short meow, purr, and gentle bark clips play in that order, and Tippie shows her tongue. All sounds respect mute and stop on blur, hidden tabs, or restart.
+
+Bark asset: `assets/tippie-bark.wav`, first 0.38 seconds of “LBS_FX DOG Small Alert Bark001.wav” by LittleBigSounds, CC0 1.0, via https://slapalert.com/sounds/dog-bark (original https://freesound.org/people/LittleBigSounds/sounds/163459/). Trimmed, softened, and faded locally; no runtime download.
+
+Original synthesized circus music plays from the first bathroom reaction through Jose’s laugh, briefly on living-room entry, throughout the cartoon, and throughout The End screen. Other moments keep the softer background tune. Music follows the existing mute and pause controls, with no external downloads.
+
+Automatic opening and room-entry narration is hidden. Glitter and bed interactions show their descriptions; explicit right-click inspections and clue close-ups remain available. The bathroom faucet toggles blue water on/off. The arranging dialog uses a light pastel cartoon style, and the human waving arms and hands are slightly smaller.
+
+Both kitchen and bathroom faucets toggle their own blue water streams independently. Click the living-room glitter for its description; click it again to dismiss it.
+
+An open faucet plays a soft running-water loop while its room is active. Turning it off, muting, leaving the room, hiding the tab, or restarting stops that loop. Closing a newly collected clue briefly lights up the Clues magnifying glass and count; repeat inspections do not retrigger it.
