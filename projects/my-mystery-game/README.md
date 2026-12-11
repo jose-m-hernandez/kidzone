@@ -123,3 +123,5 @@ An open faucet plays a soft running-water loop while its room is active. Turning
 - The kitchen bird window bump has a soft, original synthesized thump (a short low tone with a filtered tap), synchronized to contact on the shared animation clock. It respects mute and pause, and plays once per bird visit without a delayed timer.
 
 - Jose no longer tells dad jokes when clicked in the bedroom. In the living room, his joke waits for a click on the tree and does not repeat. A surprised squirrel peeks up at the window on room entry, then ducks away; reduced motion uses a still peek. An original code-drawn framed portrait shows only Desiree, Jose, Max, Arlo, and Tippie, with a description when inspected.
+
+- Reduced the living-room squirrel to 65% and the family portrait to 76% of their previous size, and tightened the portrait inspection area. Bedroom Jose restores his original saving-the-next-joke / solve-your-mystery line. Toilet flushing now shows swirling bowl water for 2.4 seconds; a second click stops it. The effect uses the shared paused clock and a still swirl with reduced motion.
