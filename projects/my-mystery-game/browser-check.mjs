@@ -39,6 +39,13 @@ try{
  assert.equal(await page.locator('#line').textContent(),'','No opening narration');
  const overlay=await page.locator('.conversation').boundingBox(),scene=await page.locator('.scene').boundingBox();
  assert.ok(overlay.y>=scene.y && overlay.y+overlay.height<=scene.y+scene.height,'Dialogue must be inside the scene');
+ await page.evaluate(()=>{
+  const render=x=>{const c=document.createElement('canvas');c.width=480;c.height=280;TreeArt(c,'bathroom',{x,facing:'right'});return c.getContext('2d')};
+  const a=render(35).getImageData(165,44,28,93).data,b=render(200).getImageData(165,44,28,93).data;let visible=false;
+  for(let i=0;i<a.length;i+=4)if(a[i]!==b[i]||a[i+1]!==b[i+1]||a[i+2]!==b[i+2]){visible=true;if(Math.floor(i/4/28)+44<104)throw new Error('Reflection must not float above Desiree')}
+  if(!visible)throw new Error('Reflection must remain visible beside Desiree');
+  const c=document.createElement('canvas');c.width=480;c.height=280;TreeArt(c,'event0',{replayProgress:.5});const d=c.getContext('2d').getImageData(0,0,480,280).data;for(const color of [[95,157,110],[95,145,189]]){let found=false;for(let i=0;i<d.length;i+=4)if(color.every((v,k)=>d[i+k]===v)){found=true;break}if(!found)throw new Error('Both cartoon cats need their correct collars')}
+ });
  const desireeColor=await page.locator('#line').evaluate(el=>getComputedStyle(el).color);
  await page.getByRole('button',{name:'Get out of bed',exact:true}).click();await finishJoke();assert.equal(await page.locator('#room').innerText(),'The master bedroom');await page.waitForTimeout(250);assert.equal(await page.locator('#room').innerText(),'The master bedroom','Getting up must not enter another room');assert.equal(await page.getByRole('button',{name:'Walk to bathroom',exact:true}).getAttribute('data-side'),'up');await page.getByRole('button',{name:'Walk to bathroom',exact:true}).click();if(!narrow)assert.equal(await page.locator('#room').innerText(),'The master bedroom','Exit click must walk before changing rooms');await finishJoke();assert.equal(await page.locator('#room').innerText(),'The bathroom');assert.equal(await page.locator('#soundcaption').isVisible(),false);
  const water=()=>page.locator('#scene').evaluate(c=>{const d=c.getContext('2d').getImageData(211,126,3,12).data;for(let i=0;i<d.length;i+=4)if(d[i]===82&&d[i+1]===184&&d[i+2]===240)return true;return false});await page.getByRole('button',{name:'Turn on the faucet',exact:true}).click();assert.equal(await water(),true);await page.getByRole('button',{name:'Turn off the faucet',exact:true}).click();assert.equal(await water(),false);
