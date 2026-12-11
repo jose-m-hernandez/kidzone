@@ -322,3 +322,5 @@ After playing `index.html`, what would the author like to change? A new-player p
 - Aligned Desiree’s mirror reflection with her actual body height by removing the 52-pixel upward offset. The reflection remains clipped to the glass and behind her actual character.
 
 - Refined Desiree’s profile neck with a slimmer curved contour. Extended the bathroom mirror slightly toward the sink and offset the reflected view sideways, preserving body height while keeping the reflection visible. Cartoon Max wears green and Arlo blue; pet shadows now fade softly into the surface and stay on the ground during jumps. The return to the bedroom uses concentric image ripples that settle into a crossfade, with reduced motion still skipping the effect.
+
+- Changed the refrigerator reminder to a sharper 1760 Hz appliance beep every 0.65 seconds after the initial five-second delay. Volume stays at .026 gain; closing the doors, leaving, or muting still stops it.
