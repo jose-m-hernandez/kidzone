@@ -17,6 +17,10 @@ window.TreeStory = {
     nose: { title: 'The ornament lands on Tippie', caption: 'Glitter on Tippie’s face and nose.' }
   },
   clueSearch: '“Let’s look for clues about what happened. I’ll check every room and each rascally pet.”',
+  tippieFridge: 'Apparently this refrigerator has a doorbell only pets can hear.',
+  arloTidy: 'Thank you, Arlo. Only forty-seven more to go.',
+  pillowToy: 'So that’s why my pillow has been squeaking.',
+  portraitReferences: 'We should have checked their references before adopting.',
   mirrorJoke: 'I recognize that woman. She used to have intact Christmas decorations.',
   hookJoke: 'Excellent. The least breakable decoration survived.',
   squirrelChat: [['Jose','Should we question the squirrel?'],['Desiree','No. He’s already laughing at us.'],['Jose','Well, I have a theory about our furry suspects...'],['Jose','Tough crowd.']],
@@ -33,6 +37,7 @@ window.TreeStory = {
     { setup: 'I asked the cats to help decorate.', reply: 'And what did they say?', punchline: 'They had other purr-iorities.' }
   ],
   observations: {
+   pillow: 'Jose’s pillow has a suspicious little lump. A cat toy has apparently reserved the warmest spot.',
    magnet: 'A little house magnet reads “Home Sweet Home.” It has survived the morning so far.',
    decoration: 'A stubborn little wreath. Even the decorations seem to have their own ideas.',
    hook: 'One empty metal ornament hook, miraculously still in one piece.',
