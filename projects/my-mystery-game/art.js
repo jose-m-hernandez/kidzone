@@ -218,7 +218,8 @@ g.fillStyle='#d8a37e';g.beginPath();g.moveTo(268,156+rub);g.lineTo(260,152+rub);
   // Original top-down black-cat forepaws: four rounded toes, retracted claws,
   // directional fur and warm reflected light; glitter remains the clue.
   r(0,0,480,280,'#d8edf2');for(let y=0;y<280;y+=56){line(0,y,480,y,'#c1e0e7');for(let x=(y/56%2)*60;x<480;x+=120)line(x,y,x,y+56,'#c1e0e7')}
-  function paw(x,y,angle){g.save();g.translate(x,y);g.rotate(angle);
+  function paw(x,y,angle,top=-35){g.save();g.translate(x,y);g.rotate(angle);
+   if(top<-35){const fur=g.createLinearGradient(-55,0,58,20);fur.addColorStop(0,'#303b50');fur.addColorStop(.34,'#65728a');fur.addColorStop(.62,'#46536b');fur.addColorStop(1,'#2e394d');g.fillStyle=fur;g.fillRect(-34,top,66,-35-top+.5)}
    g.fillStyle='#abcad1';g.beginPath();g.ellipse(4,175,62,23,0,0,Math.PI*2);g.fill();
    g.beginPath();g.moveTo(-34,-35);g.bezierCurveTo(-37,24,-32,82,-43,111);g.bezierCurveTo(-59,134,-57,163,-44,172);g.bezierCurveTo(-44,186,-23,196,-12,186);g.bezierCurveTo(0,199,20,196,27,184);g.bezierCurveTo(45,188,60,174,54,158);g.bezierCurveTo(60,134,45,115,38,103);g.bezierCurveTo(31,66,37,9,32,-35);g.closePath();
    const fur=g.createLinearGradient(-55,0,58,20);fur.addColorStop(0,'#303b50');fur.addColorStop(.34,'#65728a');fur.addColorStop(.62,'#46536b');fur.addColorStop(1,'#2e394d');g.fillStyle=fur;g.fill();g.save();g.clip();
@@ -229,7 +230,7 @@ g.fillStyle='#d8a37e';g.beginPath();g.moveTo(268,156+rub);g.lineTo(260,152+rub);
    for(let i=0;i<37;i++){const a=(i*29%83)-39,b=99+(i*17%78);r(a,b,i%3===0?2:1,1,i%3?'#dfb451':'#fff0a0');if(i%9===0){line(a-2,b,a+3,b,'#fff0a0');line(a,b-2,a,b+3,'#fff0a0')}}
    g.restore();
   }
-  paw(155,40,-.10);paw(327,32,.10);
+  paw(155,40,-.10,-65);paw(327,32,.10);
  }
  else if(room==='gown'){
   r(0,0,480,280,'#fff0d0');g.fillStyle='#edb9a3';g.beginPath();g.ellipse(244,225,193,25,0,0,Math.PI*2);g.fill();
