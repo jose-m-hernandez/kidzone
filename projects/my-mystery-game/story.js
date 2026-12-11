@@ -17,6 +17,9 @@ window.TreeStory = {
     nose: { title: 'The ornament lands on Tippie', caption: 'Glitter on Tippie’s face and nose.' }
   },
   clueSearch: '“Let’s look for clues about what happened. I’ll check every room and each rascally pet.”',
+  mirrorJoke: 'I recognize that woman. She used to have intact Christmas decorations.',
+  hookJoke: 'Excellent. The least breakable decoration survived.',
+  squirrelChat: [['Jose','Should we question the squirrel?'],['Desiree','No. He’s already laughing at us.']],
   kitchenArloJoke: 'Supervising, Arlo? Or has Max recruited you as his snack accomplice?',
   kitchenMaxJoke: 'Oh, now you’re helping? Funny how the clues always lead you to the fridge. Arlo, did Max put you up to this?',
   afterTippie: '“Oh, Max, have you been playing with my ornament?”',
@@ -30,6 +33,7 @@ window.TreeStory = {
     { setup: 'I asked the cats to help decorate.', reply: 'And what did they say?', punchline: 'They had other purr-iorities.' }
   ],
   observations: {
+   hook: 'One empty metal ornament hook, miraculously still in one piece.',
    'kitchen-max': 'Max has suddenly appointed himself chief refrigerator inspector. Payment is accepted in snacks.',
    lights: 'A tangled string of Christmas lights. The pets clearly had an enthusiastic decorating committee.',
    desiree: 'Desiree has a heart full of love, a head full of clues, and pajamas full of pet hair. Even her most suspicious suspects know they’re adored.',

@@ -344,3 +344,5 @@ After playing `index.html`, what would the author like to change? A new-player p
 - Kitchen Max now meows with Desiree’s fridge joke; clicking him again stops the meow and clears the line. Kept the original joke and added “Arlo, did Max put you up to this?” Arlo’s kitchen line now wonders whether Max has recruited him as a snack accomplice; his purr remains.
 
 - During Desiree’s kitchen snack-accomplice question, Arlo lowers his ears and tail, tucks his posture slightly, and gives a guilty sideways glance. He keeps purring and returns to normal when the line is dismissed; the pose also works without animation under reduced motion.
+
+- Added five more optional jokes: the bathroom mirror comments on Desiree’s formerly intact decorations; Max holds an offended look when both fridge doors close before leaving; an empty ornament hook gets the “least breakable decoration” line without adding a clue; clicking Jose after the squirrel visit gives a one-time, click-advanced question-and-reply about questioning it; after the cartoon, Arlo slowly edges one paw away from Max. Existing clues, ending joke, and repeat dialogue rules stay in place.
