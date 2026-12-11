@@ -294,3 +294,5 @@ After playing `index.html`, what would the author like to change? A new-player p
 - The bedside lamp now toggles warm light inside its shade and a soft glow on/off, including while Desiree is in bed. The all-clues readiness pulse now keeps a golden glow on the magnifier, Clues label, and count until playback.
 
 - The once-per-game kitchen bird moment now pauses walking and inspections for 3.2 seconds. After the window bump, Desiree briefly raises concerned brows with a small surprised mouth; exploring resumes automatically. Clicks cannot skip it, and the shared clock pauses on blur and supports reduced motion.
+
+- The kitchen bird window bump has a soft, original synthesized thump (a short low tone with a filtered tap), synchronized to contact on the shared animation clock. It respects mute and pause, and plays once per bird visit without a delayed timer.

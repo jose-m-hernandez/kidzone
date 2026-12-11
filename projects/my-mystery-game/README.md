@@ -119,3 +119,5 @@ Automatic opening and room-entry narration is hidden. Glitter and bed interactio
 Both kitchen and bathroom faucets toggle their own blue water streams independently. Click the living-room glitter for its description; click it again to dismiss it.
 
 An open faucet plays a soft running-water loop while its room is active. Turning it off, muting, leaving the room, hiding the tab, or restarting stops that loop. Closing a newly collected clue briefly lights up the Clues magnifying glass and count; repeat inspections do not retrigger it.
+
+- The kitchen bird window bump has a soft, original synthesized thump (a short low tone with a filtered tap), synchronized to contact on the shared animation clock. It respects mute and pause, and plays once per bird visit without a delayed timer.
