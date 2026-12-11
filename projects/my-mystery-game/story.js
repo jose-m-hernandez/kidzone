@@ -17,6 +17,7 @@ window.TreeStory = {
     nose: { title: 'The ornament lands on Tippie', caption: 'Glitter on Tippie’s face and nose.' }
   },
   clueSearch: '“Let’s look for clues about what happened. I’ll check every room and each rascally pet.”',
+  kitchenArloJoke: 'Thank goodness you’re supervising, Arlo. Max’s refrigerator inspection was getting suspiciously snack-focused.',
   kitchenMaxJoke: 'Oh, now you’re helping? Funny how the clues always lead you to the fridge.',
   afterTippie: '“Oh, Max, have you been playing with my ornament?”',
   entranceYell: '“Max! Why?! You little rat!”',

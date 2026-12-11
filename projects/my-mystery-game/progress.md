@@ -338,3 +338,5 @@ After playing `index.html`, what would the author like to change? A new-player p
 - Added four discoverable jokes: Max freezes with wide eyes at a toilet flush, then resumes playing with an unimpressed look; opening either refrigerator door draws Max into the kitchen while both cats lean and look toward it; the tangled lights have Desiree’s “Well, someone really threw themselves into decorating.” line; Tippie gives an extra little tail wag while Jose’s laughter actually plays in the bedroom. All use existing clocks and respect reduced motion.
 
 - Kitchen Max is clickable while he investigates the refrigerator. Desiree jokes, “Oh, now you’re helping? Funny how the clues always lead you to the fridge.” Clicking again dismisses it. His click target follows his entrance/exit and disappears when he leaves; right-click gives a lighthearted refrigerator-inspector description.
+
+- Clicking Arlo in the kitchen now gives Desiree’s refrigerator-supervision joke while keeping his actual purr. A second click clears the line and stops the purr. Other rooms retain Arlo’s usual response, and the kitchen interaction does not start another dad-joke sequence.
