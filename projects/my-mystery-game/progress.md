@@ -346,3 +346,5 @@ After playing `index.html`, what would the author like to change? A new-player p
 - During Desiree’s kitchen snack-accomplice question, Arlo lowers his ears and tail, tucks his posture slightly, and gives a guilty sideways glance. He keeps purring and returns to normal when the line is dismissed; the pose also works without animation under reduced motion.
 
 - Added five more optional jokes: the bathroom mirror comments on Desiree’s formerly intact decorations; Max holds an offended look when both fridge doors close before leaving; an empty ornament hook gets the “least breakable decoration” line without adding a clue; clicking Jose after the squirrel visit gives a one-time, click-advanced question-and-reply about questioning it; after the cartoon, Arlo slowly edges one paw away from Max. Existing clues, ending joke, and repeat dialogue rules stay in place.
+
+- Made Max’s closed-fridge reaction clearer with flattened ears, bigger narrowed eyes, stronger brows, an exaggerated frown, and a brief tail flick. He holds the offended stare for 3.2 seconds before walking away; reopening a door cancels the sulk, and reduced motion uses a still pose.
