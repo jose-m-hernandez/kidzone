@@ -155,3 +155,28 @@ test('saving from two tabs preserves both creations',async({context})=>{
  await first.getByLabel('Saved houses').selectOption({label:'First tab cottage'});await first.getByRole('button',{name:'Delete saved house',exact:true}).click();
  await second.reload();await expect(second.getByLabel('Saved houses').locator('option')).toHaveText(['Second tab cottage']);
 });
+
+test('a cleared piece comes back on undo',async({page})=>{
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.goto('/projects/gingerbread-workshop/');await expect(page.locator('#scene canvas')).toBeVisible();
+ await page.getByRole('button',{name:/Gumdrop$/}).click();await page.locator('#editor').focus();await page.keyboard.press('Space');await expect(page.locator('#status')).toContainText('1 decorations here');
+ await page.getByRole('button',{name:'Clear this piece',exact:true}).click();await expect(page.locator('#status')).toContainText('0 decorations here');
+ await page.getByRole('button',{name:'↶ Undo',exact:true}).click();await expect(page.locator('#status')).toContainText('1 decorations here');await expect(page.locator('#editor [data-candy="gumdrop"]')).toHaveCount(1);
+ expect(errors).toEqual([]);
+});
+
+test('opening a saved house asks before dropping unsaved decorations',async({page})=>{
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.goto('/projects/gingerbread-workshop/');await expect(page.locator('#scene canvas')).toBeVisible();
+ await page.getByRole('button',{name:/Gumdrop$/}).click();await page.locator('#editor').focus();await page.keyboard.press('Space');
+ await page.getByLabel('Creation name').fill('Snow cottage');await page.getByRole('button',{name:'Save a copy',exact:true}).click();await expect(page.locator('#save-status')).toContainText('Saved');
+ await page.getByRole('button',{name:/Sugar star$/}).click();await page.locator('#editor').focus();await page.keyboard.press('Space');await expect(page.locator('#status')).toContainText('2 decorations here');
+ await page.getByLabel('Saved houses').selectOption({label:'Snow cottage'});
+ let message='';page.once('dialog',async d=>{message=d.message();await d.dismiss();});
+ await page.getByRole('button',{name:'Open saved house',exact:true}).click();await expect(page.locator('#status')).toContainText('2 decorations here');
+ expect(message).toBe('Open this saved house? Your changes that are not saved will be lost.');await expect(page.locator('#editor [data-candy="star"]')).toHaveCount(1);
+ page.once('dialog',d=>d.accept());
+ await page.getByRole('button',{name:'Open saved house',exact:true}).click();await expect(page.locator('#status')).toContainText('1 decorations here');
+ await expect(page.locator('#editor [data-candy="star"]')).toHaveCount(0);await expect(page.locator('#editor [data-candy="gumdrop"]')).toHaveCount(1);
+ expect(errors).toEqual([]);
+});
