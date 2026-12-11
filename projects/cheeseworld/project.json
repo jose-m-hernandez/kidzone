@@ -5,6 +5,7 @@
   "date": "2026-01-24",
   "dateSource": "earliest creation timestamp across project files",
   "entry": "index.html",
+  "screenshot": "screenshot.jpg",
   "cta": "Enter Cheeseworld",
   "tags": [
     "platformer",

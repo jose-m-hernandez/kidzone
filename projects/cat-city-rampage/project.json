@@ -2,6 +2,7 @@
   "title": "Cat City Mayhem (old address)",
   "summary": "This old address opens Cat City Mayhem.",
   "entry": "index.html",
+  "screenshot": "screenshot.jpg",
   "shelf": false,
   "ageRange": "7-12",
   "interaction": [

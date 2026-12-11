@@ -183,6 +183,17 @@ main {
   text-decoration: none;
 }
 
+.project-card-image {
+  display: block;
+  width: calc(100% + 2rem);
+  height: auto;
+  aspect-ratio: 16 / 10;
+  margin: -1rem -1rem 0;
+  border-bottom: 3px solid var(--line);
+  background: var(--cloud);
+  object-fit: cover;
+}
+
 .project-card:nth-child(3n + 1) {
   --card-color: #ffe38c;
 }
