@@ -8,6 +8,7 @@
       "dateSource": "project metadata",
       "summary": "Paint gingerbread panels with icing and candy, then step inside your little house.",
       "href": "./projects/gingerbread-workshop/",
+      "screenshot": "./projects/gingerbread-workshop/screenshot.jpg",
       "entry": "index.html",
       "cta": "Decorate a house",
       "tags": [
@@ -44,6 +45,7 @@
       "dateSource": "project metadata",
       "summary": "Brush a feisty black cat, watch his warning signs, and let go before he chomps the brush.",
       "href": "./projects/brush-max/",
+      "screenshot": "./projects/brush-max/screenshot.jpg",
       "entry": "index.html",
       "cta": "Risk the brush",
       "tags": [
@@ -81,6 +83,7 @@
       "dateSource": "project metadata",
       "summary": "Drop fruit from different heights and see what splats. Press Drop as fast as you like — up to 5 fruit at once.",
       "href": "./projects/splat-lab/",
+      "screenshot": "./projects/splat-lab/screenshot.jpg",
       "entry": "index.html",
       "cta": "Start dropping",
       "tags": [
@@ -132,6 +135,7 @@
       "dateSource": "project creation",
       "summary": "Two mischievous cats race to grab the yarn at the top of a skyscraper, smashing and clawing their way up.",
       "href": "./projects/cat-city-mayhem/",
+      "screenshot": "./projects/cat-city-mayhem/screenshot.jpg",
       "entry": "index.html",
       "cta": "Start Mayhem",
       "tags": [
@@ -167,6 +171,7 @@
       "dateSource": "project scaffold and JANICE schema implementation",
       "summary": "Build and test digital puppets with skeletons, outfits, accessories, and moves.",
       "href": "./projects/janice-puppet-workshop/",
+      "screenshot": "./projects/janice-puppet-workshop/screenshot.jpg",
       "entry": "index.html",
       "cta": "Open the workshop",
       "tags": [
@@ -203,6 +208,7 @@
       "dateSource": "project metadata",
       "summary": "Click open paths, follow footprints to the door, search dark areas for keys, and walk toward glowing pirate gold.",
       "href": "./projects/haunted-maze/",
+      "screenshot": "./projects/haunted-maze/screenshot.jpg",
       "entry": "index.html",
       "cta": "Enter the maze",
       "tags": [
@@ -240,6 +246,7 @@
       "dateSource": "project metadata",
       "summary": "Toss soft water balloons while Dad dances through a cheerful backyard splash zone.",
       "href": "./projects/dads-dodge-dance/",
+      "screenshot": "./projects/dads-dodge-dance/screenshot.jpg",
       "entry": "index.html",
       "cta": "Start splashing",
       "tags": [
@@ -276,6 +283,7 @@
       "dateSource": "project metadata",
       "summary": "Mix red, yellow, blue, white, and brown to match five mystery target colors.",
       "href": "./projects/color-mixer-lab/",
+      "screenshot": "./projects/color-mixer-lab/screenshot.jpg",
       "entry": "index.html",
       "cta": "Mix colors",
       "tags": [
@@ -312,6 +320,7 @@
       "dateSource": "earliest creation timestamp across project files",
       "summary": "Start with a tiny playable canvas, change one idea, and send the first Kidzone pull request.",
       "href": "./projects/make-a-game/",
+      "screenshot": "./projects/make-a-game/screenshot.jpg",
       "entry": "index.html",
       "cta": "Open the starter game",
       "tags": [
@@ -347,6 +356,7 @@
       "dateSource": "earliest creation timestamp across project files",
       "summary": "A platform game about collecting cheese, leveling up, and dodging a cat and grumpy old man, or building your own levels.",
       "href": "./projects/cheeseworld/",
+      "screenshot": "./projects/cheeseworld/screenshot.jpg",
       "entry": "index.html",
       "cta": "Enter Cheeseworld",
       "tags": [
@@ -382,6 +392,7 @@
       "dateSource": "earliest creation timestamp across project files",
       "summary": "A retro escape game about sneaking through Grandma's house, finding keys, and avoiding trouble.",
       "href": "./projects/old-rules/old-rules-game.html",
+      "screenshot": "./projects/old-rules/screenshot.jpg",
       "entry": "old-rules-game.html",
       "cta": "Escape the house",
       "tags": [
@@ -416,6 +427,7 @@
       "dateSource": "earliest creation timestamp across project files",
       "summary": "An Astro Bot-inspired display with animated dot-matrix eyes and friendly robot faces.",
       "href": "./projects/astro-bot-screensaver/astro.html",
+      "screenshot": "./projects/astro-bot-screensaver/screenshot.jpg",
       "entry": "astro.html",
       "cta": "Start the screensaver",
       "tags": [
@@ -451,6 +463,7 @@
       "dateSource": "earliest creation timestamp across project files",
       "summary": "A photo-to-coloring-page tool with webcam or upload input, edge detection, and interactive coloring.",
       "href": "./projects/photo-by-numbers/",
+      "screenshot": "./projects/photo-by-numbers/screenshot.jpg",
       "entry": "index.html",
       "cta": "Make a coloring page",
       "tags": [
@@ -487,6 +500,7 @@
       "dateSource": "earliest creation timestamp across project files",
       "summary": "A goo-physics puzzle game with bridges, pipes, level goals, pickup mode, explosions, and extra mischief.",
       "href": "./projects/world-of-poo/",
+      "screenshot": "./projects/world-of-poo/screenshot.jpg",
       "entry": "index.html",
       "cta": "Play World of Poo",
       "tags": [
@@ -527,6 +541,7 @@
       "dateSource": "earliest creation timestamp across project files",
       "summary": "A math practice game where correct answers add yarn and help finish a knitted project.",
       "href": "./projects/math-knitting/",
+      "screenshot": "./projects/math-knitting/screenshot.jpg",
       "entry": "index.html",
       "cta": "Practice and knit",
       "tags": [
@@ -561,6 +576,7 @@
       "dateSource": "project metadata",
       "summary": "This old address opens Cat City Mayhem.",
       "href": "./projects/cat-city-rampage/",
+      "screenshot": "./projects/cat-city-rampage/screenshot.jpg",
       "entry": "index.html",
       "cta": "Open project",
       "tags": [],

@@ -45,6 +45,18 @@ function assertSafeEntry(entry, slug) {
   }
 }
 
+function assertScreenshot(value, slug) {
+  if (value === undefined) {
+    return;
+  }
+
+  assertString(value, "screenshot", slug);
+
+  if (value.startsWith("/") || value.split("/").includes("..")) {
+    throw new Error(`${slug}/project.json screenshot must stay inside the project folder.`);
+  }
+}
+
 function assertSafety(metadata, slug) {
   assertString(metadata.ageRange, "ageRange", slug);
   assertStringArray(metadata.interaction, "interaction", slug);
@@ -127,6 +139,7 @@ function projectRecord(slug, metadata) {
     throw new Error(`${slug}/project.json shelf must be true or false.`);
   }
 
+  assertScreenshot(metadata.screenshot, slug);
   assertSafety(metadata, slug);
   assertRuntime(metadata, slug);
 
@@ -141,6 +154,7 @@ function projectRecord(slug, metadata) {
       entry === "index.html"
         ? `./projects/${slug}/`
         : `./projects/${slug}/${entry}`,
+    screenshot: metadata.screenshot ? `./projects/${slug}/${metadata.screenshot}` : null,
     entry,
     cta: metadata.cta ?? "Open project",
     tags: metadata.tags ?? [],

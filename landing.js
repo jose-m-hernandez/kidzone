@@ -50,6 +50,24 @@ function projectSafetyBadges(project) {
   return badges;
 }
 
+// Pictures are 960x600; the card title already names each game, so the alt text is empty.
+function projectImage(project) {
+  if (!project.screenshot) {
+    return null;
+  }
+
+  const image = document.createElement("img");
+
+  image.className = "project-card-image";
+  image.src = project.screenshot;
+  image.alt = "";
+  image.loading = "lazy";
+  image.width = 960;
+  image.height = 600;
+
+  return image;
+}
+
 function projectCard(project) {
   const card = document.createElement("article");
   const link = document.createElement("a");
@@ -95,6 +113,13 @@ function projectCard(project) {
   }
 
   top.append(meta, title, description, safety);
+
+  const image = projectImage(project);
+
+  if (image) {
+    link.append(image);
+  }
+
   link.append(top, cta);
   card.append(link);
 
