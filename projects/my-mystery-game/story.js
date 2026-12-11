@@ -39,6 +39,7 @@ window.TreeStory = {
     { setup: 'I asked the cats to help decorate.', reply: 'And what did they say?', punchline: 'They had other purr-iorities.' }
   ],
   observations: {
+   paperUsed: 'An unrolled ribbon of toilet paper. Max has apparently finished his masterpiece.',
    paper: 'A tempting roll of toilet paper. Max seems to consider it a craft supply.',
    window: 'The squirrel outside seems unusually interested in the decorating disaster.',
    blanket: 'Tippie’s idea of sharing a blanket involves a generous portion for Tippie.',

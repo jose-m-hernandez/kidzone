@@ -97,6 +97,7 @@
 .conversation[data-anchor="offscreen"]{text-align:left}
 
 #game[data-phase="explore"] .conversation{pointer-events:none}
+#game[data-phase="explore"] .conversation.dismiss-on-click{pointer-events:auto;z-index:5}
 
 .conversation[data-anchor="description"]{text-align:center}
 
