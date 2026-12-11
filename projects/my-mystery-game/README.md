@@ -153,3 +153,5 @@ An open faucet plays a soft running-water loop while its room is active. Turning
 - Kitchen Max is clickable while he investigates the refrigerator. Desiree jokes, “Oh, now you’re helping? Funny how the clues always lead you to the fridge.” Clicking again dismisses it. His click target follows his entrance/exit and disappears when he leaves; right-click gives a lighthearted refrigerator-inspector description.
 
 - Clicking Arlo in the kitchen now gives Desiree’s refrigerator-supervision joke while keeping his actual purr. A second click clears the line and stops the purr. Other rooms retain Arlo’s usual response, and the kitchen interaction does not start another dad-joke sequence.
+
+- Kitchen Max now meows with Desiree’s fridge joke; clicking him again stops the meow and clears the line. Kept the original joke and added “Arlo, did Max put you up to this?” Arlo’s kitchen line now wonders whether Max has recruited him as a snack accomplice; his purr remains.
