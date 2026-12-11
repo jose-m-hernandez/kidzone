@@ -29,7 +29,12 @@ try{
   assert.equal(await page.locator('#bag').isDisabled(),false);
   assert.ok(await page.locator('#hotspots button').count()>0);
  }
- await page.goto(url);assert.equal(await page.locator('#startscreen').isVisible(),true);assert.equal(await page.locator('#game').isVisible(),false);await page.getByRole('button',{name:'Click to start',exact:true}).click();assert.equal(await page.locator('#sound').getAttribute('aria-pressed'),'true');await page.getByRole('button',{name:'Sound: on',exact:true}).click();assert.equal(await page.locator('#soundcaption').isVisible(),false);assert.ok((await page.locator('#soundcaption').innerText()).includes('CLINK CLINK'));
+ await page.goto(url);
+ await page.evaluate(()=>{
+  const render=p=>{const c=document.createElement('canvas');c.width=480;c.height=280;TreeArt(c,'kitchen',p==null?{}:{birdProgress:p});return c.getContext('2d')};
+  const base=render();for(const p of [.1,.29,.6,.9]){const g=render(p);for(const box of [[246,37,4,70],[211,72,73,4],[211,37,4,70],[280,37,4,70]]){const a=base.getImageData(...box).data,b=g.getImageData(...box).data;if(a.some((v,i)=>v!==b[i]))throw new Error('Bird must stay outside, behind the intact window frame')}}
+ });
+ assert.equal(await page.locator('#startscreen').isVisible(),true);assert.equal(await page.locator('#game').isVisible(),false);await page.getByRole('button',{name:'Click to start',exact:true}).click();assert.equal(await page.locator('#sound').getAttribute('aria-pressed'),'true');await page.getByRole('button',{name:'Sound: on',exact:true}).click();assert.equal(await page.locator('#soundcaption').isVisible(),false);assert.ok((await page.locator('#soundcaption').innerText()).includes('CLINK CLINK'));
  await page.getByRole('button',{name:'Turn on the lamp',exact:true}).click();assert.equal(await page.locator('#game').getAttribute('data-phase'),'opening');await page.getByRole('button',{name:'Turn off the lamp',exact:true}).click();assert.equal(await page.locator('#speaker').isVisible(),false,'Opening description has no character name');
  assert.equal(await page.locator('#line').textContent(),'','No opening narration');
  const overlay=await page.locator('.conversation').boundingBox(),scene=await page.locator('.scene').boundingBox();

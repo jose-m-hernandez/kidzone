@@ -129,3 +129,7 @@ An open faucet plays a soft running-water loop while its room is active. Turning
 - Reworked the once-per-game kitchen bird beat into a head-on approach, cartoon squash against the glass, and a slow downward slide. The 4.8-second walking pause covers the whole action. Original synthesized wing flutters, a soft splat/glass tap, and two short descending squeaks follow the shared animation clock; mute, blur, and reset retain control. Reduced motion shows a still splat pose.
 
 - Retimed the automatic reconstruction to a roughly 12-second cartoon: brief batting, a half-second accelerating ornament fall, a quick startled wake-up, gown tug and tree topple, then Max’s escape. Smoothed the jump and mouth pickup, added visible bathroom entrances for Max and Arlo, and synchronized clinks, the short dog reaction, rustling, crash, and footsteps to the new action timing.
+
+- Kept the kitchen bird outside the window: glass reflections and the intact window crossbars now draw in front of it throughout approach, splat, and slide. A browser regression compares the window frame against the empty window at several animation positions.
+
+- Refined the small window squirrel with a curved bushy tail, shaded fur, rounded ears, dark alert eyes, a soft muzzle, whiskers, and little paws. Its brief surprised peek and reduced-motion pose remain.
