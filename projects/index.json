@@ -567,38 +567,6 @@
         "storesData": false,
         "externalDependencies": []
       }
-    },
-    {
-      "slug": "cat-city-rampage",
-      "title": "Cat City Mayhem (old address)",
-      "description": "This old address opens Cat City Mayhem.",
-      "date": null,
-      "dateSource": "project metadata",
-      "summary": "This old address opens Cat City Mayhem.",
-      "href": "./projects/cat-city-rampage/",
-      "screenshot": "./projects/cat-city-rampage/screenshot.jpg",
-      "entry": "index.html",
-      "cta": "Open project",
-      "tags": [],
-      "order": 999,
-      "shelf": false,
-      "ageRange": "7-12",
-      "interaction": [
-        "keyboard",
-        "touch"
-      ],
-      "safety": {
-        "privacy": "Local-only play with no accounts, chat, sharing, or saved data.",
-        "adultHelp": "None required.",
-        "notes": "Forwards to Cat City Mayhem; it has no content of its own."
-      },
-      "runtime": {
-        "type": "static",
-        "requiresServer": false,
-        "networkAccess": "none",
-        "storesData": false,
-        "externalDependencies": []
-      }
     }
   ]
 }

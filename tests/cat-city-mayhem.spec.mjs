@@ -205,12 +205,11 @@ test.describe("phone and accessibility", () => {
   });
 });
 
-test.describe("shelf, name and old address", () => {
+test.describe("shelf and name", () => {
   test("the landing shelf lists Cat City Mayhem once", async ({ page }) => {
     await page.goto("/");
     await expect(page.locator("[data-project-count]")).toHaveText(/projects? ready/);
     await expect(page.locator('[data-project-grid] a[href*="cat-city-mayhem"]')).toHaveCount(1);
-    await expect(page.locator('[data-project-grid] a[href*="cat-city-rampage"]')).toHaveCount(0);
     expect(await page.locator('[data-project-grid] a[href*="haunted-maze"]').count()).toBeGreaterThanOrEqual(1);
 
     const indexPath = new URL("../projects/index.json", import.meta.url);
@@ -219,11 +218,6 @@ test.describe("shelf, name and old address", () => {
     const entry = entries.find((project) => project.slug === "cat-city-mayhem");
     expect(entry).toBeTruthy();
     expect(entry.shelf).toBe(true);
-
-    const oldEntry = entries.find((project) => project.slug === "cat-city-rampage");
-    expect(oldEntry).toBeTruthy();
-    expect(oldEntry.shelf).toBe(false);
-    expect(oldEntry.title).not.toMatch(/rampage/i);
   });
 
   test("the game page has no work-in-progress note", async ({ page }) => {
@@ -235,17 +229,5 @@ test.describe("shelf, name and old address", () => {
     await expect(page).toHaveTitle("Cat City Mayhem");
     await expect(page.getByRole("heading", { level: 1, name: "Cat City Mayhem", exact: true })).toBeVisible();
     expect(await page.locator("body").innerText()).not.toMatch(/rampage/i);
-  });
-
-  test("the old address still answers and leads to the game", async ({ page }) => {
-    const response = await page.goto("/projects/cat-city-rampage/");
-    expect(response.status()).toBe(200);
-    await expect(page).toHaveURL(/\/projects\/cat-city-mayhem\/$/);
-    await expect(page.getByRole("heading", { level: 1, name: "Cat City Mayhem", exact: true })).toBeVisible();
-
-    const raw = await page.request.get("/projects/cat-city-rampage/");
-    const body = await raw.text();
-    expect(body).toContain('href="../cat-city-mayhem/"');
-    expect(body).not.toMatch(/rampage/i);
   });
 });
