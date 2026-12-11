@@ -17,6 +17,7 @@ window.TreeStory = {
     nose: { title: 'The ornament lands on Tippie', caption: 'Glitter on Tippie’s face and nose.' }
   },
   clueSearch: '“Let’s look for clues about what happened. I’ll check every room and each rascally pet.”',
+  kitchenMaxJoke: 'Oh, now you’re helping? Funny how the clues always lead you to the fridge.',
   afterTippie: '“Oh, Max, have you been playing with my ornament?”',
   entranceYell: '“Max! Why?! You little rat!”',
   arlo: 'Prrrr…',
@@ -28,6 +29,7 @@ window.TreeStory = {
     { setup: 'I asked the cats to help decorate.', reply: 'And what did they say?', punchline: 'They had other purr-iorities.' }
   ],
   observations: {
+   'kitchen-max': 'Max has suddenly appointed himself chief refrigerator inspector. Payment is accepted in snacks.',
    lights: 'A tangled string of Christmas lights. The pets clearly had an enthusiastic decorating committee.',
    desiree: 'Desiree has a heart full of love, a head full of clues, and pajamas full of pet hair. Even her most suspicious suspects know they’re adored.',
    portrait: 'A framed family portrait of Desiree, Jose, Max, Arlo, and Tippie. Everyone looks innocent in this picture!',
