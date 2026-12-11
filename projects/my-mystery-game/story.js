@@ -19,7 +19,7 @@ window.TreeStory = {
   clueSearch: '“Let’s look for clues about what happened. I’ll check every room and each rascally pet.”',
   mirrorJoke: 'I recognize that woman. She used to have intact Christmas decorations.',
   hookJoke: 'Excellent. The least breakable decoration survived.',
-  squirrelChat: [['Jose','Should we question the squirrel?'],['Desiree','No. He’s already laughing at us.']],
+  squirrelChat: [['Jose','Should we question the squirrel?'],['Desiree','No. He’s already laughing at us.'],['Jose','Well, I have a theory about our furry suspects...'],['Jose','Tough crowd.']],
   kitchenArloJoke: 'Supervising, Arlo? Or has Max recruited you as his snack accomplice?',
   kitchenMaxJoke: 'Oh, now you’re helping? Funny how the clues always lead you to the fridge. Arlo, did Max put you up to this?',
   afterTippie: '“Oh, Max, have you been playing with my ornament?”',
@@ -33,6 +33,8 @@ window.TreeStory = {
     { setup: 'I asked the cats to help decorate.', reply: 'And what did they say?', punchline: 'They had other purr-iorities.' }
   ],
   observations: {
+   magnet: 'A little house magnet reads “Home Sweet Home.” It has survived the morning so far.',
+   decoration: 'A stubborn little wreath. Even the decorations seem to have their own ideas.',
    hook: 'One empty metal ornament hook, miraculously still in one piece.',
    'kitchen-max': 'Max has suddenly appointed himself chief refrigerator inspector. Payment is accepted in snacks.',
    lights: 'A tangled string of Christmas lights. The pets clearly had an enthusiastic decorating committee.',
