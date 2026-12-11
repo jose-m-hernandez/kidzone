@@ -318,3 +318,5 @@ After playing `index.html`, what would the author like to change? A new-player p
 - Added a clipped, softly tinted reflection of Desiree in the bathroom mirror that follows her position and walking pose, showing the back of her hair when she faces away from the mirror. Extended Max’s tail base into his body in the shared cat sprite, including room scenes, title, and ending.
 
 - Raised the refrigerator reminder beep from .012 to .026 gain so it is easier to hear while retaining its short, gentle tone and existing mute/close behavior.
+
+- Aligned Desiree’s mirror reflection with her actual body height by removing the 52-pixel upward offset. The reflection remains clipped to the glass and behind her actual character.
