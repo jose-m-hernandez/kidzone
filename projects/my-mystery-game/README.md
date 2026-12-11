@@ -135,3 +135,5 @@ An open faucet plays a soft running-water loop while its room is active. Turning
 - Refined the small window squirrel with a curved bushy tail, shaded fur, rounded ears, dark alert eyes, a soft muzzle, whiskers, and little paws. Its brief surprised peek and reduced-motion pose remain.
 
 - Desiree now walks in profile when moving left or right and shows her back while walking up through the bedroom doorway. Returning through that doorway shows her front. The new poses retain her size and use the existing elapsed-time gait, with arm swing and alternating steps; resting and dialogue poses remain front-facing.
+
+- Bathroom dialogue advances by scene clicks with no Continue button. The kitchen freezer and refrigerator doors open independently and light their interiors; after five seconds open, a soft beep repeats every three seconds while in the kitchen until both doors close. Beeps use the existing paused clock and owned audio nodes, and stop on close, leave, mute, or restart. Refined Desiree’s walking-profile hair into narrower flowing waves with a little gait-driven sway.
