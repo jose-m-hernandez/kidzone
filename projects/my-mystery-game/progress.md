@@ -342,3 +342,5 @@ After playing `index.html`, what would the author like to change? A new-player p
 - Clicking Arlo in the kitchen now gives Desiree’s refrigerator-supervision joke while keeping his actual purr. A second click clears the line and stops the purr. Other rooms retain Arlo’s usual response, and the kitchen interaction does not start another dad-joke sequence.
 
 - Kitchen Max now meows with Desiree’s fridge joke; clicking him again stops the meow and clears the line. Kept the original joke and added “Arlo, did Max put you up to this?” Arlo’s kitchen line now wonders whether Max has recruited him as a snack accomplice; his purr remains.
+
+- During Desiree’s kitchen snack-accomplice question, Arlo lowers his ears and tail, tucks his posture slightly, and gives a guilty sideways glance. He keeps purring and returns to normal when the line is dismissed; the pose also works without animation under reduced motion.
