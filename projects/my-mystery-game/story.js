@@ -28,6 +28,7 @@ window.TreeStory = {
     { setup: 'I asked the cats to help decorate.', reply: 'And what did they say?', punchline: 'They had other purr-iorities.' }
   ],
   observations: {
+   desiree: 'Desiree has a heart full of love, a head full of clues, and pajamas full of pet hair. Even her most suspicious suspects know they’re adored.',
    portrait: 'A framed family portrait of Desiree, Jose, Max, Arlo, and Tippie. Everyone looks innocent in this picture!',
     tippie: 'Tippie is a white dog with little brown spots on her white ears. She watches the bathroom commotion and cocks her head.',
     escape: 'Your gold, glittery St. Nicholas ornament. You have had it since you were born. It is cracked and broken, lying beside Max. Left-click to pick it up.',
