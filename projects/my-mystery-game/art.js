@@ -16,7 +16,7 @@ window.TreeArt = function(canvas, room, options={}) {
   r(155,97,98,3,'#b58b4e');g.restore();
  }
  function squirrelAtWindow(p){
-  const rise=Math.min(1,p/.23),duck=Math.max(0,(p-.68)/.32),y=155-45*rise+49*duck;
+  const t=p*6,ease=v=>{v=Math.max(0,Math.min(1,v));return v*v*(3-2*v)},creep=ease(t/1.4),pop=ease((t-1.4)/.4),duck=ease((t-4.4)/1.6),laugh=t>=2.8&&t<3.6,y=155-15*creep-30*pop+50*duck+(laugh?Math.sin((t-2.8)*25)*1.3:0);
   g.save();g.beginPath();g.rect(49,40,77,96);g.clip();g.translate(104,y);g.scale(.65,.65);
   // A bushy curved tail, small rounded ears, fur shading, and dark alert eyes.
   g.fillStyle='#8c684b';g.beginPath();g.moveTo(-9,31);g.bezierCurveTo(-43,32,-44,1,-33,-14);g.bezierCurveTo(-25,-25,-14,-18,-18,-7);g.bezierCurveTo(-24,8,-17,18,-9,20);g.closePath();g.fill();
@@ -27,9 +27,9 @@ window.TreeArt = function(canvas, room, options={}) {
   for(const x of [-8,8]){g.fillStyle='#8f694c';g.beginPath();g.ellipse(x,-12,4,8,x*.025,0,Math.PI*2);g.fill();g.fillStyle='#c5a083';g.beginPath();g.ellipse(x,-13,2,4,0,0,Math.PI*2);g.fill()}
   g.fillStyle='#bc8351';g.beginPath();g.ellipse(0,-1,11,12,0,0,Math.PI*2);g.fill();
   poly([[-10,-5],[-5,-11],[0,-12],[5,-10],[9,-5],[6,-7],[0,-9],[-5,-7]],'#a47c56');
-  for(const x of [-5,5]){g.fillStyle='#d6bc93';g.beginPath();g.ellipse(x,-3,3,4,0,0,Math.PI*2);g.fill();g.fillStyle='#302d28';g.beginPath();g.ellipse(x,-3,2.2,3,0,0,Math.PI*2);g.fill();r(x-1,-5,1,1,'#fff3dc');line(x-2,-9,x+1,-10,'#76553e')}
+  for(const x of [-5,5]){g.fillStyle='#d6bc93';g.beginPath();g.ellipse(x,-3,3,4,0,0,Math.PI*2);g.fill();if(laugh){g.strokeStyle='#302d28';g.lineWidth=1.5;g.beginPath();g.moveTo(x-2,-2);g.quadraticCurveTo(x,-5,x+2,-2);g.stroke()}else{g.fillStyle='#302d28';g.beginPath();g.ellipse(x+(t>1.8&&t<2.8?Math.sin(t*3)*.7:0),-3,2.2,3,0,0,Math.PI*2);g.fill();r(x-1,-5,1,1,'#fff3dc');}line(x-2,-9,x+1,-10,'#76553e')}
   for(const x of [-3,3]){g.fillStyle='#ddc6a1';g.beginPath();g.ellipse(x,5,5,4,0,0,Math.PI*2);g.fill()}
-  poly([[-2,2],[2,2],[0,5]],'#4d3e32');line(0,5,0,8,'#795c45');line(-2,9,1,10,'#795c45');
+  poly([[-2,2],[2,2],[0,5]],'#4d3e32');line(0,5,0,8,'#795c45');if(t>2.8){g.strokeStyle='#795c45';g.lineWidth=1.3;g.beginPath();g.moveTo(-4,8);g.quadraticCurveTo(0,laugh?13:11,4,8);g.stroke()}else line(-2,9,1,10,'#795c45');
   for(const side of [-1,1]){line(side*5,5,side*14,3,'#cbb793');line(side*5,7,side*14,8,'#cbb793');g.fillStyle='#b48a63';g.beginPath();g.ellipse(side*7,32,4,3,side*.25,0,Math.PI*2);g.fill();for(let i=0;i<2;i++)line(side*7-1+i*2,31,side*7-1+i*2,34,'#795c45')}
   g.restore();r(85.5,36,4,104,'#d6c8a7');r(45,88,85,4,'#d6c8a7');
  }
@@ -45,6 +45,13 @@ window.TreeArt = function(canvas, room, options={}) {
   poly([[-3,0],[0,4],[3,0]],'#dfb66b');line(-5,16,-9,19,'#c38c58');line(5,16,9,19,'#c38c58');
   if(hit&&t<1.65){for(const side of [-1,1]){line(side*13,-13,side*18,-17,'#fff4ca');line(side*16,-4,side*22,-5,'#fff4ca')}}
   g.restore();
+ }
+ function orchid(){
+  g.save();g.translate(192,113);g.rotate(options.orchidSway||0);
+  poly([[0,0],[-15,-6],[-12,-1],[-2,3]],'#456c53');poly([[1,1],[13,-9],[13,-4],[3,3]],'#527d5c');
+  g.strokeStyle='#64805b';g.lineWidth=1.3;g.beginPath();g.moveTo(0,2);g.bezierCurveTo(-9,-13,-6,-30,5,-32);g.stroke();
+  for(const [x,y]of [[4,-32],[-3,-26],[-5,-18]]){for(const [a,b,rx,ry]of [[-3,-1,3.5,2.5],[3,-1,3.5,2.5],[0,-4,2.4,3],[-2,2,2.6,2.4],[2,2,2.6,2.4]]){g.fillStyle='#fff8eb';g.beginPath();g.ellipse(x+a,y+b,rx,ry,0,0,Math.PI*2);g.fill()}g.fillStyle='#d9a0bc';g.beginPath();g.ellipse(x,y+1,1.6,2,0,0,Math.PI*2);g.fill();r(x,y-1,1,2,'#e8c56e')}
+  g.restore();poly([[180,113],[203,113],[200,126],[183,126]],'#e6e1d4');r(179,112,25,3,'#fff4e0');line(185,116,187,123,'#fff4e0');
  }
  function refrigerator(){
   r(38,51,85,130,'#c3bfa8');
@@ -212,7 +219,7 @@ g.fillStyle='#d8a37e';g.beginPath();g.moveTo(268,156+rub);g.lineTo(260,152+rub);
   // Glass reflections and the room-side frame stay in front of the outside bird.
   g.save();g.beginPath();g.rect(215,41,65,62);g.clip();poly([[252,41],[256,41],[279,103],[275,103]],'rgba(232,248,247,.20)');poly([[220,41],[222,41],[242,103],[240,103]],'rgba(232,248,247,.12)');g.restore();
   r(245.5,37,4,70,'#d6c8a7');r(211,72,73,4,'#d6c8a7');
- }r(153,134,266,49,'#9b9e88');r(147,126,281,10,'#e0d5b7');for(let x=157;x<419;x+=52){r(x,140,45,37,'#aeb099');r(x+18,145,9,2,'#6e7f76')}r(317,117,33,9,'#6b8279');r(329,100,3,18,'#c3cabc');r(329,99,13,3,'#c3cabc');if(options.faucetOn){r(339,102,3,21,'#52b8f0');r(340,103,1,18,'#c0edff');g.strokeStyle='#79cbf4';g.lineWidth=1;g.beginPath();g.ellipse(340,123,6,2,0,0,Math.PI*2);g.stroke();for(let i=0;i<4;i++)r(339,104+(i*5+(options.waterTime||0)*20)%17,2,1,'#e1f8ff');}r(180,113,23,13,'#b07d55');r(186,105,3,9,'#648266');r(193,100,3,14,'#54755b');glitter(60,239,65);walkingDesiree(options.x||240,112,options.stride||0,options.expression||'neutral');cat(367,212,true,1.12);}
+ }r(153,134,266,49,'#9b9e88');r(147,126,281,10,'#e0d5b7');for(let x=157;x<419;x+=52){r(x,140,45,37,'#aeb099');r(x+18,145,9,2,'#6e7f76')}r(317,117,33,9,'#6b8279');r(329,100,3,18,'#c3cabc');r(329,99,13,3,'#c3cabc');if(options.faucetOn){r(339,102,3,21,'#52b8f0');r(340,103,1,18,'#c0edff');g.strokeStyle='#79cbf4';g.lineWidth=1;g.beginPath();g.ellipse(340,123,6,2,0,0,Math.PI*2);g.stroke();for(let i=0;i<4;i++)r(339,104+(i*5+(options.waterTime||0)*20)%17,2,1,'#e1f8ff');}orchid();glitter(60,239,65);walkingDesiree(options.x||240,112,options.stride||0,options.expression||'neutral');cat(367,212,true,1.12);}
  else if(room==='living'){floor('carpet');windowAt(45,36,85,104);if(options.squirrelProgress!=null)squirrelAtWindow(options.squirrelProgress);familyPortrait();r(265,107,175,76,'#805e46');r(271,114,78,61,'#9a7353');r(356,114,78,61,'#946c4e');r(279,122,62,46,'#866448');r(364,122,62,46,'#805e46');r(339,140,4,5,'#d3b375');r(366,140,4,5,'#d3b375');r(258,101,188,9,'#b29368');r(277,183,10,10,'#5d493c');r(419,183,10,10,'#5d493c');poly([[242,218],[309,205],[382,233],[339,259],[254,249]],'#a65d4c');line(247,229,327,249,'#d5af75');line(267,218,353,242,'#d5af75');tree(282,159,true);for(let i=0;i<9;i++){r(207+i*23,237+(i%3)*9,5,5,i%2?'#b34f43':'#c7a35d');line(205+i*23,235+(i%3)*9,216+i*23,239+(i%3)*9,'#738e68')}glitter(119,245,40);walkingDesiree(options.x||133,108,options.stride||0,options.expression||'neutral');cat(405,219,true);}
  else if(room==='paws'){
   // Original top-down black-cat forepaws: four rounded toes, retracted claws,

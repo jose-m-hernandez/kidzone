@@ -326,3 +326,5 @@ After playing `index.html`, what would the author like to change? A new-player p
 - Changed the refrigerator reminder to a sharper 1760 Hz appliance beep every 0.65 seconds after the initial five-second delay. Volume stays at .026 gain; closing the doors, leaving, or muting still stops it.
 
 - Refrigerator reminder now plays two louder 1760 Hz beeps 0.23 seconds apart, pauses, and repeats each 1.25 seconds until both doors close. Both tones belong to the fridge audio group so closing cancels even a scheduled second beep.
+
+- The squirrel visits only on the first living-room entry: it creeps up, pops into view, peers inside, gives a short original chittering chuckle with a smiling bob, then slowly ducks down. The six-second sequence and sounds use the paused animation clock; sound stops on leave/mute/reset. Replaced the kitchen plant with an original white orchid whose stems and flowers sway gently as Desiree passes, then settle; reduced motion keeps it still.
