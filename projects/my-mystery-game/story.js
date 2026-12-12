@@ -13,7 +13,7 @@ window.TreeStory = {
   clues: {
     escape: { title: 'Max escapes with the ornament', caption: 'You pick up your broken gold St. Nicholas ornament. Its glitter catches the light.' },
     paws: { title: 'Max bats the ornament', caption: 'Gold glitter on Max’s paws. He squirms.' },
-    gown: { title: 'Tippie pulls down the tree', caption: 'Bite marks in the tree gown! Tippie cannot reach the ornaments, but she can grab the gown at the base.' },
+    gown: { title: 'Tippie pulls down the tree', caption: 'Bite marks in the white, sparkly tree gown! Tippie cannot reach the ornaments, but she can jump up and bite the gown hanging from the cabinet.' },
     nose: { title: 'The ornament lands on Tippie', caption: 'Glitter on Tippie’s face and nose.' }
   },
   clueSearch: '“Let’s look for clues about what happened. I’ll check every room and each rascally pet.”',
@@ -82,7 +82,7 @@ window.TreeStory = {
   replay: [
     'Max bats the shiny gold ornament with his paw. Arlo watches.',
     'The ornament falls onto sleeping Tippie. Glitter dusts her face and nose. Arlo is still watching.',
-    'Tippie wakes, grabs the tree gown, and pulls. Down comes the tree! Arlo watches the chaos.',
+    'Tippie wakes, jumps up, opens her mouth, and bites the white, sparkly gown hanging from the cabinet. She pulls down the tree while Arlo watches.',
     'Max escapes with the ornament and takes it to the bathroom to play. Cute Arlo follows to watch.'
   ],
   ending: [['Desiree','“Oh, these fur-children!”'], ['Desiree','“Hey, Jose!”'], ['Jose','“What?”'], ['Desiree','“What do you call Max after this?”'], ['Jose','“I don’t know. What?”'], ['Desiree','“A cat-astrophe!”']],
