@@ -1,19 +1,6 @@
 // Original candy artwork shared by the flat editor and raised 3D decorations.
 const rectangle=(x,y,w,h,color)=>({color,points:[[x,y],[x+w,y],[x+w,y+h],[x,y+h]]});
 const circle=(x,y,r,color)=>({color,points:Array.from({length:32},(_,i)=>{const a=i*Math.PI/16;return [x+Math.cos(a)*r,y+Math.sin(a)*r];})});
-export const extraCandies=[
- {id:'lollipop',label:'Lollipop',icon:'🍭'},
- {id:'candy-corn',label:'Candy corn',icon:'▲'},
- {id:'candy-cane',label:'Candy cane',icon:'⌁'},
- {id:'candy-cane-flipped',label:'Flipped candy cane',icon:'↔'},
- {id:'poop',label:'Poop emoji',icon:'💩'},
- {id:'gingerbread-person',label:'Gingerbread man',icon:'♟'},
- {id:'chocolate',label:'Chocolate Kiss',icon:'♦'},
- {id:'chocolate-bar',label:'Chocolate bar',icon:'▦'},
- {id:'star',label:'Sugar star',icon:'★'},
- {id:'frosting-window',label:'Frosting window',icon:'⊞'},
- {id:'arched-window',label:'Arched frosting window',icon:'⌒'}
-];
 export function candyParts(tool,color){
  const cream='#fff3d5';
  if(tool==='candy-cane-flipped')return candyParts('candy-cane',color).map(part=>({...part,points:part.points.map(([x,y])=>[-x,y]).reverse()}));

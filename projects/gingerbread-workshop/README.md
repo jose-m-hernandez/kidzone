@@ -43,7 +43,11 @@ frames render, and rendering pauses while hidden, including reduced-motion use.
 
 ## Implementation
 
-- `saves.js`: versioned browser storage, schema validation, and safe error handling.
+Start with the [house format and taxonomy](../../plans/gingerbread-house-format.md).
+Follow a tool ID from its button into a panel array, then into a saved copy.
+
+- `tools.js`: tool IDs, labels, stroke or stamp kinds, and color behavior.
+- `saves.js`: validation of one design, then the versioned browser library.
 - `model.js`: panel shapes, decorations, undo, and bounded interior steps.
 - `candy.js`: original candy artwork shared by the editor and 3D geometry.
 - `app.js`: SVG editing, input ownership, and DOM status.

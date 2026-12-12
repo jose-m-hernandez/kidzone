@@ -1,4 +1,6 @@
-export const panels = [
+// Panel units stay the same when the editor resizes. The 3D view maps them
+// onto a house face by dividing x by its width and y by its height.
+export const panels = /** @type {const} */ ([
  {id:'front',name:'Front wall',w:400,h:380,gable:true},
  {id:'back',name:'Back wall',w:400,h:380,gable:true},
  {id:'left',name:'Left wall',w:400,h:260},
@@ -6,10 +8,42 @@ export const panels = [
  {id:'roof-left',name:'Left roof',w:440,h:257},
  {id:'roof-right',name:'Right roof',w:440,h:257},
  {id:'floor',name:'Floor',w:400,h:400}
-];
+]);
+
+/**
+ * @typedef {typeof panels[number]['id']} PanelId
+ * @typedef {[number, number]} Point
+ * @typedef {object} Decoration
+ * @property {import('./tools.js').ToolId} tool
+ * @property {string} color Six hexadecimal digits prefixed with #.
+ * @property {Point[]} points At least one point, including for a dot of icing.
+ * @property {number} [size] Scale from 0.5 to 2. Older saves default to 1.
+ * @property {number} [layer] Drawing order across panels, absent in older saves.
+ */
+
+/** @typedef {Record<PanelId, Decoration[]>} Design */
+
+// The sloping edges meet at (200, 0) and reach the walls at y = 120.
 export function contains(panel,x,y){return x>=0&&x<=panel.w&&y>=0&&y<=panel.h&&(!panel.gable||y>=120*Math.abs(x-200)/200);}
-export function createDesign(){return Object.fromEntries(panels.map(p=>[p.id,[]]));}
-export function addDecoration(design,id,item){const p=panels.find(p=>p.id===id);if(!p||!item.points.length||!item.points.every(([x,y])=>contains(p,x,y)))return false;design[id].push({...structuredClone(item),layer:nextLayer(design)});return true;}
+/** @returns {Design} */
+export function createDesign() {
+  // Make a fresh array for every panel so drawing on one never changes another.
+  return /** @type {Design} */ (Object.fromEntries(panels.map(p => [p.id, []])));
+}
+/**
+ * @param {Design} design
+ * @param {PanelId} id
+ * @param {Decoration} item
+ */
+export function addDecoration(design, id, item) {
+  const panel = panels.find(p => p.id === id);
+  if (!panel || !item.points.length || !item.points.every(([x, y]) => contains(panel, x, y))) {
+    return false;
+  }
+  // Copy the nested points too. The editor can keep moving its cursor after placement.
+  design[id].push({...structuredClone(item), layer: nextLayer(design)});
+  return true;
+}
 export function undo(design,id){return design[id].pop();}
 export function moveInside(position,yaw,distance){const x=position.x-Math.sin(yaw)*distance,z=position.z-Math.cos(yaw)*distance;
  const blocked=(x>-.8&&x<.65&&z>-.95&&z<1.35)||(x> -1.75&&x<-.85&&z>-.95&&z<-.05);

@@ -1,9 +1,18 @@
 import {SAVE_KEY,readCreations,writeCreations} from './saves.js';
-import {extraCandies,candyParts} from './candy.js';
+import {candyParts} from './candy.js';
+import {tools} from './tools.js';
 import {panels,createDesign,contains,addDecoration,undo,decorationScale,nextLayer} from './model.js';
 const $=id=>document.getElementById(id),svgNS='http://www.w3.org/2000/svg';
 const design=createDesign();let selected=panels[0],tool='icing',color='#fff3d5',cursor=[200,190],stroke=null,view=null,decorationSize=1;
-for(const candy of extraCandies){const b=document.createElement('button');b.dataset.tool=candy.id;b.setAttribute('aria-pressed','false');b.textContent=`${candy.icon} ${candy.label}`;document.querySelector('.tools').append(b);}
+const tray = document.querySelector('.tools');
+for (const {id, icon, label} of tools) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.dataset.tool = id;
+  button.setAttribute('aria-pressed', String(id === tool));
+  button.textContent = `${icon} ${label}`;
+  tray.append(button);
+}
 const colors=[['Vanilla','#fff3d5'],['Berry','#ce5262'],['Mint','#65a596'],['Honey','#edbd59'],['Cocoa','#684333']];
 $('panel').replaceChildren(...panels.map(p=>{const option=document.createElement('option');option.value=p.id;option.textContent=p.name;return option;}));
 for(const [name,value] of colors){const b=document.createElement('button');b.type='button';b.setAttribute('aria-label',name);b.setAttribute('aria-pressed',String(value===color));b.style.setProperty('--swatch',value);b.onclick=()=>{release();color=value;for(const button of document.querySelector('.palette').children)button.setAttribute('aria-pressed',String(button===b));};document.querySelector('.palette').append(b);}
