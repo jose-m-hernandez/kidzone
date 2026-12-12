@@ -65,6 +65,15 @@ try{
   TreeArt(c,'event2',{replayProgress:.24});if(count([187,163,43,47],[113,75,71])<80)throw new Error('Tippie must visibly open her mouth during the jump');
   TreeArt(c,'event2',{replayProgress:.36});const bite=g.getImageData(202,175,1,1).data;if(bite[0]<243||bite[1]<243||bite[2]<233)throw new Error('Tippie must hold the white gown between her jaws');
  });
+ await page.evaluate(()=>{
+  for(const facing of ['left','right'])for(const stride of [-1,-.5,0,.5,1]){
+   const profileCanvas=document.createElement('canvas');profileCanvas.width=480;profileCanvas.height=280;TreeArt(profileCanvas,'bathroom',{x:110,facing,stride,tippieArrived:true});const profile=profileCanvas.getContext('2d');
+   for(const [x,y]of [[23,16],[22,24],[22,30],[21,34],[16,41]]){
+    const px=Math.floor(110+(facing==='right'?28-x:x)*1.45),py=Math.floor(108+y*1.45),[r,g,b]=profile.getImageData(px,py,1,1).data;
+    if(!(r>g&&g>b&&r-g<35&&g-b<45))throw new Error(`Profile hair must fill the scalp, nape and shoulder: ${facing}, stride ${stride}, point ${x},${y}`);
+   }
+  }
+ });
  const desireeColor=await page.locator('#line').evaluate(el=>getComputedStyle(el).color);
  await page.getByRole('button',{name:'Get out of bed',exact:true}).click();await finishJoke();assert.equal(await page.locator('#room').innerText(),'The master bedroom');await page.waitForTimeout(250);assert.equal(await page.locator('#room').innerText(),'The master bedroom','Getting up must not enter another room');assert.equal(await page.getByRole('button',{name:'Walk to bathroom',exact:true}).getAttribute('data-side'),'up');await page.getByRole('button',{name:'Lift Jose’s pillow',exact:true}).click();assert.equal(await page.locator('#game').getAttribute('data-pillow-lift'),'true');assert.equal(await page.locator('#line').getAttribute('aria-label'),'So that’s why my pillow has been squeaking.');await page.getByRole('button',{name:'Lower Jose’s pillow',exact:true}).click();assert.equal(await page.locator('#game').getAttribute('data-pillow-lift'),'false');assert.equal(await page.locator('#line').textContent(),'');await page.getByRole('button',{name:'Walk to bathroom',exact:true}).click();if(!narrow)assert.equal(await page.locator('#room').innerText(),'The master bedroom','Exit click must walk before changing rooms');await finishJoke();assert.equal(await page.locator('#room').innerText(),'The bathroom');assert.equal(await page.locator('#soundcaption').isVisible(),false);
  assert.equal(await page.locator('#line').textContent(),'','Clue-search line clears when dismissed');
