@@ -28,6 +28,7 @@ window.TreeStory = {
   mirrorJoke: 'I recognize that woman. She used to have intact Christmas decorations.',
   hookJoke: 'Excellent. The least breakable decoration survived.',
   squirrelChat: [['Jose','Should we question the squirrel?'],['Desiree','No. He’s already laughing at us.'],['Jose','Well, I have a theory about our furry suspects...'],['Jose','Tough crowd.']],
+  kitchenTippieJoke: 'Tippie, I can hear your tail saying, “Cheese, please!”',
   kitchenArloJoke: 'Supervising, Arlo? Or has Max recruited you as his snack accomplice?',
   kitchenMaxJoke: 'Oh, now you’re helping? Funny how the clues always lead you to the fridge. Arlo, did Max put you up to this?',
   afterTippie: '“Oh, Max, have you been playing with my ornament?”',
@@ -41,6 +42,7 @@ window.TreeStory = {
     { setup: 'I asked the cats to help decorate.', reply: 'And what did they say?', punchline: 'They had other purr-iorities.' }
   ],
   observations: {
+   'kitchen-tippie': 'Tippie’s most hopeful face. She is keeping a very close eye on the snack situation.',
    arloWater: 'Arlo is conducting a very thorough inspection of the kitchen splash zone.',
    paperUsed: 'An unrolled ribbon of toilet paper. Max has apparently finished his masterpiece.',
    paper: 'A tempting roll of toilet paper. Max seems to consider it a craft supply.',
