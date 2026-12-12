@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {createDesign} from '../model.js';
-import {validateDesign} from '../saves.js';
+import {validateDesign} from '../design.js';
 import {tools} from '../tools.js';
 
 test('all original tool IDs still load without size or layer', () => {

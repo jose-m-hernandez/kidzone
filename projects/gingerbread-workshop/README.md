@@ -47,7 +47,10 @@ Start with the [house format and taxonomy](../../plans/gingerbread-house-format.
 Follow a tool ID from its button into a panel array, then into a saved copy.
 
 - `tools.js`: tool IDs, labels, stroke or stamp kinds, and color behavior.
-- `saves.js`: validation of one design, then the versioned browser library.
+- `design.js`: checks a single house using panel geometry and the tool catalog.
+  It needs no browser, storage key or library version.
+- `saves.js`: checks copy names and IDs, then asks `design.js` to check each
+  house before reading or replacing the browser library.
 - `model.js`: panel shapes, decorations, undo, and bounded interior steps.
 - `candy.js`: original candy artwork shared by the editor and 3D geometry.
 - `app.js`: SVG editing, input ownership, and DOM status.
