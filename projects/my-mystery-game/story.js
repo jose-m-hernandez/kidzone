@@ -20,6 +20,7 @@ window.TreeStory = {
   paperJoke: 'That was a very convincing impression of an innocent cat.',
   blanketJoke: 'I pay the mortgage. She gets the covers.',
   tippieFridge: 'Apparently this refrigerator has a doorbell only pets can hear.',
+  arloWaterJoke: 'Arlo, I see you’ve traded snack patrol for splash patrol!',
   arloTidy: 'Thank you, Arlo. Only forty-seven more to go.',
   pillowToy: 'So that’s why my pillow has been squeaking.',
   portraitReferences: 'We should have checked their references before adopting.',
@@ -39,6 +40,7 @@ window.TreeStory = {
     { setup: 'I asked the cats to help decorate.', reply: 'And what did they say?', punchline: 'They had other purr-iorities.' }
   ],
   observations: {
+   arloWater: 'Arlo is conducting a very thorough inspection of the kitchen splash zone.',
    paperUsed: 'An unrolled ribbon of toilet paper. Max has apparently finished his masterpiece.',
    paper: 'A tempting roll of toilet paper. Max seems to consider it a craft supply.',
    window: 'The squirrel outside seems unusually interested in the decorating disaster.',
