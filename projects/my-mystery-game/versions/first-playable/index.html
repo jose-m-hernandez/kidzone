@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#172830"><title>The Tree · A little pet mystery</title><link rel="stylesheet" href="./game.css"></head>
+<body><main>
+<header><div><span class="eyebrow">A LITTLE PET MYSTERY · CHAPTER ONE</span><h1>The Tree</h1></div><div class="toolbar"><button id="sound" aria-pressed="false">Sound: off</button><button id="restart">Start over</button></div></header>
+<section id="game" aria-label="Mystery scene">
+<div class="scene"><canvas id="scene" width="480" height="280" role="img" aria-label="Desiree and Jose in their bedroom"></canvas><div id="hotspots"></div><div class="scene-heading"><span id="room">The master bedroom</span><span id="count">0 / 4 pictures</span></div></div>
+<section class="conversation" aria-label="Story"><span id="speaker">The Tree</span><p id="line" aria-live="polite"></p><p id="joke" aria-live="polite" hidden></p></section>
+<div class="controls"><div id="actions"></div><div class="tools"><button id="bag">Bag <span id="badge">0</span></button><button id="hint" aria-label="Ask for a hint">?</button></div></div>
+<p id="status" role="status">Point and click to explore. You can always try again.</p>
+</section>
+<footer>Offline first playable · original placeholder pixel art & synthesized sounds · no saved data.<br>Sound is optional. You can also use Tab and Enter to choose things.</footer>
+<dialog id="detail"><div class="dialog-top"><h2 id="detailtitle"></h2><button data-close="detail" aria-label="Close inspection">Close</button></div><canvas id="detailart" width="240" height="130" role="img"></canvas><p id="detailtext"></p><p id="newpicture"></p><button data-close="detail">Back to exploring</button></dialog>
+<dialog id="inventory"><div class="dialog-top"><h2>Your bag</h2><button data-close="inventory" aria-label="Close bag">Close</button></div><p id="bagintro"></p><div id="cards" class="cards"></div><p id="puzzlefeedback" role="status"></p><div class="dialog-buttons"><button id="puzzlehint">? Picture hint</button><button id="check">Play the scene</button><button data-close="inventory">Keep exploring</button></div></dialog>
+<dialog id="confirm"><h2>Start this chapter again?</h2><p>Your clues will return to their hiding places.</p><button id="resetyes">Start again</button><button data-close="confirm">Keep playing</button></dialog>
+</main><script src="./story.js"></script><script src="./logic.js"></script><script src="./art.js"></script><script src="./game.js"></script></body></html>

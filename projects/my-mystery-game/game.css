@@ -1,0 +1,175 @@
+:root{color-scheme:dark;--ink:#172830;--cream:#f0e3c3;--gold:#dcc18b;--muted:#b6bdb4;--panel:#223b43}*{box-sizing:border-box}body{margin:0;background:#101d24;color:var(--cream);font:18px/1.5 Georgia,serif}main{max-width:1180px;margin:26px auto;padding:0 22px}header,.toolbar,.dialog-top,.controls,.tools,.dialog-buttons{display:flex;align-items:center;justify-content:space-between;gap:12px}header{margin-bottom:20px}.eyebrow{font:11px/1.5 system-ui;letter-spacing:3px;color:var(--gold)}h1{font-size:40px;line-height:1.15;margin:5px 0}h2{font-size:26px;margin:0 0 12px}button{font:15px/1.4 system-ui;color:var(--cream);background:#283e46;border:1px solid #8e987e;border-radius:3px;min-height:44px;padding:10px 15px;cursor:pointer}button:hover{background:#3b575d}button:focus-visible{outline:3px solid #ffe6a3;outline-offset:3px}button:disabled{opacity:.5;cursor:default}.scene{position:relative;background:#354648;border:1px solid #829079;box-shadow:0 12px 60px #0003;aspect-ratio:12/7}canvas{display:block;width:100%;image-rendering:pixelated}.scene-heading{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;padding:12px 18px;background:#10232bbd;pointer-events:none;font:12px system-ui;letter-spacing:1px;color:#f8e4b8}.hotspot{position:absolute;border:1px solid #f3d99b88;background:#14293233;font:12px system-ui;padding:3px 5px;min-height:32px;text-shadow:0 1px 2px #000;box-shadow:0 2px 5px #0003}.hotspot:hover,.hotspot:focus-visible,.hinted{background:#b38b3c66;outline:3px dashed #ffdf88;outline-offset:3px}.conversation{background:var(--panel);border:1px solid #6e7b6f;border-top:0;padding:18px 24px;min-height:122px}.conversation>span{font:12px system-ui;letter-spacing:2px;text-transform:uppercase;color:var(--gold)}.conversation p{margin:6px 0}#joke{border-top:1px solid #63736c;margin-top:12px;padding-top:10px;color:#e1cd9c;font-size:16px}.controls{margin-top:14px;align-items:flex-start}#actions{display:flex;gap:8px;flex-wrap:wrap}.tools{flex-shrink:0}#badge{display:inline-block;margin-left:7px;color:var(--gold)}#status{font:14px/1.6 system-ui;color:#d5d7bc;min-height:24px}footer{font:12px/1.7 system-ui;color:var(--muted);margin:22px 0}dialog{color:var(--cream);background:var(--ink);border:2px solid #a9a17d;border-radius:5px;width:min(94vw,850px);max-height:90dvh;padding:26px;overflow:auto}dialog::backdrop{background:#08141bdd}dialog canvas{border:1px solid #8e987e;margin:15px 0}dialog p{margin:12px 0}.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.card{border:1px solid #667b78;background:#263d43;padding:8px;min-width:0}.card canvas{margin:0 0 8px}.card h3{font:15px/1.4 Georgia;min-height:44px;margin:6px 0}.card .moves{display:flex;gap:6px}.moves button{padding:7px;flex:1}.position{font:11px system-ui;letter-spacing:1px;color:var(--gold)}.dialog-buttons{justify-content:flex-start;flex-wrap:wrap;margin-top:20px}.selected{outline:3px solid #ffde8d}#newpicture{color:var(--gold)}[hidden]{display:none!important}@media(max-width:650px){body{font-size:16px}main{margin:16px auto;padding:0 10px}header{align-items:flex-start;gap:5px}h1{font-size:30px}.eyebrow{font-size:9px;letter-spacing:1px}.toolbar{gap:5px}.toolbar button{font-size:12px;padding:8px}.scene-heading{font-size:10px;padding:6px}.conversation{padding:12px;min-height:140px}.hotspot{font-size:10px;min-height:26px}.controls{flex-wrap:wrap}.cards{grid-template-columns:repeat(2,1fr)}dialog{padding:16px}.tools{margin-left:auto}.scene{aspect-ratio:12/8}.scene>canvas{height:100%;object-fit:fill}.card h3{min-height:40px}.dialog-top{align-items:flex-start}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+
+/* Dialogue stays inside the illustrated scene; names supplement the colours. */
+[data-character="desiree"]{--voice:#b8ddff}
+[data-character="jose"]{--voice:#ffd394}
+[data-character="max"]{--voice:#c8eeaa}
+[data-character="arlo"]{--voice:#dec6ff}
+[data-character="tippie"]{--voice:#ffbfd8}
+.conversation{position:absolute;z-index:2;left:2.5%;top:9%;width:56%;max-height:45%;overflow:auto;overscroll-behavior:contain;min-height:0;padding:12px 16px;border:1px solid #99a795;border-left:3px solid var(--voice,#eadfbe);background:#132630f2;box-shadow:0 4px 12px #0005;color:var(--voice,#eadfbe);font-size:17px;line-height:1.45}
+.conversation>span{color:var(--voice,#eadfbe)}
+#joke{color:#ffd394;font-size:15px}
+#detailtext,#petline{color:var(--voice,#eadfbe)}
+@media(max-width:650px){.scene{aspect-ratio:12/10}.conversation{left:2%;top:10%;width:58%;max-height:43%;padding:8px;font-size:13px;line-height:1.4;min-height:0}.conversation>span{font-size:10px;letter-spacing:1px}#joke{font-size:12px}}
+
+#observation{color:var(--cream);font-size:.88em;font-style:italic}
+
+.sound-caption{position:absolute;left:3%;top:62%;z-index:3;margin:0;padding:8px 10px;border:1px solid #dfc385;background:#162830ed;color:#ffe0a0;font:bold 20px/1.3 monospace;letter-spacing:2px;pointer-events:none;box-shadow:3px 3px 0 #12212999}
+.sound-caption span{font-size:27px;vertical-align:-1px}
+@media(max-width:650px){.sound-caption{left:2%;top:61%;font-size:12px;letter-spacing:1px;padding:5px}.sound-caption span{font-size:18px}}
+
+@media(max-width:650px){header{flex-wrap:wrap}.toolbar{flex-wrap:wrap;justify-content:flex-start}}
+
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}.tools{flex-wrap:wrap;justify-content:flex-end;flex-shrink:1}
+/* All play controls live over the scene; the mouse also acts directly on it. */
+.scene{isolation:isolate}
+.scene canvas{cursor:crosshair}
+.scene .tools{position:absolute;right:2%;top:9%;z-index:4;max-width:37%;gap:6px}
+.scene .tools button{font-size:12px;padding:6px 9px;min-height:34px;background:#19313be8}
+.scene #reveal{position:absolute;width:1px;height:1px;min-height:0;padding:0;overflow:hidden;clip-path:inset(50%)}
+.scene #reveal:focus-visible{position:static;width:auto;height:auto;clip-path:none;padding:6px}
+.scene #actions{position:absolute;inset:0;pointer-events:none;z-index:3;display:block}
+#actions button{pointer-events:auto;position:absolute;right:2%;bottom:3%;background:#17303be0}
+#actions .room-exit{top:50%;bottom:7%;width:7%;height:43%;padding:6px 2px;font-size:11px;word-break:normal;border:0;background:#172c3566;writing-mode:vertical-rl}
+#actions .room-exit[data-side="left"]{left:0;right:auto;border-right:1px solid #e7cb8d66}
+#actions .room-exit[data-side="right"]{right:0;left:auto;border-left:1px solid #e7cb8d66}
+#actions .room-exit:hover{background:#38565bba}
+.conversation{cursor:pointer}
+.hotspot{border-color:transparent;background:transparent;box-shadow:none;color:transparent;text-shadow:none;cursor:grab}
+.hotspot:hover,.hotspot:focus-visible,.hotspot.hinted{color:var(--cream);background:#14293255;text-shadow:0 1px 2px #000}
+@media(max-width:650px){.scene .tools{max-width:35%;top:10%}.scene .tools button{font-size:11px;min-height:32px}#actions .room-exit{font-size:10px;width:8%}#actions button{font-size:12px;padding:7px}}
+#actions .room-exit[data-side="left"]{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath d='M2 16 15 3v8h15v10H15v8Z' fill='%23fff0c5' stroke='%2314222c' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E") 2 16,w-resize}
+#actions .room-exit[data-side="right"]{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath d='m30 16-13-13v8H2v10h15v8Z' fill='%23fff0c5' stroke='%2314222c' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E") 30 16,e-resize}
+#actions .room-exit,#actions .room-exit:hover{background:transparent;border:0;box-shadow:none}
+#actions .room-exit:focus-visible{outline:3px solid #ffe6a3;outline-offset:-4px}
+
+.sound-caption{left:auto;right:3%}@media(max-width:650px){.sound-caption{left:auto;right:2%}}
+/* Dialogue is drawn directly over the room, without a panel. */
+.conversation{background:transparent;border:0;box-shadow:none;text-shadow:1px 1px 0 #101d24,-1px -1px 0 #101d24,1px -1px 0 #101d24,-1px 1px 0 #101d24,0 2px 3px #101d24}
+#joke{border-top:0}
+/* Larger dialogue, using device fonts without loading anything online. */
+.conversation,#detailtext,#petline,#puzzlefeedback{font-family:"Century Gothic",CenturyGothic,AppleGothic,"URW Gothic",sans-serif;font-size:24px;line-height:1.45}
+.conversation>span{font-family:"Century Gothic",CenturyGothic,AppleGothic,"URW Gothic",sans-serif;font-size:16px}
+#joke{font-family:inherit;font-size:22px}
+#observation{font-family:inherit;font-size:21px}
+@media(max-width:650px){.conversation,#detailtext,#petline,#puzzlefeedback{font-size:18px}.conversation>span{font-size:13px}#joke,#observation{font-size:17px}}
+
+[data-character="description"]{--voice:#fff4d6}
+#observation,#joke[data-character="description"]{color:#fff4d6}
+#detailspeech,#puzzlefeedback{color:var(--voice,#fff4d6)}
+#detailspeech{font-family:"Century Gothic",CenturyGothic,AppleGothic,"URW Gothic",sans-serif;font-size:24px;line-height:1.45}
+@media(max-width:650px){#detailspeech{font-size:18px}}
+.sound-caption{background:transparent;border:0;box-shadow:none;color:#ff1493;text-shadow:1px 1px 0 #201025,-1px -1px 0 #201025,0 0 5px #ff149388}
+.title-screen{position:relative;background:#20353b;border:1px solid #9caa8c;text-align:center;overflow:hidden;max-width:1000px;margin:0 auto}
+.title-kicker{font:12px/1.6 "Century Gothic",sans-serif;letter-spacing:4px;color:#d7c18d;margin:26px 15px 8px}
+.title-screen h2{font:bold clamp(32px,5.2vw,64px)/1.05 Georgia,serif;color:#f1d7a0;position:relative;z-index:1;margin:4px 15px 12px;text-shadow:3px 3px #10232c}
+.title-screen canvas{max-height:430px;object-fit:contain;background:#687c76}
+.title-bottom{padding:16px 20px 22px;background:#192d35}
+.title-bottom p{margin:0 0 14px}.title-bottom button{font:18px "Century Gothic",sans-serif;padding:12px 36px;background:#526963;border:2px solid #d0bc85}
+.title-help{font:12px/1.7 system-ui;color:#c0c9bd;margin:16px 0 0!important}
+.title-screen{cursor:pointer}header h1{font-size:clamp(24px,3.5vw,36px)}
+@media(max-width:650px){.title-kicker{font-size:10px;letter-spacing:2px;margin-top:20px}.title-bottom{padding:16px 12px}.title-screen h2{font-size:37px}.title-screen canvas{max-height:none}}
+
+.title-screen .series-title{font-size:clamp(42px,6.5vw,80px);margin:28px 15px 14px;line-height:1.05}
+.episode-title{font:24px/1.4 "Century Gothic",sans-serif;color:#ecd6a7;margin:0 18px 26px}
+@media(max-width:650px){.title-screen .series-title{font-size:42px;margin-top:24px}.episode-title{font-size:18px}}
+
+/* The bedroom’s bathroom exit uses the open doorway, not a screen edge. */
+#actions .room-exit[data-side="up"]{left:7%;right:auto;top:13%;bottom:auto;width:21%;height:54%;writing-mode:horizontal-tb;cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath d='M16 2 3 15h8v15h10V15h8Z' fill='%23fff0c5' stroke='%2314222c' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E") 16 2,n-resize}
+.sound-caption{left:6%;right:auto;top:49%;font-size:18px}
+@media(max-width:650px){.sound-caption{left:5%;right:auto;top:49%;font-size:11px;letter-spacing:0}}
+/* Mouse exploration stays unmarked; only requested hints light up targets. */
+.hotspot:not(.hinted),.hotspot:not(.hinted):hover,.hotspot:not(.hinted):focus-visible,#actions .room-exit:not(.hinted):focus-visible{background:transparent;border-color:transparent;box-shadow:none;outline:none;color:transparent;text-shadow:none}
+.hotspot.hinted,#actions .room-exit.hinted{background:#b38b3c66;outline:3px dashed #ffdf88;outline-offset:3px;color:var(--cream);text-shadow:0 1px 2px #000}
+/* Keyboard users retain a quiet focus marker distinct from the yellow hint. */
+.keyboard-navigation .hotspot:focus-visible:not(.hinted),.keyboard-navigation #actions .room-exit:focus-visible:not(.hinted){outline:1px dotted #b8ddff;outline-offset:-2px}
+
+#bag{display:inline-flex;align-items:center;justify-content:center;gap:6px}.clues-icon{display:block;flex:none}#bag #badge{margin-left:2px}
+
+/* Large, unboxed cartoon clue control. */
+.scene .tools #bag,.scene .tools #bag:hover{background:transparent;border:0;box-shadow:none;padding:4px;gap:9px;color:#ffe0a0;font-family:"Century Gothic",CenturyGothic,AppleGothic,sans-serif;font-size:26px;font-weight:900;letter-spacing:.3px;text-shadow:2px 2px 0 #172830,-1px -1px 0 #172830,1px -1px 0 #172830,-1px 1px 0 #172830}
+#bag .clues-icon{width:46px;height:46px;filter:drop-shadow(1px 2px 0 #10202988)}
+#bag #badge{font-size:24px;color:#fff4d6;margin-left:0}
+@media(max-width:650px){.scene .tools{max-width:40%}.scene .tools #bag{font-size:21px;gap:5px;padding:2px}#bag .clues-icon{width:35px;height:35px}#bag #badge{font-size:20px}}
+
+/* Speaker placement follows the character; narration stays above the scene. */
+.conversation{max-height:44%;padding:4px 6px}
+.conversation[data-anchor="offscreen"]{text-align:left}
+
+#game[data-phase="explore"] .conversation{pointer-events:none}
+#game[data-phase="explore"] .conversation.dismiss-on-click{pointer-events:auto;z-index:5}
+
+.conversation[data-anchor="description"]{text-align:center}
+
+.scene-narration{position:absolute;z-index:2;left:22%;top:9%;width:56%;max-height:44%;overflow:auto;text-align:center;pointer-events:none;font-family:"Century Gothic",CenturyGothic,AppleGothic,"URW Gothic",sans-serif;line-height:1.45;text-shadow:1px 1px 0 #101d24,-1px -1px 0 #101d24,1px -1px 0 #101d24,-1px 1px 0 #101d24,0 2px 3px #101d24}
+.scene-narration p{margin:6px 0;padding:0}
+
+.scene .hotspot,.scene canvas.inspectable{cursor:url("./assets/inspect-cursor.svg") 15 15,help}
+
+.scene .tools #hint{background:#f6cf59;color:#26313a;border:2px solid #9a7229;border-radius:5px;font-size:17px;font-weight:700;min-height:40px;padding:5px 12px;box-shadow:0 2px 0 #604b2b}
+.scene .tools #hint:hover:not(:disabled){background:#ffe388}
+
+.scene .tools{pointer-events:none}
+.scene .tools button{pointer-events:auto}
+
+@keyframes clues-ready-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
+#bag.clues-ready{animation:clues-ready-pulse 1.6s ease-in-out infinite;transform-origin:right center}
+.motion-paused #bag.clues-ready,body:has(dialog[open]) #bag.clues-ready{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){#bag.clues-ready{animation:none;color:#ffe294;text-shadow:0 0 5px #d8ae56}}
+
+#detail{background:#fff1d6;color:#34465a;border:3px solid #d9b775;border-radius:18px}
+#detail canvas{border:2px solid #e1cba1;border-radius:12px}
+#detail #detailtext,#detail #newpicture{color:#4c5c6b}
+#detail #petline[data-character="tippie"]{color:#a04671}
+#cards .card{position:relative;min-width:0;background:#fff1d6;color:#34465a;border:2px solid #d9b775;border-radius:12px;padding:10px;user-select:none}
+#cards .card[tabindex="0"]{touch-action:none;cursor:grab}
+#cards .card canvas{border:0;border-radius:7px;pointer-events:none}
+#cards .card h3{font-family:"Century Gothic",sans-serif;font-size:15px}
+#cards .position,#cards .drag-cue{color:#785b35;font:12px/1.4 system-ui}
+#cards .dragging{z-index:5;cursor:grabbing;pointer-events:none;box-shadow:0 10px 24px #0005}
+#cards .drop-target,#cards .keyboard-dragging{outline:3px solid #f3c357;outline-offset:2px}
+
+.end-stage{position:relative;aspect-ratio:12/7;overflow:hidden;border:2px solid #c7b57e;border-radius:12px;background:#648e84}
+.end-stage canvas{width:100%;height:100%}
+#endtitle{position:absolute;top:23%;left:50%;transform:translateX(-50%);margin:0;width:65%;text-align:center;font:700 clamp(36px,7vw,82px)/1.1 "Century Gothic",sans-serif;color:#fff1bd;text-shadow:2px 3px 0 #38575a}
+#episodecoming{position:absolute;top:53%;left:50%;transform:translateX(-50%);width:64%;margin:0;text-align:center;font:700 clamp(14px,2.6vw,30px)/1.3 "Century Gothic",sans-serif;color:#fff5d3;text-shadow:1px 2px 0 #38575a}
+.end-actions{text-align:center;padding:14px}
+
+#game[data-phase="replay"] .conversation,#game[data-phase="replay"] .scene-narration,#game[data-phase="replay"] .scene-heading,#game[data-phase="replay"] .tools{visibility:hidden}
+
+#game[data-phase="replay"] #status{visibility:hidden}
+
+#game[data-phase="dreamreturn"] .conversation,#game[data-phase="dreamreturn"] .scene-narration,#game[data-phase="dreamreturn"] .scene-heading,#game[data-phase="dreamreturn"] .tools,#game[data-phase="dreamreturn"] #status{visibility:hidden}
+
+#inventory{background:#fff4dc;color:#344c5f;border:3px solid #d6ad66;border-radius:20px;box-shadow:0 12px 50px #0005}
+#inventory h2{font-family:"Century Gothic",sans-serif;color:#45696c}
+#inventory #bagintro{color:#526b77}
+#inventory button{background:#f4ce72;color:#34465a;border:2px solid #b69250;border-radius:11px;font-weight:600}
+#inventory button:hover:not(:disabled){background:#ffe4a2}
+#inventory #puzzlefeedback{color:#4b6a78}
+#inventory #puzzlefeedback[data-character="desiree"]{color:#356789}
+#cards .card:nth-child(4n+1){background:#e1f0ec}
+#cards .card:nth-child(4n+2){background:#e2eff6}
+#cards .card:nth-child(4n+3){background:#fae3dc}
+#cards .card:nth-child(4n){background:#fff0c5}
+
+#confirm{width:min(92vw,600px);padding:28px;background:#fff4dc;color:#405b69;border:4px solid #d8b372;border-radius:24px;box-shadow:0 9px 0 #b68d5266,0 18px 60px #182d3444;text-align:center;font-family:"Century Gothic",sans-serif}
+#confirm::backdrop{background:#263c4273}
+#confirm .restart-paw{display:block;width:62px;height:62px;margin:0 auto 14px}
+#confirm h2{font-family:inherit;font-size:clamp(23px,3vw,30px);line-height:1.25;color:#3e696c;margin:0 0 12px}
+#confirm p{font-size:17px;line-height:1.5;margin:0 0 24px;color:#576e79}
+#confirm .restart-actions{display:flex;flex-wrap:wrap;gap:14px;justify-content:center}
+#confirm button{flex:1 1 140px;min-height:48px;border:2px solid #bf9654;border-radius:13px;background:#f5d27b;color:#405263;font:700 17px/1.3 "Century Gothic",sans-serif;box-shadow:0 3px 0 #d4b270}
+#confirm button[data-close]{background:#d1e9de;border-color:#8ab4a6;box-shadow:0 3px 0 #a0c4b6}
+#confirm button:hover{filter:brightness(1.04)}
+#confirm button:focus-visible{outline:3px solid #579294;outline-offset:4px}
+@media(max-width:650px){#confirm{padding:22px}#confirm .restart-actions{gap:12px}}
+
+#bag.clue-new .clues-icon{filter:drop-shadow(0 0 4px #fff4af) drop-shadow(0 0 10px #f6c64e)}
+#bag.clue-new #badge{color:#fff2a8;text-shadow:0 0 4px #fff3bc,0 0 10px #ffd05c,0 0 16px #efb137}
+
+#bag.clues-ready{color:#ffe8a3;text-shadow:0 0 5px #ffd773,0 0 10px #efb137}
+#bag.clues-ready .clues-icon{filter:drop-shadow(0 0 4px #fff4af) drop-shadow(0 0 10px #f6c64e)}
+#bag.clues-ready #badge{color:#fff2a8;text-shadow:0 0 4px #fff3bc,0 0 10px #ffd05c,0 0 16px #efb137}
+
+#game[data-room="bedroom"] .scene .tools{right:15%;max-width:none;flex-wrap:nowrap}

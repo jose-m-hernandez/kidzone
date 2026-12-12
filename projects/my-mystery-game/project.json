@@ -1,0 +1,34 @@
+{
+  "title": "Desiree & the Usual Suspects: A Very Merry Cat-astrophe",
+  "summary": "Follow glitter, inspect mischievous pets, and piece together a Christmas-tree mystery.",
+  "description": "A gentle point-and-click mystery with optional hints, four event pictures, and pet dad jokes. Private first playable with placeholder pixel art and synthesized audio.",
+  "date": "2026-12-09",
+  "dateSource": "project metadata",
+  "entry": "index.html",
+  "cta": "Solve the mystery",
+  "tags": [
+    "mystery",
+    "story",
+    "puzzle"
+  ],
+  "order": 90,
+  "shelf": false,
+  "ageRange": "8+",
+  "interaction": [
+    "pointer",
+    "keyboard"
+  ],
+  "safety": {
+    "privacy": "Offline local play. No accounts, messages, sharing, tracking, saved data, or device permissions. Draft names must be reviewed before any publishing.",
+    "adultHelp": "A reader may help with dialogue and arranging the event pictures.",
+    "notes": "No losing, timer pressure, or retry limit. Optional quiet synthesized background and circus music, running-water sounds, sound cues, and locally bundled recordings of a cat meow, cat purr, dog whimper, a short dog bark, and cheerful laughter, enabled by default with a mute button; browser activation may require a click, with text equivalents. A treasured ornament is broken; Desiree yells at Max, then the ending is affectionate."
+  },
+  "runtime": {
+    "type": "static",
+    "requiresServer": false,
+    "networkAccess": "none",
+    "storesData": false,
+    "externalDependencies": []
+  },
+  "screenshot": "screenshot.jpg"
+}
