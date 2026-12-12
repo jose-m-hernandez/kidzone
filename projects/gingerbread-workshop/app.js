@@ -4,13 +4,43 @@ import {tools} from './tools.js';
 import {panels,createDesign,contains,addDecoration,undo,decorationScale,nextLayer} from './model.js';
 const $=id=>document.getElementById(id),svgNS='http://www.w3.org/2000/svg';
 const design=createDesign();let selected=panels[0],tool='icing',color='#fff3d5',cursor=[200,190],stroke=null,view=null,decorationSize=1;
+// Fit each candy's own outline into the same small square. This keeps a
+// narrow cane and a wide window recognizable without stretching either one.
+function toolPicture(id) {
+  const svg = element('svg', {viewBox: '-16 -16 32 32', 'aria-hidden': 'true'});
+  if (id === 'icing') {
+    svg.append(element('path', {d: 'M-12 5 Q-5 -15 0 0 T12 -5', fill: 'none',
+      stroke: '#fff3d5', 'stroke-width': 5, 'stroke-linecap': 'round'}));
+  } else if (id === 'mint' || id === 'gumdrop') {
+    const mint = id === 'mint';
+    svg.append(element('circle', {r: 11, fill: mint ? '#ce5262' : '#65a596',
+      stroke: '#fff3d5', 'stroke-width': mint ? 4 : 1}));
+    svg.append(mint
+      ? element('path', {d: 'M-9 0H9 M0 -9V9', stroke: '#fff3d5', 'stroke-width': 3})
+      : element('circle', {cx: -3, cy: -4, r: 3, fill: '#ffffffab'}));
+  } else {
+    const parts = candyParts(id, '#995737');
+    const points = parts.flatMap(part => part.points);
+    const xs = points.map(([x]) => x);
+    const ys = points.map(([, y]) => y);
+    const left = Math.min(...xs) - 3;
+    const top = Math.min(...ys) - 3;
+    svg.setAttribute('viewBox', [left, top, Math.max(...xs) - left + 3, Math.max(...ys) - top + 3].join(' '));
+    for (const part of parts) {
+      svg.append(element('polygon', {points: part.points.join(' '), fill: part.color}));
+    }
+  }
+  return svg;
+}
+
 const tray = document.querySelector('.tools');
 for (const {id, icon, label} of tools) {
   const button = document.createElement('button');
   button.type = 'button';
   button.dataset.tool = id;
   button.setAttribute('aria-pressed', String(id === tool));
-  button.textContent = `${icon} ${label}`;
+  button.setAttribute('aria-label', `${icon} ${label}`);
+  button.append(toolPicture(id), label);
   tray.append(button);
 }
 const colors=[['Vanilla','#fff3d5'],['Berry','#ce5262'],['Mint','#65a596'],['Honey','#edbd59'],['Cocoa','#684333']];
@@ -35,7 +65,7 @@ function render(){
   }}
  }
  $('marker').setAttribute('transform',`translate(${cursor.join(' ')})`);$('undo').disabled=!design[p.id].length&&!cleared[p.id];$('clear').disabled=!design[p.id].length;
- const total=Object.values(design).reduce((n,list)=>n+list.length,0),toolLabel=(document.querySelector(`[data-tool="${tool}"]`)?.textContent??tool).replace(/^\S+\s+/,'');$('status').textContent=`${p.name} · ${design[p.id].length} decorations here · ${total} on your house · ${toolLabel} marker at ${cursor[0]}, ${cursor[1]}`;
+ const total=Object.values(design).reduce((n,list)=>n+list.length,0),toolLabel=tools.find(entry => entry.id === tool).label;$('status').textContent=`${p.name} · ${design[p.id].length} decorations here · ${total} on your house · ${toolLabel} marker at ${cursor[0]}, ${cursor[1]}`;
  if(view)view.update(stroke?{...design,[p.id]:[...design[p.id],stroke]}:design,panels);
 }
 let pending=0;

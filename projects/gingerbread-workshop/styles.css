@@ -115,3 +115,21 @@ footer strong { display: block; font-weight: 500 }
   .piece { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) }
   .view-tools button { font-size: 13px }
 }
+
+/* Use the same artwork as the piece, with room for the full tool name. */
+.tools button {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 6px;
+  text-align: left;
+}
+.tools svg {
+  flex: none;
+  width: 27px;
+  height: 27px;
+  filter: drop-shadow(0 1px 1px #55321f88);
+}
+@media (max-width: 480px) {
+  .tools button { flex-direction: column; justify-content: center; gap: 2px; text-align: center }
+}
