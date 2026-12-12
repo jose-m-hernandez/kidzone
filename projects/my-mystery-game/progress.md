@@ -372,3 +372,5 @@ After playing `index.html`, what would the author like to change? A new-player p
 - Filled the see-through gaps between Desiree’s profile head and flowing hair with a continuous dark-blonde hair underlayer. The fill joins the scalp to the long locks on both walking directions and side poses while leaving her chin and neck visible. No movement, dialogue, or mystery logic changed.
 
 - Reworked Desiree’s walking profile hair as a fuller, continuous silhouette from scalp to nape, with a broad wavy section falling forward over her shoulder and pajama top. The back hair is drawn behind her profile head and the shoulder section in front, so the face stays connected to the hair throughout left/right walking poses. Her chin and the front of her neck remain visible. No game logic changed.
+
+- Made Desiree’s profile bangs slightly fuller with a thicker, softly swept forehead section and matching highlight. Kept the approved flowing shoulder hair, face, and neck as they were.

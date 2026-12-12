@@ -18,8 +18,8 @@ window.TreeArt = function(canvas, room, options={}) {
    g.fillStyle=shadow;g.beginPath();g.moveTo(24,9);g.bezierCurveTo(30,17,24,25,23,30);g.bezierCurveTo(22,35,12,37,11,43);g.bezierCurveTo(10,49,17+sway*.35,51,14+sway*.35,58);g.bezierCurveTo(23+sway*.35,54,25,47,22,43);g.bezierCurveTo(20,39,28,36,28,29);g.bezierCurveTo(29,20,30,12,24,9);g.fill();
    g.fillStyle=base;g.beginPath();g.moveTo(25,14);g.bezierCurveTo(27,25,20,30,20,35);g.bezierCurveTo(17,38,12,41,14,46);g.bezierCurveTo(17,50,18+sway*.35,53,16+sway*.35,56);g.bezierCurveTo(22,51,22,47,19,43);g.bezierCurveTo(17,39,25,35,25,30);g.bezierCurveTo(27,23,28,18,25,14);g.fill();
    g.strokeStyle=light;g.lineWidth=1.2;g.beginPath();g.moveTo(25,18);g.bezierCurveTo(26,30,17,35,16,41);g.bezierCurveTo(14,47,22+sway*.35,49,17+sway*.35,55);g.stroke();
-   g.fillStyle=base;g.beginPath();g.moveTo(5,12);g.bezierCurveTo(6,3,16,-4,24,1);g.bezierCurveTo(28,3,31,8,29,13);g.bezierCurveTo(25,9,22,4,17,4);g.bezierCurveTo(11,4,10,9,5,12);g.fill();
-   g.strokeStyle=light;g.lineWidth=1.3;g.beginPath();g.moveTo(9,6);g.bezierCurveTo(15,0,22,1,27,8);g.stroke();return;
+   g.fillStyle=base;g.beginPath();g.moveTo(4,12.5);g.bezierCurveTo(4,3,15,-5,24,0);g.bezierCurveTo(29,2,32,8,29,14);g.bezierCurveTo(26,11,21,5.5,16,5.5);g.bezierCurveTo(10,5.5,9,11.5,4,12.5);g.fill();
+   g.strokeStyle=light;g.lineWidth=1.3;g.beginPath();g.moveTo(8,6.5);g.bezierCurveTo(14,-.5,22,1,28,8.5);g.stroke();return;
   }
   // One filled silhouette covers the scalp, nape, and long hair at every gait.
   g.fillStyle=shadow;g.beginPath();g.moveTo(13,5);g.bezierCurveTo(19,-4,32,-1,33,10);g.bezierCurveTo(35,21,30,27,34,35);g.bezierCurveTo(41+sway,44,36+sway,54,29+sway,60);g.bezierCurveTo(31+sway,54,27+sway,53,27+sway,50);g.bezierCurveTo(25+sway,56,19+sway,59,16+sway,56);g.bezierCurveTo(21+sway,51,16,46,17,39);g.bezierCurveTo(20,33,17,28,15,23);g.bezierCurveTo(13,17,12,11,13,5);g.fill();
