@@ -29,5 +29,6 @@
     "networkAccess": "none",
     "storesData": false,
     "externalDependencies": []
-  }
+  },
+  "screenshot": "screenshot.jpg"
 }

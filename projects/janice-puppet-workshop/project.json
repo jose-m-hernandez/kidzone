@@ -5,6 +5,7 @@
   "date": "2026-05-30",
   "dateSource": "project scaffold and JANICE schema implementation",
   "entry": "index.html",
+  "screenshot": "screenshot.jpg",
   "cta": "Open the workshop",
   "tags": [
     "puppet",

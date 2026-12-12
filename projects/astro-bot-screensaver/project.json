@@ -5,6 +5,7 @@
   "date": "2025-11-30",
   "dateSource": "earliest creation timestamp across project files",
   "entry": "astro.html",
+  "screenshot": "screenshot.jpg",
   "cta": "Start the screensaver",
   "tags": [
     "animation",

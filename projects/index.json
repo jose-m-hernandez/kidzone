@@ -1,6 +1,43 @@
 {
   "projects": [
     {
+      "slug": "gingerbread-workshop",
+      "title": "Gingerbread Workshop",
+      "description": "Decorate seven flat pieces and explore a 3D house with a bed, bedside table, and lamp. A creative sketch for a future real-world build.",
+      "date": "2026-12-09",
+      "dateSource": "project metadata",
+      "summary": "Paint gingerbread panels with icing and candy, then step inside your little house.",
+      "href": "./projects/gingerbread-workshop/",
+      "screenshot": "./projects/gingerbread-workshop/screenshot.jpg",
+      "entry": "index.html",
+      "cta": "Decorate a house",
+      "tags": [
+        "create",
+        "3d",
+        "craft"
+      ],
+      "order": 10,
+      "shelf": true,
+      "ageRange": "6+ with help",
+      "interaction": [
+        "pointer",
+        "touch",
+        "keyboard"
+      ],
+      "safety": {
+        "privacy": "Named creations are saved only in this browser on this device when Save a copy is pressed. No accounts, uploads, sharing, or network requests. Saved houses can be deleted.",
+        "adultHelp": "An adult can help with 3D navigation and translating the sketch to a physical craft.",
+        "notes": "No timers, losing, sound, or automatic camera motion. Not a cutting template or baking guide."
+      },
+      "runtime": {
+        "type": "static",
+        "requiresServer": false,
+        "networkAccess": "none",
+        "storesData": true,
+        "externalDependencies": []
+      }
+    },
+    {
       "slug": "my-mystery-game",
       "title": "Desiree & the Usual Suspects: A Very Merry Cat-astrophe",
       "description": "A gentle point-and-click mystery with optional hints, four event pictures, and pet dad jokes. Private first playable with placeholder pixel art and synthesized audio.",
@@ -8,6 +45,7 @@
       "dateSource": "project metadata",
       "summary": "Follow glitter, inspect mischievous pets, and piece together a Christmas-tree mystery.",
       "href": "./projects/my-mystery-game/",
+      "screenshot": "./projects/my-mystery-game/screenshot.jpg",
       "entry": "index.html",
       "cta": "Solve the mystery",
       "tags": [
@@ -43,6 +81,7 @@
       "dateSource": "project metadata",
       "summary": "Brush a feisty black cat, watch his warning signs, and let go before he chomps the brush.",
       "href": "./projects/brush-max/",
+      "screenshot": "./projects/brush-max/screenshot.jpg",
       "entry": "index.html",
       "cta": "Risk the brush",
       "tags": [
@@ -80,6 +119,7 @@
       "dateSource": "project metadata",
       "summary": "Drop fruit from different heights and see what splats. Press Drop as fast as you like — up to 5 fruit at once.",
       "href": "./projects/splat-lab/",
+      "screenshot": "./projects/splat-lab/screenshot.jpg",
       "entry": "index.html",
       "cta": "Start dropping",
       "tags": [
@@ -124,6 +164,42 @@
       }
     },
     {
+      "slug": "cat-city-mayhem",
+      "title": "Cat City Mayhem",
+      "description": "Race your friend's cat up a crumbling building. Destroy walls to create paths and be the first to reach the yarn ball at the top!",
+      "date": "2026-07-27",
+      "dateSource": "project creation",
+      "summary": "Two mischievous cats race to grab the yarn at the top of a skyscraper, smashing and clawing their way up.",
+      "href": "./projects/cat-city-mayhem/",
+      "screenshot": "./projects/cat-city-mayhem/screenshot.jpg",
+      "entry": "index.html",
+      "cta": "Start Mayhem",
+      "tags": [
+        "arcade",
+        "competitive",
+        "physics"
+      ],
+      "order": 70,
+      "shelf": true,
+      "ageRange": "7-12",
+      "interaction": [
+        "keyboard",
+        "touch"
+      ],
+      "safety": {
+        "privacy": "Local-only play with no accounts, chat, sharing, or saved data.",
+        "adultHelp": "None required. This is a silly, playful game about cartoon destruction with no consequence or pressure.",
+        "notes": "Two-player competitive game. Cartoon destruction of buildings. No timers, no failure states, just fun chaos. Both cats are always visible on screen."
+      },
+      "runtime": {
+        "type": "static",
+        "requiresServer": false,
+        "networkAccess": "none",
+        "storesData": false,
+        "externalDependencies": []
+      }
+    },
+    {
       "slug": "janice-puppet-workshop",
       "title": "JANICE Puppet Workshop",
       "description": "A browser-safe JANICE schema lab for animatable digital puppets, starting with a green-loving runway model and a very different test character.",
@@ -131,6 +207,7 @@
       "dateSource": "project scaffold and JANICE schema implementation",
       "summary": "Build and test digital puppets with skeletons, outfits, accessories, and moves.",
       "href": "./projects/janice-puppet-workshop/",
+      "screenshot": "./projects/janice-puppet-workshop/screenshot.jpg",
       "entry": "index.html",
       "cta": "Open the workshop",
       "tags": [
@@ -167,6 +244,7 @@
       "dateSource": "project metadata",
       "summary": "Click open paths, follow footprints to the door, search dark areas for keys, and walk toward glowing pirate gold.",
       "href": "./projects/haunted-maze/",
+      "screenshot": "./projects/haunted-maze/screenshot.jpg",
       "entry": "index.html",
       "cta": "Enter the maze",
       "tags": [
@@ -204,6 +282,7 @@
       "dateSource": "project metadata",
       "summary": "Toss soft water balloons while Dad dances through a cheerful backyard splash zone.",
       "href": "./projects/dads-dodge-dance/",
+      "screenshot": "./projects/dads-dodge-dance/screenshot.jpg",
       "entry": "index.html",
       "cta": "Start splashing",
       "tags": [
@@ -240,6 +319,7 @@
       "dateSource": "project metadata",
       "summary": "Mix red, yellow, blue, white, and brown to match five mystery target colors.",
       "href": "./projects/color-mixer-lab/",
+      "screenshot": "./projects/color-mixer-lab/screenshot.jpg",
       "entry": "index.html",
       "cta": "Mix colors",
       "tags": [
@@ -276,6 +356,7 @@
       "dateSource": "earliest creation timestamp across project files",
       "summary": "Start with a tiny playable canvas, change one idea, and send the first Kidzone pull request.",
       "href": "./projects/make-a-game/",
+      "screenshot": "./projects/make-a-game/screenshot.jpg",
       "entry": "index.html",
       "cta": "Open the starter game",
       "tags": [
@@ -309,8 +390,9 @@
       "description": "Move, jump, collect cheese, grab speed boosts, and survive the hazards in this mousey platformer.",
       "date": "2026-01-24",
       "dateSource": "earliest creation timestamp across project files",
-      "summary": "A platform game about collecting cheese, leveling up, and dodging a cat and grumpy old man.",
+      "summary": "A platform game about collecting cheese, leveling up, and dodging a cat and grumpy old man, or building your own levels.",
       "href": "./projects/cheeseworld/",
+      "screenshot": "./projects/cheeseworld/screenshot.jpg",
       "entry": "index.html",
       "cta": "Enter Cheeseworld",
       "tags": [
@@ -322,10 +404,11 @@
       "ageRange": "8-12",
       "interaction": [
         "keyboard",
-        "touch"
+        "touch",
+        "pointer"
       ],
       "safety": {
-        "privacy": "Local-only play with no accounts, chat, sharing, or saved data.",
+        "privacy": "Local-only play. Levels a player makes are saved in this browser only: shapes of platforms, cheese and enemies, no names, accounts, chat, or sharing.",
         "adultHelp": "Adult preview may be useful for younger players because of cartoon hazards.",
         "notes": "Includes chasing and survival-style platformer hazards."
       },
@@ -333,7 +416,7 @@
         "type": "static",
         "requiresServer": false,
         "networkAccess": "none",
-        "storesData": false,
+        "storesData": true,
         "externalDependencies": []
       }
     },
@@ -345,6 +428,7 @@
       "dateSource": "earliest creation timestamp across project files",
       "summary": "A retro escape game about sneaking through Grandma's house, finding keys, and avoiding trouble.",
       "href": "./projects/old-rules/old-rules-game.html",
+      "screenshot": "./projects/old-rules/screenshot.jpg",
       "entry": "old-rules-game.html",
       "cta": "Escape the house",
       "tags": [
@@ -379,6 +463,7 @@
       "dateSource": "earliest creation timestamp across project files",
       "summary": "An Astro Bot-inspired display with animated dot-matrix eyes and friendly robot faces.",
       "href": "./projects/astro-bot-screensaver/astro.html",
+      "screenshot": "./projects/astro-bot-screensaver/screenshot.jpg",
       "entry": "astro.html",
       "cta": "Start the screensaver",
       "tags": [
@@ -414,6 +499,7 @@
       "dateSource": "earliest creation timestamp across project files",
       "summary": "A photo-to-coloring-page tool with webcam or upload input, edge detection, and interactive coloring.",
       "href": "./projects/photo-by-numbers/",
+      "screenshot": "./projects/photo-by-numbers/screenshot.jpg",
       "entry": "index.html",
       "cta": "Make a coloring page",
       "tags": [
@@ -450,6 +536,7 @@
       "dateSource": "earliest creation timestamp across project files",
       "summary": "A goo-physics puzzle game with bridges, pipes, level goals, pickup mode, explosions, and extra mischief.",
       "href": "./projects/world-of-poo/",
+      "screenshot": "./projects/world-of-poo/screenshot.jpg",
       "entry": "index.html",
       "cta": "Play World of Poo",
       "tags": [
@@ -490,6 +577,7 @@
       "dateSource": "earliest creation timestamp across project files",
       "summary": "A math practice game where correct answers add yarn and help finish a knitted project.",
       "href": "./projects/math-knitting/",
+      "screenshot": "./projects/math-knitting/screenshot.jpg",
       "entry": "index.html",
       "cta": "Practice and knit",
       "tags": [

@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { readdir, readFile } from "node:fs/promises";
+import { access, readdir, readFile } from "node:fs/promises";
 import { dirname, extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { checkProjectIndex } from "./update-project-index.mjs";
@@ -116,6 +116,25 @@ async function checkProjectRiskDeclarations() {
   }
 }
 
+async function checkProjectScreenshots() {
+  for (const directory of await projectDirectories()) {
+    const slug = directory.name;
+    const metadata = JSON.parse(await readFile(join(projectsRoot, slug, "project.json"), "utf8"));
+
+    if (typeof metadata.screenshot !== "string" || !metadata.screenshot.trim()) {
+      throw new Error(
+        `${slug} needs a screenshot field in project.json. Capture one with node ./scripts/capture-screenshots.mjs ${slug}.`
+      );
+    }
+
+    try {
+      await access(join(projectsRoot, slug, metadata.screenshot));
+    } catch {
+      throw new Error(`${slug} screenshot ${metadata.screenshot} is missing from projects/${slug}/.`);
+    }
+  }
+}
+
 for (const file of await javascriptFiles(repoRoot)) {
   execFileSync(process.execPath, ["--check", file], {
     stdio: "inherit"
@@ -124,5 +143,6 @@ for (const file of await javascriptFiles(repoRoot)) {
 
 await checkProjectIndex();
 await checkProjectRiskDeclarations();
+await checkProjectScreenshots();
 
 console.log("Kidzone checks passed.");
