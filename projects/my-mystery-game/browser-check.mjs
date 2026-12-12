@@ -68,7 +68,7 @@ try{
  await page.evaluate(()=>{
   for(const facing of ['left','right'])for(const stride of [-1,-.5,0,.5,1]){
    const profileCanvas=document.createElement('canvas');profileCanvas.width=480;profileCanvas.height=280;TreeArt(profileCanvas,'bathroom',{x:110,facing,stride,tippieArrived:true});const profile=profileCanvas.getContext('2d');
-   for(const [x,y]of [[23,16],[22,24],[22,30],[21,34],[16,41]]){
+   for(const [x,y]of [[18,8],[23,16],[22,24],[22,30],[21,34],[16,41]]){
     const px=Math.floor(110+(facing==='right'?28-x:x)*1.45),py=Math.floor(108+y*1.45),[r,g,b]=profile.getImageData(px,py,1,1).data;
     if(!(r>g&&g>b&&r-g<35&&g-b<45))throw new Error(`Profile hair must fill the scalp, nape and shoulder: ${facing}, stride ${stride}, point ${x},${y}`);
    }

@@ -187,3 +187,5 @@ An open faucet plays a soft running-water loop while its room is active. Turning
 - Reworked Desiree’s walking profile hair as a fuller, continuous silhouette from scalp to nape, with a broad wavy section falling forward over her shoulder and pajama top. The back hair is drawn behind her profile head and the shoulder section in front, so the face stays connected to the hair throughout left/right walking poses. Her chin and the front of her neck remain visible. No game logic changed.
 
 - Made Desiree’s profile bangs slightly fuller with a thicker, softly swept forehead section and matching highlight. Kept the approved flowing shoulder hair, face, and neck as they were.
+
+- Extended Desiree’s profile bangs over the upper corner of her forehead, with a softer lower sweep above the eye. The rest of the fuller shoulder hair is unchanged. The walking-pose hair coverage check now includes that forehead corner in both directions.
