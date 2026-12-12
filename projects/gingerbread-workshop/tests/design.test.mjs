@@ -34,3 +34,12 @@ test('a design requires every panel and known tool IDs', () => {
   house.floor = [{tool: 'Peppermint', color: '#ffffff', points: [[0, 0]]}];
   assert.throws(() => validateDesign(house), /decoration/);
 });
+
+test('invalid decoration records fail with a consistent validation error', () => {
+  const house = createDesign();
+  const stamp = {tool: 'star', color: '#ffffff', points: [[200, 190]]};
+  for (const item of [{...stamp, color: ['#ffffff']}, null]) {
+    house.front = [item];
+    assert.throws(() => validateDesign(house), {message: 'Invalid saved decoration.'});
+  }
+});

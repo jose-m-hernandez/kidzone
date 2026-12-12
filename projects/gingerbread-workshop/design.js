@@ -9,6 +9,9 @@ function validPoint(panel, point) {
 }
 
 function validDecoration(panel, item) {
+  // RegExp.test converts its input to text, so even ['#ffffff'] would match.
+  if (!item || typeof item.color !== 'string') return false;
+
   // The editor writes one point per stamp. Keep accepting older records with
   // extra points, checking each one even though only the first is drawn.
   return toolIds.has(item.tool) && /^#[0-9a-f]{6}$/i.test(item.color) &&
