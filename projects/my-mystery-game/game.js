@@ -217,6 +217,11 @@
   if(!box)return;
   const b=button('Pet Arlo','arlo',$('#pet-hotspots'));b.className='hotspot';b.style.cssText=`left:${box[0]}%;top:${box[1]}%;width:${box[2]}%;height:${box[3]}%;`;positionArloTarget();syncKitchenMaxTarget();syncKitchenTippieTarget();
  }
+ function clearTools(el){
+  const r=el.getBoundingClientRect(),beside=['#bag','#hint'].map(id=>$(id).getBoundingClientRect()).filter(t=>r.left<t.right&&r.right>t.left);
+  const below=Math.max(0,...beside.map(t=>t.bottom))+8;
+  if(beside.length&&r.top<below)el.style.top=`${below-$('.scene').getBoundingClientRect().top}px`;
+ }
  function positionDialogue(){
   const box=$('.conversation'),who=$('#speaker').hidden?'':$('#speaker').textContent;
   let x=22,y=9,width=56,anchor='description';
@@ -232,6 +237,7 @@
   if(who==='Desiree'&&$('#line').getAttribute('aria-label')===S.clueSearch){width=60;x=Math.min(x,38)}
   box.style.left=`${x}%`;box.style.top=`${y}%`;box.style.width=`${width}%`;box.dataset.anchor=anchor;
   box.style.maxHeight=who==='Desiree'&&$('#line').getAttribute('aria-label')===S.clueSearch?'66%':'44%';
+  const narrationBox=$('.scene-narration');narrationBox.style.top='';clearTools(box);clearTools(narrationBox);
   if(!$('#observation').hidden||!$('#joke').hidden){
    const scene=$('.scene').getBoundingClientRect(),narration=$('.scene-narration').getBoundingClientRect(),speech=box.getBoundingClientRect();
    if(speech.left<narration.right&&speech.right>narration.left&&speech.top<narration.bottom+8&&speech.bottom>narration.top){
