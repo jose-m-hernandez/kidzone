@@ -1,7 +1,117 @@
-:root{font-family:ui-rounded,'Avenir Next',system-ui,sans-serif;color:#40312c;background:#faf5ec;font-synthesis:none}*{box-sizing:border-box}body{margin:0}header,main,footer{max-width:1400px;margin:auto}header{padding:28px 32px 24px;position:relative}header>a{color:#705342;font-weight:700;text-decoration:none}header>span{float:right;font-size:11px;letter-spacing:2px;color:#8c6b57}h1{font-family:Georgia,serif;font-size:clamp(30px,4vw,50px);font-weight:500;letter-spacing:-1.5px;margin:22px 0 10px}.spark{color:#ba5446;margin-left:16px}header p{margin:0;color:#79675c}main{display:grid;grid-template-columns:minmax(320px, .9fr) minmax(400px,1.25fr);gap:22px;padding:0 32px}section{border:1px solid #dfd3c2;border-radius:20px;padding:24px;background:#fffcf6;min-width:0}.section-heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}.eyebrow{font-size:10px;font-weight:800;letter-spacing:1.8px;color:#927262}h2{font-family:Georgia,serif;font-weight:500;font-size:29px;margin:7px 0 0}.badge{border:1px solid #dacbb9;border-radius:50%;width:38px;height:38px;display:grid;place-items:center;color:#88705a;font-size:12px}.panel-label{font-size:12px;font-weight:700;display:block;margin-bottom:8px}select{width:100%;padding:12px;border:1px solid #d8c5b3;background:#fffaf2;border-radius:10px;font:inherit;color:inherit}button{border:1px solid #d9c9b8;background:#fffaf2;border-radius:9px;min-height:44px;padding:10px 13px;color:#584035;font:inherit;font-size:13px;cursor:pointer}button:hover{background:#f1e5d7}button[aria-pressed=true]{background:#754c38;color:#fff8ea;border-color:#754c38}button:disabled{opacity:.45;cursor:default}:focus-visible{outline:3px solid #296f80;outline-offset:3px}.tools,.actions,.view-tools{display:flex;gap:7px;flex-wrap:wrap;margin:14px 0}.tools button{flex:1;white-space:nowrap}.palette{display:flex;gap:10px;margin:17px 0}.palette button{width:38px;min-height:38px;border-radius:50%;border:4px solid #fffcf6;outline:1px solid #d8cbbd;font-size:0;padding:0;background:var(--swatch)}.palette button[aria-pressed=true]{outline:3px solid #654836;background:var(--swatch)}.paper{background-color:#eee6d6;background-image:linear-gradient(#dfd5c566 1px,transparent 1px),linear-gradient(90deg,#dfd5c566 1px,transparent 1px);background-size:22px 22px;border-radius:12px;overflow:hidden}#editor{display:block;width:100%;height:350px;touch-action:none;cursor:crosshair}.hint{font-size:12px;line-height:1.6;color:#806b5d;margin:12px 0}.actions{margin-bottom:0}#status,#view-status{font-size:12px;min-height:20px;color:#6a5446;line-height:1.5}#scene{height:430px;background:#e8ede6;border-radius:13px;overflow:hidden;touch-action:none;position:relative}#scene canvas{display:block;width:100%;height:100%}#loading{padding:20px}#navigation button{flex-grow:1}.room-note{border-top:1px solid #e5dbcf;padding-top:18px;margin-top:18px}.room-note span{font-size:10px;letter-spacing:1.6px;color:#937260;font-weight:700}.room-note p{font-family:Georgia,serif;font-size:18px;margin:9px 0 0;line-height:1.5}footer{padding:24px 32px 32px;font-size:12px;color:#846d5c;line-height:1.8}footer strong{font-weight:500;display:block}@media(max-width:800px){header{padding:22px 18px}header>span{display:none}main{grid-template-columns:1fr;padding:0 12px;gap:14px}section{padding:18px}#editor{height:300px}#scene{height:340px}footer{padding:22px}h1{letter-spacing:-1px}.tools button{padding:10px 7px;font-size:12px}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+:root {
+  font-family: ui-rounded, 'Avenir Next', system-ui, sans-serif;
+  color: #432c23;
+  background: #faf3e7;
+  --paper: #fffcf6;
+  --line: #dfcdb8;
+  --berry: #a43742;
+  --pine: #236352;
+  --surface: clamp(300px, 40vh, 430px);
+}
+* { box-sizing: border-box }
+body { margin: 0; border-top: 5px solid var(--berry) }
+header, main, footer { max-width: 1360px; margin: auto; padding-inline: clamp(12px, 3vw, 36px) }
+header { display: flex; align-items: center; gap: 20px; padding-block: 22px }
+header a { color: var(--berry); font-weight: 700; text-decoration: none }
+header a:hover { text-decoration: underline }
+h1, h2, h3 { font-family: Georgia, serif; font-weight: 500; margin: 0 }
+h1 { font-size: clamp(27px, 3vw, 40px); letter-spacing: -.035em }
+.spark { color: var(--berry); margin-left: .3em }
+header p { margin: 0 0 0 auto; font-size: 15px; color: #71503f }
+h2 { font-size: 27px; margin-bottom: 12px }
+h3 { font-size: 23px }
+main { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px }
+section {
+  padding: 20px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  box-shadow: 0 4px 0 #eadfce;
+  min-width: 0;
+}
+button, select, #creation-name {
+  font: inherit;
+  color: inherit;
+  border: 1px solid #cfb9a3;
+  border-radius: 10px;
+  background: #fffaf2;
+  min-height: 44px;
+  padding: 8px 12px;
+}
+button { font-size: 14px; font-weight: 600; cursor: pointer }
+button:enabled:not([aria-pressed=true]):hover { border-color: var(--berry); background: #fbe9dd }
+button[aria-pressed=true], #save-creation {
+  background: var(--accent, var(--berry));
+  border-color: transparent;
+  color: white;
+}
+button:disabled { opacity: .5; cursor: default }
+:focus-visible { outline: 3px solid #136694; outline-offset: 3px }
+select, #creation-name { width: 100%; min-width: 0 }
+label, .label { font-size: 14px; font-weight: 700 }
+.hint, [role=status], footer { color: #694f41; font-size: 13px; line-height: 1.5; margin-block: 10px 0 }
+[role=status] { font-weight: 600 }
+footer { margin: auto; padding-block: 22px }
+footer strong { display: block; font-weight: 500 }
 
-.tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.tools button{white-space:normal;min-width:0;line-height:1.4}
+/* Align the two surfaces so an edit is easy to spot on the house. */
+.piece, .view-tools, .actions, .edit-bar { display: flex; align-items: center; gap: 8px }
+.piece, .view-tools { margin-bottom: 12px }
+.piece { display: grid; grid-template-columns: auto minmax(0, 1fr) }
+.piece select { height: 44px }
+.view-tools, .actions { flex-wrap: wrap }
+.view-tools button { flex: 1 1 auto }
+.preview { --accent: var(--pine) }
+.paper, #scene { border-radius: 14px; overflow: hidden }
+.paper {
+  background-color: #f5e9d3;
+  background-image: linear-gradient(#dac7a966 1px, transparent 1px),
+                    linear-gradient(90deg, #dac7a966 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+#editor, #scene { display: block; width: 100%; height: var(--surface); touch-action: none }
+#editor { cursor: crosshair }
+#editor:focus-visible { outline-offset: -4px }
+#scene { background: #e8ede6; position: relative }
+#scene canvas { display: block; width: 100%; height: 100% }
+#loading { padding: 20px }
+#navigation, .edit-bar { margin: 12px 0 }
+.edit-bar { gap: 14px; flex-wrap: wrap }
+.edit-bar p { flex: 1 1 200px; margin: 0 }
+.tools { display: grid; grid-template-columns: repeat(auto-fit, minmax(115px, 1fr)); gap: 6px }
+.tools button { padding: 5px; line-height: 1.25; font-size: 13px; overflow-wrap: anywhere }
+.settings { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 16px }
+.palette { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 6px }
+.palette button {
+  width: 44px;
+  border-radius: 50%;
+  border: 4px solid var(--paper);
+  padding: 0;
+  box-shadow: 0 0 0 1px #ccbaa4;
+}
+.palette button, .palette button:enabled:not([aria-pressed=true]):hover { background: var(--swatch) }
+.palette button[aria-pressed=true] { box-shadow: 0 0 0 3px #513525 }
+#decoration-sizing { flex: 1 1 168px; min-width: 0 }
+#decoration-sizing label { display: flex; justify-content: space-between; gap: 5px }
+#decoration-size { display: block; width: 100%; height: 44px; margin: 6px 0 0; accent-color: var(--berry) }
+.saved-creations { border-top: 1px solid var(--line); margin-top: 18px; padding-top: 16px }
+.saved-creations label { display: block; margin: 12px 0 6px }
+.saved-creations .actions, #save-creation { margin-top: 8px }
+#save-creation:hover { background: #184738 }
 
-#decoration-sizing{padding:12px 14px;background:#f3eadc;border-radius:10px}#decoration-sizing label{display:flex;justify-content:space-between;font-size:13px;font-weight:700}#decoration-size{display:block;width:100%;height:44px;accent-color:#754c38;margin:0}#decoration-sizing .hint{margin:0}
-
-.saved-creations{border-top:1px solid #e5dbcf;margin-top:22px;padding-top:14px}.saved-creations h3{font-family:Georgia,serif;font-weight:500;font-size:23px;margin:8px 0 18px}.saved-creations label{display:block;font-size:12px;font-weight:700;margin:14px 0 7px}#creation-name{width:100%;font:inherit;color:inherit;border:1px solid #d8c5b3;border-radius:10px;padding:12px;background:#fffaf2}#save-creation{margin-top:10px}#save-status{font-size:12px;line-height:1.6}
+@media (max-width: 900px) {
+  header p { display: none }
+  section { padding: 14px }
+  .view-tools button { padding-inline: 7px }
+}
+@media (max-width: 760px) {
+  :root { --surface: clamp(230px, 68vw, 340px) }
+  header { flex-wrap: wrap; gap: 4px 14px; padding-block: 12px }
+  header a { font-size: 14px }
+  main { grid-template-columns: minmax(0, 1fr); gap: 14px }
+  h2 { font-size: 23px; margin-bottom: 8px }
+  .tools { grid-template-columns: repeat(3, minmax(0, 1fr)) }
+  .edit-bar { gap: 8px }
+  .piece { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) }
+  .view-tools button { font-size: 13px }
+}
