@@ -54,21 +54,7 @@ The editor offers Vanilla `#fff3d5`, Berry `#ce5262`, Mint `#65a596`, Honey `#ed
 
 A vanilla icing stroke above the door and a fixed-color star on one roof. The star retains the selected Berry swatch even though its artwork stays pale blue.
 
-```json
-{
-  "front": [
-    {"tool":"icing","color":"#fff3d5","points":[[160,190],[200,165],[240,190]],"size":1,"layer":1}
-  ],
-  "back": [],
-  "left": [],
-  "right": [],
-  "roof-left": [
-    {"tool":"star","color":"#ce5262","points":[[100,80]],"size":1.25,"layer":2}
-  ],
-  "roof-right": [],
-  "floor": []
-}
-```
+Open [Star Cottage](../projects/gingerbread-workshop/examples/star-cottage.json) to see the complete JSON. Follow the three icing points in `front` and the single star anchor in `roof-left`. The workshop tests load this same file, so the example has to stay readable as the format evolves.
 
 ## Proposed portable boundary
 
