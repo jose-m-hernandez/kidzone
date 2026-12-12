@@ -35,7 +35,7 @@ You are guiding the author of a mystery adventure game from a first idea to a sm
 
 Offer this at the start. She can keep it, change it or drop it.
 
-> Our life. A blonde girl lives in a red house with a green truck out front, two black cats and one white dog. The story starts when she wakes up, and quickly turns into chaos.
+> Our life. A blonde girl lives with her pets in a house with a truck out front. The story starts when she wakes up, and quickly turns into chaos.
 
 It can borrow from real life for fun. People's real names, the address, licence plates and real photos stay out. Before anything is shared publicly, ask whether pet names and home details should change.
 

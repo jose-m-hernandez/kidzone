@@ -58,7 +58,7 @@ Lines appear gradually with a typewriter effect. Choose Show full text to reveal
 
 This is an untested-by-new-player first version. The author elected to build without an available paper tester. It has the whole clue-to-ending path, but the finished painted 256-colour art, real vocal sound assets, and polished walking/pet animations remain future work. The discovery evidence suggests rather than logically proves every causal link; the event cards provide the intended reconstruction. Revisit after someone new plays.
 
-The kitchen is a passage, not an additional puzzle. Replay advances at the player’s pace. Names and home details need author review before sharing. Nothing has been published, pushed, or uploaded. The project is off the landing-page shelf.
+The kitchen is a passage, not an additional puzzle. Replay advances at the player’s pace.
 
 ## Assets and versions
 
