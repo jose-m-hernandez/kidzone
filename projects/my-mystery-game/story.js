@@ -17,6 +17,7 @@ window.TreeStory = {
     nose: { title: 'The ornament lands on Tippie', caption: 'Glitter on Tippie’s face and nose.' }
   },
   clueSearch: '“Let’s look for clues about what happened. I’ll check every room and each rascally pet.”',
+  pictureFixed: 'There. Much better.',
   paperJoke: 'That was a very convincing impression of an innocent cat.',
   blanketJoke: 'I pay the mortgage. She gets the covers.',
   tippieFridge: 'Apparently this refrigerator has a doorbell only pets can hear.',
