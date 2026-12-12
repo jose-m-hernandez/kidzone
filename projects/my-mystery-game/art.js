@@ -17,6 +17,8 @@ window.TreeArt = function(canvas, room, options={}) {
    g.fillStyle=base;g.beginPath();g.moveTo(5,12);g.bezierCurveTo(6,3,16,-4,24,1);g.bezierCurveTo(28,3,30,8,29,12);g.bezierCurveTo(25,9,22,4,17,4);g.bezierCurveTo(11,4,10,9,5,12);g.fill();
    g.strokeStyle=light;g.lineWidth=1.3;g.beginPath();g.moveTo(9,6);g.bezierCurveTo(15,0,22,1,26,7);g.stroke();return;
   }
+  // A solid hair underlayer joins the scalp to the long locks; keep it above the neck.
+  poly([[14,5],[24,3],[28,12],[25,23],[23,30],[19,29],[17,23],[16,13]],shadow);
   g.fillStyle=shadow;g.beginPath();g.moveTo(16,0);g.bezierCurveTo(25,-5,33,3,31,14);g.bezierCurveTo(29,24,31,29,34,35);g.bezierCurveTo(40+sway,44,35+sway,54,29+sway,59);g.bezierCurveTo(30+sway,54,27+sway,53,27+sway,50);g.bezierCurveTo(25+sway,55,21+sway,58,18+sway,56);g.bezierCurveTo(24+sway,50,20+sway,44,22+sway,38);g.bezierCurveTo(25,30,20,25,20,17);g.bezierCurveTo(20,9,16,6,16,0);g.fill();
   g.fillStyle=base;g.beginPath();g.moveTo(23,2);g.bezierCurveTo(31,9,25,20,28,30);g.bezierCurveTo(30,37,36+sway,41,32+sway,49);g.bezierCurveTo(30+sway,53,27+sway,55,25+sway,56);g.bezierCurveTo(30+sway,46,24+sway,44,25+sway,35);g.bezierCurveTo(26,25,23,20,24,12);g.closePath();g.fill();
   for(const [x,offset,color,width]of [[25,0,light,1.5],[29,3,shine,.9],[22,-2,base,1.5]]){g.strokeStyle=color;g.lineWidth=width;g.beginPath();g.moveTo(x,7+offset);g.bezierCurveTo(x+4,20,x-5,25,x+1,35);g.bezierCurveTo(x+9+sway,44,x+3+sway,49,x+sway,54+offset*.3);g.stroke()}
