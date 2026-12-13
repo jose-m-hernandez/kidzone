@@ -231,7 +231,13 @@ export function createView(host,report){
   }
   if(mode==='outside'){camera.position.set(Math.sin(yaw)*radius*Math.cos(pitch),1.3+headroom+Math.sin(pitch)*radius,Math.cos(yaw)*radius*Math.cos(pitch));camera.lookAt(0,1.35+headroom,0);}else{camera.position.set(position.x,1.15,position.z);camera.lookAt(position.x-Math.sin(insideYaw)*Math.cos(insidePitch),1.15+Math.sin(insidePitch),position.z-Math.cos(insideYaw)*Math.cos(insidePitch));}paint(camera, now);
  }
- function status(){report({mode,lifted,text:mode==='outside'?`Outside · roof ${lifted?'lifted':'on'}`:`Inside · bed, bedside table, and lamp`});invalidate();}
+ function status(step = '') {
+  const text = mode === 'outside'
+   ? `Outside · roof ${lifted ? 'lifted' : 'on'}`
+   : 'Inside · bed, bedside table, and lamp' + (step ? ' · ' + step : '');
+  report({mode, lifted, text});
+  invalidate();
+ }
  function update(design,panels){
   for(const old of [...decorations.children]){decorations.remove(old);old.traverse(child=>{child.geometry?.dispose();child.material?.dispose();});}
   const revealRank=new Map(decorationRevealOrder(design,panels).map((entry,index)=>[entry.item,index]));
@@ -385,7 +391,18 @@ export function createView(host,report){
  function action(name){if(name==='outside'){mode='outside';}else if(name==='inside'){mode='inside';position={x:1.25,z:1.35};insideYaw=.5;insidePitch=0;}else if(name==='roof'){setRoofLifted(!lifted);}
   else if(name==='zoom-in')radius=Math.max(5.3,radius-.7);else if(name==='zoom-out')radius=Math.min(16,radius+.7);
   else if(name==='turn-left'){if(mode==='inside')insideYaw+=.18;else yaw-=.18;}else if(name==='turn-right'){if(mode==='inside')insideYaw-=.18;else yaw+=.18;}
-  else if(name==='forward'||name==='backward'){if(mode==='inside')position=moveInside(position,insideYaw,name==='forward'?.3:-.3);else pitch=THREE.MathUtils.clamp(pitch+(name==='forward'?.12:-.12),.12,1.2);}status();}
+  else if (name === 'forward' || name === 'backward') {
+   if (mode === 'inside') {
+    const next = moveInside(position, insideYaw, name === 'forward' ? .3 : -.3);
+    const step = next === position ? 'Path blocked. Try turning.' : 'Stepped ' + name;
+    position = next;
+    status(step);
+    return;
+   }
+   pitch = THREE.MathUtils.clamp(pitch + (name === 'forward' ? .12 : -.12), .12, 1.2);
+  }
+  status();
+ }
  let drag=null;
  host.addEventListener('pointerdown',e=>{if(show||e.button!==0)return;host.focus({preventScroll:true});drag={id:e.pointerId,x:e.clientX,y:e.clientY};host.setPointerCapture(e.pointerId);});
  host.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;if(mode==='outside'){yaw-=dx*.008;pitch=THREE.MathUtils.clamp(pitch+dy*.005,.12,1.2);}else{insideYaw-=dx*.006;insidePitch=THREE.MathUtils.clamp(insidePitch-dy*.005,-.7,.7);}invalidate();});
