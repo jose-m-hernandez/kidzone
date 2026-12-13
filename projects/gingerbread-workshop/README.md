@@ -23,8 +23,7 @@ Use Decoration size (50–200%) before placing any candy or window. For icing,
 it adjusts line thickness. Each placed decoration keeps its own size in 2D and 3D. New decorations
 layer over earlier decorations, including over thicker candy. Undo reveals
 the previous layer. Walls still hide decorations on the far side of the house.
-Undo and clear apply only to the current panel. With the panel focused,
-arrows move a marker and Space/Enter place a decoration. Outside, drag or use
+Undo and clear apply only to the current panel. Redo restores the latest undone decoration or clear for that panel; a new edit in the panel clears redo. Use the visible buttons or keep the piece focused for Space/Enter placement. Outside, drag or use
 arrows to orbit; +/− zoom. Inside, drag to look, use left/right to turn and
 up/down to step. All navigation also has visible buttons. Walls and furniture
 block walking. Lift the roof to inspect the room from above.
@@ -85,6 +84,6 @@ node node_modules/@playwright/test/cli.js test tests/gingerbread-workshop.spec.m
 ```
 
 Browser coverage: desktop Chromium and a 390px Chromium phone emulation,
-including touch candy placement, icing, keyboard placement/navigation, undo,
+including touch candy placement, icing, keyboard placement/navigation, undo/redo,
 panel isolation, roof controls, interior steps, reduced motion, console errors,
 and absence of external requests. Real phones and Safari are not yet tested.

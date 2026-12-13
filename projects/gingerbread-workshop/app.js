@@ -4,6 +4,9 @@ import {tools} from './tools.js';
 import {panels,createDesign,contains,addDecoration,undo,decorationScale,nextLayer} from './model.js';
 const $=id=>document.getElementById(id),svgNS='http://www.w3.org/2000/svg';
 const design=createDesign();let selected=panels[0],tool='icing',color='#fff3d5',cursor=[200,190],stroke=null,view=null,decorationSize=1;
+const undoStack={},redoStack={};
+function pushHistory(id,action){(undoStack[id]??=[]).push(action);delete redoStack[id];}
+function clearHistory(){for(const id of Object.keys(undoStack))delete undoStack[id];for(const id of Object.keys(redoStack))delete redoStack[id];}
 // Fit each candy's own outline into the same small square. This keeps a
 // narrow cane and a wide window recognizable without stretching either one.
 function toolPicture(id) {
@@ -47,7 +50,6 @@ const colors=[['Vanilla','#fff3d5'],['Berry','#ce5262'],['Mint','#65a596'],['Hon
 $('panel').replaceChildren(...panels.map(p=>{const option=document.createElement('option');option.value=p.id;option.textContent=p.name;return option;}));
 for(const [name,value] of colors){const b=document.createElement('button');b.type='button';b.setAttribute('aria-label',name);b.setAttribute('aria-pressed',String(value===color));b.style.setProperty('--swatch',value);b.onclick=()=>{release();color=value;for(const button of document.querySelector('.palette').children)button.setAttribute('aria-pressed',String(button===b));};document.querySelector('.palette').append(b);}
 function element(tag,attributes){const el=document.createElementNS(svgNS,tag);for(const [key,value]of Object.entries(attributes))el.setAttribute(key,value);return el;}
-const cleared={};
 function render(){
  $('decoration-size-value').textContent=`${Math.round(decorationSize*100)}%`;
  const p=selected;const path=p.gable?`M0 120L200 0L400 120V380H0Z`:`M0 0H${p.w}V${p.h}H0Z`;$('clip-shape').setAttribute('d',path);$('editor').setAttribute('viewBox',`-20 -20 ${p.w+40} ${p.h+40}`);$('art').replaceChildren(element('path',{d:path,fill:'#b77c49',stroke:'#925c36','stroke-width':3}));
@@ -64,17 +66,23 @@ function render(){
    stamp.append(sugar);
   }}
  }
- $('marker').setAttribute('transform',`translate(${cursor.join(' ')})`);$('undo').disabled=!design[p.id].length&&!cleared[p.id];$('clear').disabled=!design[p.id].length;
- const total=Object.values(design).reduce((n,list)=>n+list.length,0),toolLabel=tools.find(entry => entry.id === tool).label;$('status').textContent=`${p.name} · ${design[p.id].length} decorations here · ${total} on your house · ${toolLabel} marker at ${cursor[0]}, ${cursor[1]}`;
+ $('marker').setAttribute('transform',`translate(${cursor.join(' ')})`);
+ $('undo').disabled=!undoStack[p.id]?.length;
+ $('redo').disabled=!redoStack[p.id]?.length;
+ $('clear').disabled=!design[p.id].length;
+ const total=Object.values(design).reduce((n,list)=>n+list.length,0),toolLabel=tools.find(entry=>entry.id===tool).label;
+ $('status').textContent=`${p.name} · ${design[p.id].length} decorations here · ${total} on your house · ${toolLabel} marker at ${cursor[0]}, ${cursor[1]}`;
  if(view)view.update(stroke?{...design,[p.id]:[...design[p.id],stroke]}:design,panels);
 }
 let pending=0;
 function scheduleRender(){if(!pending)pending=requestAnimationFrame(()=>{pending=0;render();});}
-function finishStroke(){if(!stroke)return;addDecoration(design,selected.id,stroke);delete cleared[selected.id];stroke=null;render();}
+function finishStroke(){if(!stroke)return;if(addDecoration(design,selected.id,stroke))pushHistory(selected.id,{kind:'add',item:structuredClone(design[selected.id].at(-1))});stroke=null;render();}
 $('decoration-size').oninput=()=>{release();decorationSize=Number($('decoration-size').value)/100;render();};
 $('panel').onchange=()=>{release();selected=panels.find(p=>p.id===$('panel').value);cursor=[selected.w/2,selected.h/2];render();};
 for(const button of document.querySelectorAll('[data-tool]'))button.onclick=()=>{release();tool=button.dataset.tool;render();for(const b of document.querySelectorAll('[data-tool]'))b.setAttribute('aria-pressed',String(b===button));};
-$('undo').onclick=()=>{release();if(!design[selected.id].length&&cleared[selected.id]){design[selected.id]=cleared[selected.id];delete cleared[selected.id];}else undo(design,selected.id);render();};$('clear').onclick=()=>{release();cleared[selected.id]=design[selected.id];design[selected.id]=[];render();};
+$('undo').onclick=()=>{release();const stack=undoStack[selected.id];if(!stack?.length)return;const action=stack.pop();if(action.kind==='clear')design[selected.id]=structuredClone(action.before);else undo(design,selected.id);(redoStack[selected.id]??=[]).push(action);render();};
+$('redo').onclick=()=>{release();const stack=redoStack[selected.id];if(!stack?.length)return;const action=stack.pop();if(action.kind==='clear')design[selected.id]=[];else design[selected.id].push(structuredClone(action.item));(undoStack[selected.id]??=[]).push(action);render();};
+$('clear').onclick=()=>{release();if(!design[selected.id].length)return;pushHistory(selected.id,{kind:'clear',before:structuredClone(design[selected.id])});design[selected.id]=[];render();};
 function point(event){const pt=new DOMPoint(event.clientX,event.clientY).matrixTransform($('editor').getScreenCTM().inverse());return [Math.round(pt.x),Math.round(pt.y)];}
 let pointer=null;
 function drawAt(pt){
@@ -103,7 +111,7 @@ $('editor').addEventListener('pointerdown',e=>{
  if(tool==='icing')drawAt(pt);
  else if(contains(selected,...pt)){
   cursor=pt;
-  addDecoration(design,selected.id,{tool,color,size:decorationSize,points:[pt]});delete cleared[selected.id];
+  if(addDecoration(design,selected.id,{tool,color,size:decorationSize,points:[pt]}))pushHistory(selected.id,{kind:'add',item:structuredClone(design[selected.id].at(-1))});
   render();
  }
 });
@@ -128,7 +136,7 @@ for(const event of ['pointercancel','lostpointercapture'])$('editor').addEventLi
 $('editor').addEventListener('blur',release);
 window.addEventListener('blur',release);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)release();});
-$('editor').addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown',' ','Enter'].includes(e.key)){e.preventDefault();finishStroke();if(e.key===' '||e.key==='Enter'){addDecoration(design,selected.id,{tool,color,size:decorationSize,points:[[...cursor]]});delete cleared[selected.id];}else{const next=[cursor[0]+(e.key==='ArrowLeft'?-10:e.key==='ArrowRight'?10:0),cursor[1]+(e.key==='ArrowUp'?-10:e.key==='ArrowDown'?10:0)];if(contains(selected,...next))cursor=next;}render();}});
+$('editor').addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown',' ','Enter'].includes(e.key)){e.preventDefault();finishStroke();if(e.key===' '||e.key==='Enter'){if(addDecoration(design,selected.id,{tool,color,size:decorationSize,points:[[...cursor]]}))pushHistory(selected.id,{kind:'add',item:structuredClone(design[selected.id].at(-1))});}else{const next=[cursor[0]+(e.key==='ArrowLeft'?-10:e.key==='ArrowRight'?10:0),cursor[1]+(e.key==='ArrowUp'?-10:e.key==='ArrowDown'?10:0)];if(contains(selected,...next))cursor=next;}render();}});
 let creations=[],storage=null,kept=JSON.stringify(design);
 function showCreations(preferred){
  $('saved-creation').replaceChildren(...(creations.length?creations.map(entry=>{const option=document.createElement('option');option.value=entry.id;option.textContent=entry.name;return option;}):[Object.assign(document.createElement('option'),{textContent:'No saved houses yet',value:''})]));
@@ -160,7 +168,7 @@ $('save-creation').onclick=()=>{
 $('load-creation').onclick=()=>{
  const entry=creations.find(c=>c.id===$('saved-creation').value);if(!entry)return;
  if(JSON.stringify(design)!==kept&&Object.values(design).some(list=>list.length)&&!window.confirm('Open this saved house? Your changes that are not saved will be lost.'))return;
- release();Object.assign(design,structuredClone(entry.design));for(const id of Object.keys(cleared))delete cleared[id];kept=JSON.stringify(design);$('creation-name').value=entry.name;render();$('save-status').textContent=`Opened “${entry.name}”. Changes are saved only when you save another copy.`;
+ release();Object.assign(design,structuredClone(entry.design));clearHistory();kept=JSON.stringify(design);$('creation-name').value=entry.name;render();$('save-status').textContent=`Opened “${entry.name}”. Changes are saved only when you save another copy.`;
 };
 $('delete-creation').onclick=()=>{
  const id=$('saved-creation').value;

@@ -180,3 +180,17 @@ test('opening a saved house asks before dropping unsaved decorations',async({pag
  await expect(page.locator('#editor [data-candy="star"]')).toHaveCount(0);await expect(page.locator('#editor [data-candy="gumdrop"]')).toHaveCount(1);
  expect(errors).toEqual([]);
 });
+
+test('redo restores stamps and clears, and a new edit replaces redo',async({page})=>{
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.goto('/projects/gingerbread-workshop/');await expect(page.locator('#scene canvas')).toBeVisible();
+ await page.getByRole('button',{name:/Gumdrop$/}).click();await page.locator('#editor').focus();await page.keyboard.press('Space');
+ await expect(page.locator('#redo')).toBeDisabled();
+ await page.getByRole('button',{name:'↶ Undo',exact:true}).click();await expect(page.locator('#editor [data-candy="gumdrop"]')).toHaveCount(0);await expect(page.locator('#redo')).toBeEnabled();
+ await page.getByRole('button',{name:'↷ Redo',exact:true}).click();await expect(page.locator('#editor [data-candy="gumdrop"]')).toHaveCount(1);
+ await page.getByRole('button',{name:'Clear this piece',exact:true}).click();await expect(page.locator('#editor [data-candy="gumdrop"]')).toHaveCount(0);
+ await page.getByRole('button',{name:'↶ Undo',exact:true}).click();await expect(page.locator('#editor [data-candy="gumdrop"]')).toHaveCount(1);
+ await page.getByRole('button',{name:'↷ Redo',exact:true}).click();await expect(page.locator('#editor [data-candy="gumdrop"]')).toHaveCount(0);
+ await page.getByRole('button',{name:'↶ Undo',exact:true}).click();await page.getByRole('button',{name:/Sugar star$/}).click();await page.locator('#editor').focus();await page.keyboard.press('Space');await expect(page.locator('#redo')).toBeDisabled();
+ expect(errors).toEqual([]);
+});
