@@ -93,13 +93,29 @@ export function createView(host,report,onPanel){
  const vec=a=>new THREE.Vector3(...a);
  // Bake each static surface once. Strokes and candy are separate meshes,
  // so a new sprinkle never needs to redraw the cookie underneath it.
- const bumpCanvas=document.createElement('canvas');bumpCanvas.width=bumpCanvas.height=512;
- const bump=bumpCanvas.getContext('2d');bump.fillStyle='#808080';bump.fillRect(0,0,512,512);
- for(let i=0;i<850;i++){
-  const x=(i*137+17)%512,y=(i*211+83+Math.floor(i/7)*29)%512,r=1+i%3;
-  bump.fillStyle=i%2?'#9a9a9a':'#666666';bump.beginPath();bump.arc(x,y,r,0,Math.PI*2);bump.fill();
+ // One seeded crumb pattern drives both the oven color and the tiny
+ // bumps that catch the light. Reopening a house gives the same bake.
+ const crumbCanvas = document.createElement('canvas');
+ crumbCanvas.width = crumbCanvas.height = 512;
+ const crumb = crumbCanvas.getContext('2d');
+ let seed = 47;
+ function grain() {
+  seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+  return seed / 4294967296;
  }
- const cookieBump=new THREE.CanvasTexture(bumpCanvas);cookieBump.colorSpace=THREE.NoColorSpace;
+ crumb.fillStyle = '#808080';
+ crumb.fillRect(0,0,512,512);
+ // Broad patches of uneven browning, fine pores and scattered sugar.
+ for (const [count, size, opacity] of [[480,34,.035],[18000,1.4,.14],[900,3,.25]]) {
+  crumb.globalAlpha = opacity;
+  for (let i = 0; i < count; i++) {
+   crumb.fillStyle = grain() < .52 ? '#201610' : '#fff6df';
+   crumb.beginPath();
+   crumb.arc(grain()*512, grain()*512, .35 + grain()*size, 0, Math.PI*2);
+   crumb.fill();
+  }
+ }
+ const cookieBump = new THREE.CanvasTexture(crumbCanvas);
 
  function bakePanel(id, outline, canvas) {
   const ctx = canvas.getContext('2d');
@@ -108,12 +124,10 @@ export function createView(host,report,onPanel){
   warmth.addColorStop(1, '#9b5025');
   ctx.fillStyle = warmth;
   ctx.fillRect(0, 0, 512, 512);
-  for (let i = 0; i < 850; i++) {
-   ctx.fillStyle = i % 2 ? '#75331348' : '#ffdb9f66';
-   ctx.beginPath();
-   ctx.arc((i*137+17)%512, (i*211+83+Math.floor(i/7)*29)%512, 1+i%3, 0, 2*Math.PI);
-   ctx.fill();
-  }
+  ctx.save();
+  ctx.globalCompositeOperation = 'overlay';
+  ctx.drawImage(crumbCanvas,0,0);
+  ctx.restore();
   // Trace the real outline so the toasted rim follows the sloped gables.
   ctx.beginPath();
   for (const [x, y] of outline) ctx.lineTo(x*512, y*512);
