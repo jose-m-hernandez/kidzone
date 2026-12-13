@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {offset, revealDuration, decorationRevealOrder} from '../assembly.js';
+import {sugarProgress, offset, revealDuration, decorationRevealOrder} from '../assembly.js';
 import {panels,createDesign} from '../model.js';
 
 test('all seven pieces land exactly and adjacent flights overlap', () => {
@@ -18,6 +18,9 @@ test('all seven pieces land exactly and adjacent flights overlap', () => {
     if (lastLanding) assert.ok(start < lastLanding && landing > lastLanding);
     assert.ok(landing < revealDuration);
     assert.ok(offset(id, revealDuration).every(value => value === 0));
+    assert.equal(sugarProgress(id, landing-1), 0);
+    assert.equal(sugarProgress(id, landing+250), .5);
+    assert.equal(sugarProgress(id, revealDuration), 1);
     lastLanding = landing;
   }
 });

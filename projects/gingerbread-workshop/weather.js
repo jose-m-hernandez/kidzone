@@ -2,7 +2,7 @@ import * as THREE from './vendor/three.module.js';
 
 // Paint the two soft-edged textures locally. A single points mesh draws
 // all snowflakes, while a few larger billboards form the plume.
-function puff(soft) {
+export function puff(soft) {
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = 64;
   const ctx = canvas.getContext('2d');

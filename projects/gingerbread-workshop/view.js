@@ -1,5 +1,5 @@
-import {createWeather} from './weather.js';
-import {offset, progress, revealDuration, decorationFlight, decorationRevealOrder} from './assembly.js';
+import {createWeather, puff} from './weather.js';
+import {sugarProgress, offset, progress, revealDuration, decorationFlight, decorationRevealOrder} from './assembly.js';
 import {windowLayer} from './windows.js';
 import {createScenery} from './scenery.js';
 import {candyParts} from './candy.js';
@@ -341,11 +341,45 @@ export function createView(host,report,onPanel){
  // each root once. Children such as glass and candy details follow their root.
  let show = null;
  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+ // Reuse one buffer for overlapping landings. Anchor each little cloud
+ // to the real eave or base of the selected model, outside the moving mesh.
+ const sugarCount = 32;
+ const sugarGeometry = new THREE.BufferGeometry();
+ const grains = new THREE.BufferAttribute(new Float32Array(panels.length*sugarCount*3), 3);
+ const tint = new THREE.BufferAttribute(new Float32Array(panels.length*sugarCount*4), 4);
+ sugarGeometry.setAttribute('position', grains);
+ sugarGeometry.setAttribute('color', tint);
+ const sugar = new THREE.Points(sugarGeometry, new THREE.PointsMaterial({
+  map:puff(true), size:.32, transparent:true, depthWrite:false, vertexColors:true
+ }));
+ sugar.visible = sugar.frustumCulled = false;
+ scene.add(sugar);
+ function drawSugar(elapsed) {
+  let count = 0;
+  for (const {id, anchors} of show.clouds) {
+   const t = sugarProgress(id, elapsed);
+   if (t <= 0 || t >= 1) continue;
+   for (let i = 0; i < sugarCount; i++) {
+    const base = anchors[i % anchors.length];
+    const angle = i * 2.4;
+    const spread = .06 + t * (.22 + .07 * (i % 5));
+    grains.setXYZ(count, base.x + spread*Math.cos(angle),
+     base.y + t*(.55 + .12*(i%4) - .36*t), base.z + spread*Math.sin(angle));
+    tint.setXYZW(count++, 1, .97, .9, .8*(1-t));
+   }
+  }
+  sugar.visible = count > 0;
+  sugarGeometry.setDrawRange(0, count);
+  if (count) grains.needsUpdate = tint.needsUpdate = true;
+ }
  function beginShow(done) {
   const roots = [...shell.children, ...roof.children, ...decorations.children,
    ...house.children.filter(child => ![shell, roof, decorations].includes(child))];
   const decorationRoots=[...decorations.children].sort((a,b)=>(a.userData.revealRank||0)-(b.userData.revealRank||0));
   show = {
+   clouds: panels.map(({id}) => ({
+    id, anchors: [.08,.35,.65,.92].map(u => specs[id].point(u, 1, .07))
+   })),
    pieces: roots.map(mesh => ({
     mesh, id: mesh.userData.panel ?? 'floor', origin: mesh.position.clone()
    })),
@@ -369,6 +403,7 @@ export function createView(host,report,onPanel){
    mesh.position.copy(origin).add(shifts[id]);
   }
   for (const flight of show.decorations) flight.draw(t);
+  drawSugar(t);
   // Frame the exploded house first, then ease toward the finished cottage.
   const distance = (15.8 - 6.25*travel) * Math.max(1, 1.24 / camera.aspect);
   const focus = 3.1 - 1.32*travel + headroom;
@@ -393,6 +428,7 @@ export function createView(host,report,onPanel){
   if (!show) return;
   for (const {mesh, origin} of show.pieces) mesh.position.copy(origin);
   for (const flight of show.decorations) flight.restore();
+  sugar.visible = false;
   setRoofLifted(show.lifted);
   show = null;
   invalidate();

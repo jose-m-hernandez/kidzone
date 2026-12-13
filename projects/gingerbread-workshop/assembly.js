@@ -12,6 +12,11 @@ const flights = {
 const duration = 1400;
 export const revealDuration = 4700;
 
+// A half-second plume fits between the last landing and the still frame.
+export function sugarProgress(id, elapsed) {
+  return progress(elapsed - flights[id][0] - duration, 500);
+}
+
 // Cinematic reveal order is derived from the saved design. Do not add replay,
 // timestamps or sequence fields to the portable house format.
 export function decorationRevealOrder(design, panels) {
