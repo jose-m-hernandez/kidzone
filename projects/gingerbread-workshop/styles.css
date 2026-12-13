@@ -6,23 +6,25 @@
   --line: #dfcdb8;
   --berry: #a43742;
   --pine: #236352;
-  --surface: clamp(300px, 40vh, 430px);
+  --surface: clamp(300px, 37vh, 430px);
 }
 * { box-sizing: border-box }
 body { margin: 0; border-top: 5px solid var(--berry) }
 header, main, footer { max-width: 1360px; margin: auto; padding-inline: clamp(12px, 3vw, 36px) }
-header { display: flex; align-items: center; gap: 20px; padding-block: 22px }
+header { display: flex; align-items: center; gap: 20px; padding-block: 15px }
 header a { color: var(--berry); font-weight: 700; text-decoration: none }
 header a:hover { text-decoration: underline }
-h1, h2, h3 { font-family: Georgia, serif; font-weight: 500; margin: 0 }
+h1, h2 { font-family: Georgia, serif; font-weight: 500; margin: 0 }
 h1 { font-size: clamp(27px, 3vw, 40px); letter-spacing: -.035em }
 .spark { color: var(--berry); margin-left: .3em }
 header p { margin: 0 0 0 auto; font-size: 15px; color: #71503f }
 h2 { font-size: 27px; margin-bottom: 12px }
-h3 { font-size: 23px }
-main { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px }
+.heading { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 10px }
+.heading h2 { margin: 0 }
+.heading a { display: none }
+main { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px }
 section {
-  padding: 20px;
+  padding: 16px;
   background: var(--paper);
   border: 1px solid var(--line);
   border-radius: 20px;
@@ -51,8 +53,8 @@ select, #creation-name { width: 100%; min-width: 0 }
 label, .label { font-size: 14px; font-weight: 700 }
 .hint, [role=status], footer { color: #694f41; font-size: 13px; line-height: 1.5; margin-block: 10px 0 }
 [role=status] { font-weight: 600 }
-footer { margin: auto; padding-block: 22px }
-footer strong { display: block; font-weight: 500 }
+footer { margin: auto; padding-block: 15px }
+
 
 /* Align the two surfaces so an edit is easy to spot on the house. */
 .piece, .view-tools, .actions, .edit-bar { display: flex; align-items: center; gap: 8px }
@@ -78,10 +80,31 @@ footer strong { display: block; font-weight: 500 }
 #navigation, .edit-bar { margin: 12px 0 }
 .edit-bar { gap: 14px; flex-wrap: wrap }
 .edit-bar p { flex: 1 1 200px; margin: 0 }
-.tools { display: grid; grid-template-columns: repeat(auto-fit, minmax(115px, 1fr)); gap: 6px }
-.tools button { padding: 5px; line-height: 1.25; font-size: 13px; overflow-wrap: anywhere }
-.settings { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 16px }
-.palette { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 6px }
+/* The tray belongs below both views when there is room for them side by side.
+   Its source order keeps the tools directly after the editor on a phone. */
+.preview { grid-area: 1 / 2 }
+.supplies, .saved-creations { grid-column: 1 / -1; display: grid; gap: 16px }
+.supplies { grid-template-columns: minmax(0, 1fr) 270px }
+.tools { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 7px }
+.tools button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 6px 3px;
+  font-size: 13px;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.tools svg {
+  width: 32px;
+  height: 32px;
+  filter: drop-shadow(0 1px 1px #55321f88);
+}
+.settings { align-self: center; min-width: 0 }
+.settings .hint { margin: 0 }
+.palette { display: flex; justify-content: space-between; gap: 4px; margin: 7px 3px 12px }
 .palette button {
   width: 44px;
   border-radius: 50%;
@@ -91,45 +114,54 @@ footer strong { display: block; font-weight: 500 }
 }
 .palette button, .palette button:enabled:not([aria-pressed=true]):hover { background: var(--swatch) }
 .palette button[aria-pressed=true] { box-shadow: 0 0 0 3px #513525 }
-#decoration-sizing { flex: 1 1 168px; min-width: 0 }
+#decoration-sizing { min-width: 0 }
 #decoration-sizing label { display: flex; justify-content: space-between; gap: 5px }
 #decoration-size { display: block; width: 100%; height: 44px; margin: 6px 0 0; accent-color: var(--berry) }
-.saved-creations { border-top: 1px solid var(--line); margin-top: 18px; padding-top: 16px }
-.saved-creations label { display: block; margin: 12px 0 6px }
-.saved-creations .actions, #save-creation { margin-top: 8px }
+.saved-creations { grid-template-columns: 1fr 1.4fr; gap: 12px 24px; --accent: var(--pine) }
+.saved-creations h2, .saved-creations p { grid-column: 1 / -1; margin: 0 }
+.save-row { display: flex; align-items: end; flex-wrap: wrap; gap: 8px; min-width: 0 }
+.save-row > div:first-child { flex: 1 1 180px; min-width: 0 }
+.save-row label { display: block; margin-bottom: 6px }
+.save-row input, .save-row select { height: 46px }
+.save-row button { min-height: 46px }
 #save-creation:hover { background: #184738 }
+#delete-creation { color: #922e3b }
+#save-status { overflow-wrap: anywhere }
+#save-status:empty { display: none }
 
+@media (max-width: 1060px) {
+  .supplies { grid-template-columns: minmax(0, 1fr) }
+  .settings { display: grid; grid-template-columns: 1fr 1fr; gap: 0 22px }
+  .settings .hint { grid-column: 1 / -1 }
+  .palette { max-width: 300px }
+  .saved-creations { grid-template-columns: minmax(0, 1fr) }
+}
 @media (max-width: 900px) {
   header p { display: none }
   section { padding: 14px }
-  .view-tools button { padding-inline: 7px }
+  .view-tools button, .edit-bar button { padding-inline: 7px }
+  .tools button { font-size: 12px }
 }
 @media (max-width: 760px) {
   :root { --surface: clamp(230px, 68vw, 340px) }
   header { flex-wrap: wrap; gap: 4px 14px; padding-block: 12px }
   header a { font-size: 14px }
   main { grid-template-columns: minmax(0, 1fr); gap: 14px }
-  h2 { font-size: 23px; margin-bottom: 8px }
-  .tools { grid-template-columns: repeat(3, minmax(0, 1fr)) }
+  .preview { grid-area: auto }
+  .heading { margin-bottom: 6px }
+  .heading a { display: grid; align-items: center; min-height: 44px; color: var(--pine); font-size: 14px; font-weight: 700 }
+  h2 { font-size: 23px }
+  .tools { grid-template-columns: repeat(auto-fit, minmax(94px, 1fr)) }
   .edit-bar { gap: 8px }
   .piece { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) }
   .view-tools button { font-size: 13px }
+  .save-row button { flex: auto }
 }
-
-/* Use the same artwork as the piece, with room for the full tool name. */
-.tools button {
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-  gap: 6px;
-  text-align: left;
-}
-.tools svg {
-  flex: none;
-  width: 27px;
-  height: 27px;
-  filter: drop-shadow(0 1px 1px #55321f88);
-}
-@media (max-width: 480px) {
-  .tools button { flex-direction: column; justify-content: center; gap: 2px; text-align: center }
+@media (max-width: 560px) {
+  .settings { grid-template-columns: minmax(0, 1fr) }
+  .tools { grid-template-columns: repeat(3, minmax(0, 1fr)) }
+  .tools svg { width: 26px; height: 26px }
+  .edit-bar .actions { width: 100% }
+  .edit-bar button { flex: auto; font-size: 13px; padding-inline: 4px }
+  .save-row .actions { width: 100% }
 }
