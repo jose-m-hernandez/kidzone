@@ -6,6 +6,12 @@ import {panels, models, validRoom} from './model.js';
 const format = 'kidzone-gingerbread';
 
 const maxBytes = 1024 * 1024;
+// The most decorations one house file may hold, counted across all panels.
+// The editor shares this number (app.js refuses a placement that would pass it),
+// so a house the editor will let you make can always be downloaded.
+// checkHouse below enforces it on both download and open, so changing it changes
+// what a house file may contain: review both sides together.
+export const maxDecorations = 500;
 const header = ['format', 'version', 'kit', 'design', 'room'];
 const fields = ['tool', 'points', 'color', 'size', 'layer'];
 const ids = panels.map(panel => panel.id);
@@ -25,7 +31,7 @@ function checkHouse(design) {
     const list = design[id];
     if (!Array.isArray(list)) throw new Error('Missing house piece.');
     items += list.length;
-    if (items > 500) throw new Error('Too many decorations.');
+    if (items > maxDecorations) throw new Error('Too many decorations.');
     for (const item of list) {
       checkKeys(item, fields);
       if (!Array.isArray(item.points)) throw new Error('Missing decoration points.');

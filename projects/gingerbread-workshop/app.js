@@ -1,6 +1,6 @@
 import {archive} from './archive.js';
 import {starter} from './starters.js';
-import {encodeHouse, readHouse} from './house-file.js';
+import {encodeHouse, maxDecorations, readHouse} from './house-file.js';
 import {download, postcard} from './keepsakes.js';
 import {SAVE_KEY,readCreations,writeCreations} from './saves.js';
 import {candyParts} from './candy.js';
@@ -27,8 +27,19 @@ $('paired').onchange = () => {
   linked[pairType()] = $('paired').checked;
   render();
 };
+// Set when a placement is refused for the house-file limit; the status line
+// shows the full message until the next edit clears it.
+let houseFull = false;
+const decorationTotal = () => Object.values(design).reduce((n, list) => n + list.length, 0);
 function place(item) {
+  // A mirrored placement adds one decoration to each of two pieces, so it needs two places.
+  const mirrored = linked[pairType()] && partner(selected.id);
+  if (decorationTotal() + (mirrored ? 2 : 1) > maxDecorations) {
+    houseFull = true;
+    return;
+  }
   if (edits.add(selected.id, item, linked[pairType()])) {
+    houseFull = false;
     if (firstAction) {
       firstAction=false;
       if ($('first-action')) $('first-action').hidden=true;
@@ -212,7 +223,9 @@ function render(){
  const noun = count === 1 ? 'decoration' : 'decorations';
  $('first-action').hidden = !firstAction || p.id !== 'front';
  $('active-tool').textContent = toolLabel + ' ↓';
- $('status').textContent = `${p.name} · ${count} ${noun} here · ${total} on your house · ${toolLabel}`;
+ $('status').textContent = houseFull
+   ? `This house is full: ${maxDecorations} decorations. Take one off to add another.`
+   : `${p.name} · ${count} ${noun} here · ${total} on your house · ${toolLabel}`;
  if(view)view.update(stroke?{...design,[p.id]:[...design[p.id],stroke]}:design,panels);
 }
 let pending=0;
@@ -250,6 +263,13 @@ $('mirror').onclick = () => {
   if (!target || !design[selected.id].length) return;
   const current = design[target.id];
   const proposal = mirrorRoof(selected, design[selected.id]);
+  // The copy replaces the other roof's list. Refuse only when it would grow the house past the limit.
+  const after = decorationTotal() - current.length + proposal.length;
+  if (after > maxDecorations && after > decorationTotal()) {
+    houseFull = true;
+    render();
+    return;
+  }
   $('mirror-title').textContent = `Mirror onto the ${target.name.toLowerCase()}?`;
   $('mirror-note').textContent = current.length
     ? 'This replaces the decorations shown under Now. Your starting piece stays the same.'
@@ -263,6 +283,7 @@ $('mirror').onclick = () => {
   }
   $('apply-mirror').onclick = () => {
     edits.replace(target.id, proposal);
+    houseFull = false;
     mirrorDialog.close();
     selectPanel(target.id);
     $('undo').focus({preventScroll: true});
@@ -294,6 +315,7 @@ for (const button of tray.children) {
 }
 function editPiece(action) {
   release();
+  houseFull = false;
   action(selected.id);
   render();
 }
