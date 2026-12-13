@@ -255,14 +255,19 @@ main {
   color: #36536a;
 }
 
-/* Keep the shelf's little outlined labels, even with roomier previews. */
+/* Categories read like shelf labels; practical details keep their badges. */
 .project-tag {
-  padding: 0.2rem 0.4rem;
-  border: 2px solid var(--line);
-  border-radius: 8px;
   color: var(--ink);
-  background: rgb(255 250 240 / 82%);
+  font-size: 0.7rem;
   font-weight: 850;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.project-tag + .project-tag::before {
+  content: "/";
+  margin-right: 0.45rem;
+  color: #36536a;
 }
 
 .project-meta time {
