@@ -12,6 +12,19 @@ const flights = {
 const duration = 1400;
 export const revealDuration = 4700;
 
+// Cinematic reveal order is derived from the saved design. Do not add replay,
+// timestamps or sequence fields to the portable house format.
+export function decorationRevealOrder(design, panels) {
+ const entries=[];
+ for(const [panelIndex,panel] of panels.entries()) {
+  for(const [itemIndex,item] of (design[panel.id]||[]).entries()) {
+   entries.push({panel,item,itemIndex,panelIndex,
+    rank:item.layer ?? 1000000+(panelIndex*1000)+itemIndex});
+  }
+ }
+ return entries.sort((a,b)=>a.rank-b.rank||a.panelIndex-b.panelIndex||a.itemIndex-b.itemIndex);
+}
+
 // Absolute elapsed time makes the path independent of the frame rate.
 // Smoothstep gives zero speed at takeoff and landing.
 export function progress(elapsed, span) {

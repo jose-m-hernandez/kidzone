@@ -1,5 +1,5 @@
 import {createWeather} from './weather.js';
-import {offset, progress, revealDuration} from './assembly.js';
+import {offset, progress, revealDuration, decorationRevealOrder} from './assembly.js';
 import {windowLayer} from './windows.js';
 import {createWinter} from './winter.js';
 import {candyParts} from './candy.js';
@@ -229,6 +229,7 @@ export function createView(host,report){
  function status(){report({mode,lifted,text:mode==='outside'?`Outside · roof ${lifted?'lifted':'on'}`:`Inside · bed, bedside table, and lamp`});invalidate();}
  function update(design,panels){
   for(const old of [...decorations.children]){decorations.remove(old);old.traverse(child=>{child.geometry?.dispose();child.material?.dispose();});}
+  const revealRank=new Map(decorationRevealOrder(design,panels).map((entry,index)=>[entry.item,index]));
   for(const p of panels){
    const s = specs[p.id];
    s.windows?.update(design[p.id]);
@@ -261,7 +262,10 @@ export function createView(host,report){
     // Ascending order paints newer decorations last while walls still occlude them.
     mesh.traverse(part=>{if(part.isMesh){part.renderOrder=item.layer||design[p.id].indexOf(item)+1;part.material.depthWrite=false;}});
     mesh.userData.panel=p.id;
-    mesh.userData.roof=!!s.roof;mesh.visible=!s.roof||!lifted;decorations.add(mesh);
+    mesh.userData.roof=!!s.roof;
+    mesh.userData.revealRank=revealRank.get(item) ?? 0;
+    mesh.userData.icing=item.tool==='icing';
+    mesh.visible=!s.roof||!lifted;decorations.add(mesh);
    }
   }invalidate();
  }
@@ -318,12 +322,22 @@ export function createView(host,report){
  function beginShow(done) {
   const roots = [...shell.children, ...roof.children, ...decorations.children,
    ...house.children.filter(child => ![shell, roof, decorations].includes(child))];
+  const decorationRoots=[...decorations.children].sort((a,b)=>(a.userData.revealRank||0)-(b.userData.revealRank||0));
   show = {
    pieces: roots.map(mesh => ({
     mesh, id: mesh.userData.panel ?? 'floor', origin: mesh.position.clone()
    })),
+   decorations:decorationRoots.map((mesh,index)=>({
+    mesh,rank:index,count:decorationRoots.length,
+    scale:mesh.scale.clone(),opacity:1
+   })),
    elapsed: 0, previous: null, done, lifted
   };
+  for(const entry of show.decorations){
+   entry.mesh.visible=false;
+   entry.mesh.scale.set(.001,.001,.001);
+   entry.mesh.traverse(part=>{if(part.isMesh&&part.material){part.material.transparent=true;part.material.opacity=0;}});
+  }
   setRoofLifted(false);
   invalidate();
  }
@@ -338,6 +352,18 @@ export function createView(host,report){
   for (const {mesh, id, origin} of show.pieces) {
    shifts[id] ??= vec(offset(id, t));
    mesh.position.copy(origin).add(shifts[id]);
+  }
+  const revealStart=1700,revealSpan=2300;
+  for(const entry of show.decorations){
+   const stagger=entry.count>1?(entry.rank/entry.count)*(revealSpan-300):0;
+   const reveal=progress(show.elapsed-(revealStart+stagger),260);
+   if(reveal<=0){entry.mesh.visible=false;continue;}
+   entry.mesh.visible=true;
+   if(entry.mesh.userData.icing){
+    entry.mesh.traverse(part=>{if(part.isMesh&&part.material){part.material.opacity=reveal;}});
+   }else{
+    entry.mesh.scale.copy(entry.scale).multiplyScalar(reveal);
+   }
   }
   // Frame the exploded house first, then ease toward the finished cottage.
   const distance = (15.8 - 6.25*travel) * Math.max(1, 1.24 / camera.aspect);
@@ -362,6 +388,11 @@ export function createView(host,report){
  function endShow() {
   if (!show) return;
   for (const {mesh, origin} of show.pieces) mesh.position.copy(origin);
+  for(const entry of show.decorations||[]){
+   entry.mesh.visible=true;
+   entry.mesh.scale.copy(entry.scale);
+   entry.mesh.traverse(part=>{if(part.isMesh&&part.material){part.material.opacity=entry.opacity;}});
+  }
   setRoofLifted(show.lifted);
   show = null;
   invalidate();

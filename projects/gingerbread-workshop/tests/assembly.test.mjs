@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {offset, revealDuration} from '../assembly.js';
-import {panels} from '../model.js';
+import {offset, revealDuration, decorationRevealOrder} from '../assembly.js';
+import {panels,createDesign} from '../model.js';
 
 test('all seven pieces land exactly and adjacent flights overlap', () => {
   const order = ['floor', 'back', 'left', 'right', 'front', 'roof-left', 'roof-right'];
@@ -20,4 +20,15 @@ test('all seven pieces land exactly and adjacent flights overlap', () => {
     assert.ok(offset(id, revealDuration).every(value => value === 0));
     lastLanding = landing;
   }
+});
+
+test('decorations reveal by layer and stable legacy order', () => {
+ const design=createDesign();
+ const late={tool:'gumdrop',color:'#fff3d5',points:[[10,10]],layer:3};
+ const first={tool:'star',color:'#fff3d5',points:[[20,20]],layer:1};
+ const middle={tool:'icing',color:'#fff3d5',points:[[30,30],[40,40]],layer:2};
+ const legacy={tool:'gumdrop',color:'#fff3d5',points:[[50,50]]};
+ design.front=[late,first];design.back=[middle,legacy];
+ const order=decorationRevealOrder(design,panels);
+ assert.deepEqual(order.map(entry=>entry.item),[first,middle,late,legacy]);
 });

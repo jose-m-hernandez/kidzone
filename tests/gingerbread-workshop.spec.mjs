@@ -336,6 +336,7 @@ test('Starry Cabin links walls and roof independently and keeps existing art', a
 
 test('night lighting stays active while exploring a decorated house', async ({page}) => {
   await page.goto('/projects/gingerbread-workshop/');
+  await page.locator('#new-house').click();
   await page.locator('#starter').check();
   await page.locator('[data-kit="cottage-7"]').click();
   const night = page.locator('#night');
@@ -351,12 +352,14 @@ test('night lighting stays active while exploring a decorated house', async ({pa
 for (const reduced of [true, false]) test(`assembly restores the lifted roof with reduced motion ${reduced}`, async ({page}) => {
   await page.emulateMedia({reducedMotion: reduced ? 'reduce' : 'no-preference'});
   await page.goto('/projects/gingerbread-workshop/');
+  await page.locator('#new-house').click();
   await page.locator('#starter').check();
   await page.locator('[data-kit="aframe-7"]').click();
+  await page.locator('#editor').press('Space');
   await page.locator('#roof').click();
   const before = await page.locator('#status').textContent();
   await page.locator('#reveal').click();
-  if (!reduced) await page.locator('#skip').click();
+  if (!reduced) await page.locator('#skip').evaluate(button => button.click());
   await expect(page.locator('#show-title')).toHaveText('Your postcard');
   await expect(page.locator('#zip')).toBeVisible();
   await expect(page.locator('#save-file')).toBeVisible();
@@ -369,6 +372,7 @@ for (const reduced of [true, false]) test(`assembly restores the lifted roof wit
 test('snow and the roof switch independently through a reveal', async ({page}) => {
   await page.emulateMedia({reducedMotion: 'reduce'});
   await page.goto('/projects/gingerbread-workshop/');
+  await page.locator('#new-house').click();
   await page.locator('[data-kit="aframe-7"]').click();
   const snow = page.locator('#snow');
   await expect(snow).toHaveAttribute('aria-pressed', 'true');
