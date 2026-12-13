@@ -37,29 +37,38 @@ test('decorations reveal by layer and stable legacy order', () => {
 });
 
 import {decorationFlight} from '../assembly.js';
-import {Mesh} from '../vendor/three.module.js';
+import {Mesh, LineCurve3, Vector3, MeshStandardMaterial} from '../vendor/three.module.js';
+import {piping} from '../view.js';
 
-test('stamps grow and strokes fade without losing artwork at capture or cancellation', () => {
-  for (const icing of [false, true]) {
-    const mesh = new Mesh();
-    mesh.userData.icing = icing;
-    mesh.scale.setScalar(1.5);
-    const flight = decorationFlight(mesh, 200);
+test('stamps and single dots grow around their anchor', () => {
+  const mesh = new Mesh();
+  mesh.scale.setScalar(1.5);
+  const flight = decorationFlight(mesh, 200);
+  flight.draw(0);
+  assert.equal(mesh.visible, false);
+  flight.draw(330);
+  assert.equal(mesh.scale.x, .75);
+  flight.restore();
+  assert.equal(mesh.scale.x, 1.5);
+});
+
+test('piping travels from the saved start to the end and restores on exit or skip', () => {
+  const path = new LineCurve3(new Vector3(3,1,0), new Vector3(-1,1,0));
+  const mesh = piping(path, 40, .07, new MeshStandardMaterial());
+  const [first, tip] = mesh.children;
+  const flight = decorationFlight(mesh, 3600);
+  const full = mesh.geometry.index.count;
+  for (const finish of [flight.restore, () => flight.draw(revealDuration)]) {
     flight.draw(0);
     assert.equal(mesh.visible, false);
-    flight.draw(330);
-    assert.equal(mesh.scale.x, icing ? 1.5 : .75);
-    assert.equal(mesh.material.opacity, icing ? .5 : 1);
-    const complete = () => {
-      assert.equal(mesh.visible, true);
-      assert.equal(mesh.scale.x, 1.5);
-      assert.equal(mesh.material.opacity, 1);
-      assert.equal(mesh.material.transparent, false);
-    };
-    flight.restore();
-    complete();
-    flight.draw(210);
-    flight.draw(revealDuration);
-    complete();
+    flight.draw(4025);
+    assert.equal(mesh.geometry.drawRange.count, full/2);
+    assert.equal(first.position.x, 3);
+    assert.equal(tip.position.x, 1);
+    assert.equal(mesh.material.opacity, 1);
+    finish();
+    assert.equal(mesh.visible, true);
+    assert.equal(mesh.geometry.drawRange.count, full);
+    assert.equal(tip.position.x, -1);
   }
 });

@@ -5,6 +5,34 @@ import {createScenery} from './scenery.js';
 import {candyParts} from './candy.js';
 import * as THREE from './vendor/three.module.js';
 import {panelLayout,panels,models,moveInside,decorationScale,validRoom} from './model.js';
+// The tube is open at both ends. Match each hemisphere to its end ring
+// so the piping has a smooth finish even when viewed along the stroke.
+const dome = new THREE.SphereGeometry(1, 12, 5, 0, Math.PI*2, 0, Math.PI/2);
+const up = new THREE.Vector3(0,1,0);
+export function piping(path, segments, radius, frosting) {
+ const tube = new THREE.TubeGeometry(path, segments, radius, 12);
+ const mesh = new THREE.Mesh(tube, frosting);
+ const first = new THREE.Mesh(dome, frosting);
+ const tip = new THREE.Mesh(dome, frosting);
+ mesh.add(first, tip);
+ first.scale.setScalar(radius);
+ tip.scale.setScalar(radius);
+ path.getPointAt(0, first.position);
+ first.quaternion.setFromUnitVectors(up, tube.tangents[0].clone().negate());
+ const indicesPerRing = tube.index.count / segments;
+ let previous = -1;
+ mesh.userData.drawStroke = amount => {
+  const ring = Math.round(amount * segments);
+  if (previous === ring) return;
+  previous = ring;
+  tube.setDrawRange(0, ring * indicesPerRing);
+  path.getPointAt(ring / segments, tip.position);
+  tip.quaternion.setFromUnitVectors(up, tube.tangents[ring]);
+ };
+ mesh.userData.drawStroke(1);
+ return mesh;
+}
+
 export function createView(host,report,onPanel){
  const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setClearColor('#e8ede6');renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1;host.replaceChildren(renderer.domElement);
  const scene=new THREE.Scene(), camera=new THREE.PerspectiveCamera(48,1,.05,100);const skyLight=new THREE.HemisphereLight(0xfff4d9,0x8e9d95,2.4);scene.add(skyLight);const sun=new THREE.DirectionalLight(0xffe5c5,3);sun.position.set(3,7,5);scene.add(sun);
@@ -55,7 +83,8 @@ export function createView(host,report,onPanel){
   const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;gumdropTextures.set(color,texture);return texture;
  }
  const material=(color)=>new THREE.MeshStandardMaterial({color,roughness:.85});
- const cream=material('#fff3d5');
+ const frosting = color => new THREE.MeshStandardMaterial({color, roughness:.55});
+ const cream = frosting('#fff3d5');
  function box(parent,w,h,d,color,x,y,z){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),typeof color==='string'?material(color):color);m.position.set(x,y,z);parent.add(m);return m;}
  // Each panel has one shared coordinate system for flat drawing and 3D placement.
  let specs, headroom;
@@ -101,7 +130,7 @@ export function createView(host,report,onPanel){
 
  function pipe(parent, id, start, end) {
   const path = new THREE.LineCurve3(start, end);
-  const trim = new THREE.Mesh(new THREE.TubeGeometry(path, 1, .065, 10), cream);
+  const trim = piping(path, 1, .065, cream);
   trim.userData.panel = id;
   parent.add(trim);
  }
@@ -250,7 +279,7 @@ export function createView(host,report,onPanel){
   invalidate();
  }
  function update(design,panels){
-  for(const old of [...decorations.children]){decorations.remove(old);old.traverse(child=>{child.geometry?.dispose();child.material?.dispose();});}
+  for(const old of [...decorations.children]){decorations.remove(old);old.traverse(child=>{if(child.geometry!==dome){child.geometry?.dispose();child.material?.dispose();}});}
   const revealRank=new Map(decorationRevealOrder(design,panels).map((entry,index)=>[entry.item,index]));
   for(const p of panels){
    const s = specs[p.id];
@@ -260,8 +289,15 @@ export function createView(host,report,onPanel){
     let mesh;const size=decorationScale(item);
     if(item.tool==='icing'){
      const points=item.points.map(([x,y])=>s.point(x/p.w,y/p.h,.035*size));
-     if(points.length===1){mesh=new THREE.Mesh(new THREE.SphereGeometry(.035*size,8,6),material(item.color));mesh.position.copy(points[0]);}
-     else{const curve=new THREE.CatmullRomCurve3(points);mesh=new THREE.Mesh(new THREE.TubeGeometry(curve,Math.min(400,points.length*3),.035*size,6,false),material(item.color));}
+     const radius = .035*size;
+     if (points.length === 1 || points.every(point => point.equals(points[0]))) {
+      mesh = new THREE.Mesh(new THREE.SphereGeometry(radius,12,10), frosting(item.color));
+      mesh.position.copy(points[0]);
+     } else {
+      const curve = new THREE.CatmullRomCurve3(points);
+      const segments = Math.min(400, Math.max(24, points.length*3, Math.ceil(curve.getLength()*40)));
+      mesh = piping(curve, segments, radius, frosting(item.color));
+     }
     }else if(item.tool==='chocolate'){
      const profile=[[0,-.15],[.12,-.15],[.16,-.10],[.145,-.04],[.10,.03],[.055,.11],[.018,.18],[0,.21]];
      mesh=new THREE.Mesh(new THREE.LatheGeometry(profile.map(([r,y])=>new THREE.Vector2(r,y)),24),new THREE.MeshStandardMaterial({color:'#603728',roughness:.42}));
@@ -286,7 +322,6 @@ export function createView(host,report,onPanel){
     mesh.userData.panel=p.id;
     mesh.userData.roof=!!s.roof;
     mesh.userData.revealRank=revealRank.get(item) ?? 0;
-    mesh.userData.icing=item.tool==='icing';
     mesh.visible=!s.roof||!lifted;decorations.add(mesh);
    }
   }invalidate();
