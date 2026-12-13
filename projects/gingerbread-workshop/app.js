@@ -210,6 +210,7 @@ function render(){
  const total=Object.values(design).reduce((n,list)=>n+list.length,0),toolLabel=tools.find(entry=>entry.id===tool).label;
  const count = design[p.id].length;
  const noun = count === 1 ? 'decoration' : 'decorations';
+ $('first-action').hidden = !firstAction || p.id !== 'front';
  $('status').textContent = `${p.name} · ${count} ${noun} here · ${total} on your house · ${toolLabel}`;
  if(view)view.update(stroke?{...design,[p.id]:[...design[p.id],stroke]}:design,panels);
 }
@@ -655,7 +656,7 @@ try{
  const {createView}=await import('./view.js');
  view=createView($('scene'),({mode,lifted,text})=>{
    $('room-palette').hidden = mode !== 'inside' && !lifted;
-   $('view-status').textContent=text;$('outside').setAttribute('aria-pressed',String(mode==='outside'));$('inside').setAttribute('aria-pressed',String(mode==='inside'));$('roof').setAttribute('aria-pressed',String(lifted));$('roof').textContent=lifted?'Put roof back':'Lift roof';$('zoom-in').disabled=$('zoom-out').disabled=mode==='inside';$('view-help').textContent=mode==='inside'?'Drag to look. Step with buttons or ↑ / ↓; turn with ← / →. Furniture and walls keep you inside.':'Drag to turn the house. Use + / − to look closer. Arrow keys also work.';});
+   $('view-status').textContent=text;$('outside').setAttribute('aria-pressed',String(mode==='outside'));$('inside').setAttribute('aria-pressed',String(mode==='inside'));$('roof').setAttribute('aria-pressed',String(lifted));$('roof').textContent=lifted?'Put roof back':'Lift roof';$('zoom-in').disabled=$('zoom-out').disabled=mode==='inside';$('view-help').textContent=mode==='inside'?'Drag to look. Step with buttons or ↑ / ↓; turn with ← / →. Furniture and walls keep you inside.':'Tap a piece to decorate it. Drag or use arrows to turn. Lift the roof to find the floor.';}, selectPanel);
  view.setModel(kit);
  // The maker can open a house while the 3D module is loading.
  view.setRoom(room);

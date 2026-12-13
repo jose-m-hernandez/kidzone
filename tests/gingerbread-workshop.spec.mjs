@@ -452,3 +452,18 @@ test('changing scenes preserves the snow choice and finished house', async ({pag
   await expect(snow).toHaveAttribute('aria-pressed', 'false');
   await expect(page.locator('#status')).toContainText('1 decoration here');
 });
+
+test('turning the house and tapping a wall are separate gestures', async ({page}) => {
+  await page.goto('http://127.0.0.1:4173/projects/gingerbread-workshop/');
+  const scene = page.locator('#scene canvas');
+  await scene.scrollIntoViewIfNeeded();
+  const {x,y,width,height} = await scene.boundingBox();
+  await page.mouse.move(x+width/2,y+height/2);
+  await page.mouse.down();
+  await page.mouse.move(x+width/2-115,y+height/2,{steps:5});
+  await page.mouse.up();
+  await expect(page.locator('#panel')).toHaveValue('front');
+  await scene.click();
+  await expect(page.locator('#panel')).toHaveValue('right');
+  await expect(page.locator('#status')).toContainText('0 on your house');
+});

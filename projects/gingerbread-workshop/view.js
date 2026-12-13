@@ -5,7 +5,7 @@ import {createScenery} from './scenery.js';
 import {candyParts} from './candy.js';
 import * as THREE from './vendor/three.module.js';
 import {panelLayout,panels,models,moveInside,decorationScale,validRoom} from './model.js';
-export function createView(host,report){
+export function createView(host,report,onPanel){
  const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setClearColor('#e8ede6');renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1;host.replaceChildren(renderer.domElement);
  const scene=new THREE.Scene(), camera=new THREE.PerspectiveCamera(48,1,.05,100);const skyLight=new THREE.HemisphereLight(0xfff4d9,0x8e9d95,2.4);scene.add(skyLight);const sun=new THREE.DirectionalLight(0xffe5c5,3);sun.position.set(3,7,5);scene.add(sun);
  const scenery = createScenery(scene);
@@ -414,10 +414,62 @@ export function createView(host,report){
   }
   status();
  }
- let drag=null;
- host.addEventListener('pointerdown',e=>{if(show||e.button!==0)return;host.focus({preventScroll:true});drag={id:e.pointerId,x:e.clientX,y:e.clientY};host.setPointerCapture(e.pointerId);});
- host.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;if(mode==='outside'){yaw-=dx*.008;pitch=THREE.MathUtils.clamp(pitch+dy*.005,.12,1.2);}else{insideYaw-=dx*.006;insidePitch=THREE.MathUtils.clamp(insidePitch-dy*.005,-.7,.7);}invalidate();});
- const release=()=>{drag=null;};for(const event of ['pointerup','pointercancel','lostpointercapture','blur'])host.addEventListener(event,release);window.addEventListener('blur',release);
+ // Raycasting also visits invisible meshes. Follow the closest visible
+ // surface back to its panel, stopping at furniture instead of picking through it.
+ const picker = new THREE.Raycaster();
+ function pick(e) {
+  if (!onPanel || show || mode !== 'outside') return;
+  const rect = renderer.domElement.getBoundingClientRect();
+  const x = 2 * (e.clientX - rect.left) / rect.width - 1;
+  const y = 1 - 2 * (e.clientY - rect.top) / rect.height;
+  if (Math.abs(x) > 1 || Math.abs(y) > 1) return;
+  picker.setFromCamera({x,y}, camera);
+  for (const {object} of picker.intersectObject(house, true)) {
+   let node = object, id;
+   while (node && node.visible) {
+    id ??= node.userData.panel;
+    node = node.parent;
+   }
+   if (node) continue;
+   if (id) onPanel(id);
+   return;
+  }
+ }
+ let drag = null;
+ const release = () => { drag = null; };
+ host.addEventListener('pointerdown', e => {
+  if (show || e.button !== 0 || !e.isPrimary || drag) return;
+  host.focus({preventScroll:true});
+  drag = {id:e.pointerId, x:e.clientX, y:e.clientY, moved:false};
+  host.setPointerCapture(e.pointerId);
+ });
+ host.addEventListener('pointermove', e => {
+  if (e.pointerId !== drag?.id) return;
+  const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+  if (!drag.moved && Math.hypot(dx,dy) <= 6) return;
+  drag.moved = true;
+  drag.x = e.clientX;
+  drag.y = e.clientY;
+  if (mode === 'outside') {
+   yaw -= dx*.008;
+   pitch = THREE.MathUtils.clamp(pitch+dy*.005,.12,1.2);
+  } else {
+   insideYaw -= dx*.006;
+   insidePitch = THREE.MathUtils.clamp(insidePitch-dy*.005,-.7,.7);
+  }
+  invalidate();
+ });
+ host.addEventListener('pointerup', e => {
+  if (e.pointerId !== drag?.id) return;
+  const tap = !drag.moved && Math.hypot(e.clientX-drag.x,e.clientY-drag.y) <= 6;
+  release();
+  if (tap) pick(e);
+ });
+ for (const event of ['pointercancel','lostpointercapture']) {
+  host.addEventListener(event, e => { if (e.pointerId === drag?.id) release(); });
+ }
+ host.addEventListener('blur',release);
+ window.addEventListener('blur',release);
  host.addEventListener('keydown',e=>{if(show)return;const map={ArrowLeft:'turn-left',ArrowRight:'turn-right',ArrowUp:'forward',ArrowDown:'backward','+':'zoom-in','=':'zoom-in','-':'zoom-out'};if(map[e.key]){e.preventDefault();action(map[e.key]);}});
  function visibilityChanged() {
   release();
