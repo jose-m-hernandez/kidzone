@@ -26,7 +26,7 @@ export function flakeAt(i, time, point) {
 }
 
 export function createWeather(scene) {
-  const count = 1450;
+  const count = 900;
   const positions = new THREE.BufferAttribute(new Float32Array(count * 3), 3);
   positions.setUsage(THREE.DynamicDrawUsage);
   const geometry = new THREE.BufferGeometry();

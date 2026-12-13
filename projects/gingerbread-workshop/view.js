@@ -10,14 +10,17 @@ export function createView(host,report){
  const scene=new THREE.Scene(), camera=new THREE.PerspectiveCamera(48,1,.05,100);const skyLight=new THREE.HemisphereLight(0xfff4d9,0x8e9d95,2.4);scene.add(skyLight);const sun=new THREE.DirectionalLight(0xffe5c5,3);sun.position.set(3,7,5);scene.add(sun);
  const winter = createWinter(scene);
  const weather = createWeather(scene);
- let weatherTime = 0, lastFrame = null;
+ let weatherTime = 0, lastFrame = null, weatherFrame = 0;
  function setSnow(enabled) {
   weather.snow.visible = enabled;
   invalidate();
  }
- function paint(lens) {
+ function paint(lens, now = performance.now()) {
   winter.frame(lens);
-  weather.draw(weatherTime, lens, !lifted && (!show || show.elapsed >= 4150));
+  if (!weatherFrame || now - weatherFrame >= 33) {
+   weatherFrame = now;
+   weather.draw(weatherTime, lens, !lifted && (!show || show.elapsed >= 4150));
+  }
   renderer.render(scene, lens);
  }
  const house=new THREE.Group();scene.add(house);const decorations=new THREE.Group();house.add(decorations);const roof=new THREE.Group();house.add(roof);
@@ -207,7 +210,7 @@ export function createView(host,report){
    drawShow(now);
    return;
   }
-  if(mode==='outside'){camera.position.set(Math.sin(yaw)*radius*Math.cos(pitch),1.3+headroom+Math.sin(pitch)*radius,Math.cos(yaw)*radius*Math.cos(pitch));camera.lookAt(0,1.35+headroom,0);}else{camera.position.set(position.x,1.15,position.z);camera.lookAt(position.x-Math.sin(insideYaw)*Math.cos(insidePitch),1.15+Math.sin(insidePitch),position.z-Math.cos(insideYaw)*Math.cos(insidePitch));}paint(camera);
+  if(mode==='outside'){camera.position.set(Math.sin(yaw)*radius*Math.cos(pitch),1.3+headroom+Math.sin(pitch)*radius,Math.cos(yaw)*radius*Math.cos(pitch));camera.lookAt(0,1.35+headroom,0);}else{camera.position.set(position.x,1.15,position.z);camera.lookAt(position.x-Math.sin(insideYaw)*Math.cos(insidePitch),1.15+Math.sin(insidePitch),position.z-Math.cos(insideYaw)*Math.cos(insidePitch));}paint(camera, now);
  }
  function status(){report({mode,lifted,text:mode==='outside'?`Outside · roof ${lifted?'lifted':'on'}`:`Inside · bed, bedside table, and lamp · position ${position.x.toFixed(1)}, ${position.z.toFixed(1)}`});invalidate();}
  function update(design,panels){

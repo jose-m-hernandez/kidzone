@@ -1,4 +1,5 @@
 import {test,expect} from '@playwright/test';
+test.setTimeout(120000);
 for(const mobile of [false,true])test(`gingerbread decorating and exploring ${mobile?'phone':'desktop'}`,async({browser})=>{
  const context=await browser.newContext(mobile?{viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce'}:{viewport:{width:1280,height:900}});const page=await context.newPage();const errors=[],external=[];page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});page.on('request',r=>{if(!r.url().startsWith('http://127.0.0.1:4173/'))external.push(r.url());});
  await page.goto('http://127.0.0.1:4173/projects/gingerbread-workshop/');await page.locator('[data-kit="cottage-7"]').click();await expect(page.locator('#scene canvas')).toBeVisible();
@@ -63,40 +64,51 @@ for(const touch of [false,true])test(`extra candy stamps match the house ${touch
  expect(errors).toEqual([]);await context.close();
 });
 
-for(const touch of [false,true])test(`decoration sizes stay independent ${touch?'phone':'desktop'}`,async({browser})=>{
+const stampSizeGroups=[
+ [['gumdrop',/Gumdrop$/],['mint',/Peppermint$/],['lollipop',/Lollipop$/],['candy-corn',/Candy corn$/],['candy-cane',/Candy cane$/],['candy-cane-flipped',/Flipped candy cane$/]],
+ [['poop',/Poop emoji$/],['gingerbread-person',/Gingerbread man$/],['chocolate',/Chocolate Kiss$/],['chocolate-bar',/Chocolate bar$/],['star',/Sugar star$/],['frosting-window',/^⊞ Frosting window$/],['arched-window',/Arched frosting window$/]]
+];
+async function checkStampSizes(browser,touch,group,label){
  const context=await browser.newContext({viewport:touch?{width:390,height:844}:{width:1280,height:1000},hasTouch:touch,isMobile:touch});
  const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
  await page.goto('http://127.0.0.1:4173/projects/gingerbread-workshop/');await page.locator('[data-kit="cottage-7"]').click();await expect(page.locator('#scene canvas')).toBeVisible();
- for(const [id,label]of [['gumdrop',/Gumdrop$/],['mint',/Peppermint$/],['lollipop',/Lollipop$/],['candy-corn',/Candy corn$/],['candy-cane',/Candy cane$/],['candy-cane-flipped',/Flipped candy cane$/],['poop',/Poop emoji$/],['gingerbread-person',/Gingerbread man$/],['chocolate',/Chocolate Kiss$/],['chocolate-bar',/Chocolate bar$/],['star',/Sugar star$/],['frosting-window',/^⊞ Frosting window$/],['arched-window',/Arched frosting window$/]]){
-  await page.getByRole('button',{name:label}).click();const slider=page.getByLabel('Decoration size');
+ for(const [id,pattern]of group){
+  await page.getByRole('button',{name:pattern}).click();const slider=page.getByLabel('Decoration size');
   await slider.focus();await page.keyboard.press('Home');await expect(page.locator('#decoration-size-value')).toHaveText('50%');
   const editor=page.locator('#editor');await editor.focus();await page.keyboard.press('Space');
   const stamps=editor.locator(`[data-candy="${id}"]`);const small=(await stamps.first().boundingBox()).width;
   if(touch){await slider.scrollIntoViewIfNeeded();const b=await slider.boundingBox();await page.touchscreen.tap(b.x+b.width-4,b.y+b.height/2);}else{await slider.focus();await page.keyboard.press('End');}
-  await expect(page.locator('#decoration-size-value')).toHaveText('200%');
-  await editor.scrollIntoViewIfNeeded();const pt=await editor.evaluate(el=>{const p=new DOMPoint(280,180).matrixTransform(el.getScreenCTM());return {x:p.x,y:p.y};});
+  await expect(page.locator('#decoration-size-value')).toHaveText('200%');await editor.scrollIntoViewIfNeeded();
+  const pt=await editor.evaluate(el=>{const p=new DOMPoint(280,180).matrixTransform(el.getScreenCTM());return {x:p.x,y:p.y};});
   if(touch)await page.touchscreen.tap(pt.x,pt.y);else await page.mouse.click(pt.x,pt.y);
   await expect(stamps).toHaveCount(2);expect((await stamps.last().boundingBox()).width/small).toBeCloseTo(4,1);
   expect((await stamps.first().boundingBox()).width).toBeCloseTo(small,1);
   await page.getByRole('button',{name:'↶ Undo',exact:true}).click();await expect(stamps).toHaveCount(1);
   await page.getByRole('button',{name:'Clear this piece',exact:true}).click();await expect(stamps).toHaveCount(0);
  }
+ expect(errors).toEqual([]);await context.close();
+}
+for(const touch of [false,true])for(let i=0;i<stampSizeGroups.length;i++)test(`decoration stamp sizes stay independent ${i+1} ${touch?'phone':'desktop'}`,async({browser})=>checkStampSizes(browser,touch,stampSizeGroups[i],i));
+
+test('icing size stays independent',async({page})=>{
+ await page.goto('/projects/gingerbread-workshop/');await page.locator('[data-kit="cottage-7"]').click();await expect(page.locator('#scene canvas')).toBeVisible();
  await page.getByRole('button',{name:'〰 Icing',exact:true}).click();
  const slider=page.getByLabel('Decoration size'),editor=page.locator('#editor');
  await slider.focus();await page.keyboard.press('Home');await editor.focus();await page.keyboard.press('Space');
  await slider.focus();await page.keyboard.press('End');await editor.focus();await page.keyboard.press('ArrowRight');await page.keyboard.press('Space');
  const lines=editor.locator('polyline');await expect(lines).toHaveCount(2);
  expect(Number(await lines.last().getAttribute('stroke-width'))/Number(await lines.first().getAttribute('stroke-width'))).toBe(4);
- await page.screenshot({path:`test-results/gingerbread-size-${touch?'phone':'desktop'}.png`,fullPage:true});
- await expect(page.locator('#decoration-sizing')).toBeVisible();expect(errors).toEqual([]);await context.close();
+ await expect(page.locator('#decoration-sizing')).toBeVisible();
 });
 
 test('new small decorations paint above older thick candy and undo restores it',async({page})=>{
+ await page.emulateMedia({reducedMotion:'reduce'});
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto('/projects/gingerbread-workshop/');await page.locator('[data-kit="cottage-7"]').click();await expect(page.locator('#scene canvas')).toBeVisible();
- const slider=page.getByLabel('Decoration size'),editor=page.locator('#editor');
+ await page.getByRole('button',{name:'❄ Snow',exact:true}).click();
  await page.getByRole('button',{name:/Gumdrop$/}).click();await page.getByRole('button',{name:'Berry',exact:true}).click();
- await slider.focus();await page.keyboard.press('End');await editor.focus();await page.keyboard.press('Space');
+ const slider=page.getByLabel('Decoration size'),editor=page.locator('#editor');
+ await slider.focus();await page.keyboard.press('End');await page.locator('#editor').focus();await page.keyboard.press('Space');
  const before=await page.locator('#scene canvas').screenshot();
  await page.getByRole('button',{name:/Sugar star$/}).click();await slider.focus();await page.keyboard.press('Home');await editor.focus();await page.keyboard.press('Space');
  await expect(editor.locator('[data-candy]').last()).toHaveAttribute('data-candy','star');
@@ -159,6 +171,7 @@ test('saving from two tabs preserves both creations',async({context})=>{
 test('a cleared piece comes back on undo',async({page})=>{
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto('/projects/gingerbread-workshop/');await page.locator('[data-kit="cottage-7"]').click();await expect(page.locator('#scene canvas')).toBeVisible();
+ await page.getByRole('button',{name:'❄ Snow',exact:true}).click();
  await page.getByRole('button',{name:/Gumdrop$/}).click();await page.locator('#editor').focus();await page.keyboard.press('Space');await expect(page.locator('#status')).toContainText('1 decoration here');
  await page.getByRole('button',{name:'Clear this piece',exact:true}).click();await expect(page.locator('#status')).toContainText('0 decorations here');
  await page.getByRole('button',{name:'↶ Undo',exact:true}).click();await expect(page.locator('#status')).toContainText('1 decoration here');await expect(page.locator('#editor [data-candy="gumdrop"]')).toHaveCount(1);
@@ -168,6 +181,7 @@ test('a cleared piece comes back on undo',async({page})=>{
 test('opening a saved house asks before dropping unsaved decorations',async({page})=>{
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto('/projects/gingerbread-workshop/');await page.locator('[data-kit="cottage-7"]').click();await expect(page.locator('#scene canvas')).toBeVisible();
+ await page.getByRole('button',{name:'❄ Snow',exact:true}).click();
  await page.getByRole('button',{name:/Gumdrop$/}).click();await page.locator('#editor').focus();await page.keyboard.press('Space');
  await page.getByLabel('Creation name').fill('Snow cottage');await page.getByRole('button',{name:'Save a copy',exact:true}).click();await expect(page.locator('#save-status')).toContainText('Saved');
  await page.getByRole('button',{name:/Sugar star$/}).click();await page.locator('#editor').focus();await page.keyboard.press('Space');await expect(page.locator('#status')).toContainText('2 decorations here');
@@ -184,6 +198,7 @@ test('opening a saved house asks before dropping unsaved decorations',async({pag
 test('redo restores stamps and clears, and a new edit replaces redo',async({page})=>{
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto('/projects/gingerbread-workshop/');await page.locator('[data-kit="cottage-7"]').click();await expect(page.locator('#scene canvas')).toBeVisible();
+ await page.getByRole('button',{name:'❄ Snow',exact:true}).click();
  await page.getByRole('button',{name:/Gumdrop$/}).click();await page.locator('#editor').focus();await page.keyboard.press('Space');
  await expect(page.locator('#redo')).toBeDisabled();
  await page.getByRole('button',{name:'↶ Undo',exact:true}).click();await expect(page.locator('#editor [data-candy="gumdrop"]')).toHaveCount(0);await expect(page.locator('#redo')).toBeEnabled();

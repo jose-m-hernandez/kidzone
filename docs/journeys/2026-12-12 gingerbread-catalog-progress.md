@@ -27,4 +27,11 @@ Pick up the stalled Gingerbread Workshop PR and add a clearly scoped, verified i
 - The full Gingerbread Playwright spec passes: 18 tests on desktop and phone emulation.
 - The unrelated PDF in `plans/` remains untracked and excluded from the commit.
 
+#### Browser performance follow-up
+- Throttled weather updates to 30 FPS and reduced snowfall from 1450 to 900 flakes.
+- Split the oversized stamp-size browser loops and expanded the test timeout.
+- Made deterministic canvas screenshot tests reduce motion and disable snow.
+- All 24 Gingerbread unit tests pass; the repository checker passes.
+- Split browser groups pass for core editing, saves, piece tools, mirror/roof, postcards, house files, A-frame, night, assembly, and snow/reveal flows.
+
 **Status:** In Progress — implementation verified; commit and push pending.
