@@ -59,9 +59,15 @@ export async function postcard(view, editor) {
   }
   if (flat) await flatPicture(ctx, editor);
   ctx.restore();
-  ctx.fillStyle = '#236352';
-  ctx.textAlign = 'center';
-  ctx.font = 'italic 62px Georgia, serif';
-  ctx.fillText(flat ? 'My gingerbread creation' : 'My gingerbread cottage', 800, 1115);
-  return {card, flat};
+  // Repaint only the caption strip while typing. The picture stays frozen.
+  function caption(text) {
+    ctx.fillStyle = '#fff8ea';
+    ctx.fillRect(50, 1022, 1500, 140);
+    ctx.fillStyle = '#236352';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = 'italic 62px Georgia, serif';
+    ctx.fillText(text, 800, 1092, 1420);
+  }
+  return {card, flat, caption};
 }

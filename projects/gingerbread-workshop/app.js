@@ -305,14 +305,19 @@ $('picture').onclick = async () => {
   $('picture').disabled = true;
   $('file-status').textContent = '';
   try {
-    const {card, flat} = await postcard(view, $('editor'));
-    const png = await new Promise(resolve => card.toBlob(resolve, 'image/png'));
-    if (!png) throw new Error('Picture unavailable');
+    const {card, flat, caption} = await postcard(view, $('editor'));
+    const greeting = $('greeting');
+    greeting.oninput = () => caption(greeting.value);
+    caption(greeting.value);
     $('picture-preview').replaceChildren(card);
-    $('picture-note').textContent = flat
-      ? '3D is unavailable. This picture shows your selected piece.'
-      : 'This picture leaves out your name and the workshop controls.';
-    $('download-picture').onclick = () => download(png, 'gingerbread-postcard.png');
+    $('picture-note').textContent = (flat ? 'This shows your selected piece. ' : '') +
+      'Your greeting appears on the picture. Leave out private details.';
+    $('download-picture').onclick = () => {
+      card.toBlob(png => {
+        if (png) download(png, 'gingerbread-postcard.png');
+        else $('picture-note').textContent = 'Could not make a picture. Please try again.';
+      }, 'image/png');
+    };
     pictureDialog.showModal();
   } catch {
     $('file-status').textContent = 'Could not make a picture. Your house is still here.';
@@ -322,6 +327,7 @@ $('picture').onclick = async () => {
 };
 $('close-picture').onclick = () => pictureDialog.close();
 pictureDialog.onclose = () => {
+  $('greeting').oninput = null;
   $('picture-preview').replaceChildren();
   $('download-picture').onclick = null;
 };

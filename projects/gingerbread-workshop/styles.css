@@ -217,3 +217,4 @@ dialog .actions { margin-top: 14px }
 
 #open-preview { display: block; width: 100%; max-height: 40vh; background: radial-gradient(#d89651, #9b5025); border-radius: 8px }
 #confirm-open { background: var(--pine); color: white }
+#greeting { display: block; width: 100%; margin: 6px 0 12px; padding: 10px; border: 1px solid #b89372; border-radius: 10px; font: inherit }
