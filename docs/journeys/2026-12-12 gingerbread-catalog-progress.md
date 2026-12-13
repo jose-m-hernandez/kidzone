@@ -34,4 +34,16 @@ Pick up the stalled Gingerbread Workshop PR and add a clearly scoped, verified i
 - All 24 Gingerbread unit tests pass; the repository checker passes.
 - Split browser groups pass for core editing, saves, piece tools, mirror/roof, postcards, house files, A-frame, night, assembly, and snow/reveal flows.
 
+#### Direct first-action layout
+- Fresh loads now open as a blank Cottage on the front wall with gumdrop selected and a door-positioned marker.
+- Added “Put a gumdrop over the door.” as an inline status prompt that disappears after the first successful decoration.
+- “New house” remains available for choosing Cottage, A-frame or Lodge.
+- Desktop and phone first-action Playwright scenarios pass.
+
+#### Starter-name recovery
+- Restored `view.js` and `model.js` from the committed baseline after an accidental edit corruption.
+- Reapplied only the Peppermint Cottage, Starry Cabin, and Blank starter names.
+- Unit tests and repository checks pass after recovery.
+- Direct desktop/phone startup and Starry Cabin Playwright scenarios pass.
+
 **Status:** In Progress — implementation verified; commit and push pending.
