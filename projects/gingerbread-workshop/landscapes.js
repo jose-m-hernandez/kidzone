@@ -1,5 +1,12 @@
 import * as THREE from './vendor/three.module.js';
 
+function seededSamples(seed) {
+  return () => {
+    seed = (Math.imul(1664525, seed) + 1013904223) >>> 0;
+    return seed / 4294967296;
+  };
+}
+
 // Paint an eight-unit tile once per setting. Whole turns of the sine
 // waves meet at opposite edges, so the terrain has no visible grid.
 export function groundMaterial(kind, span) {
@@ -10,11 +17,7 @@ export function groundMaterial(kind, span) {
   const snow = kind === 'woods', sand = kind === 'beach';
   const base = snow ? [190,215,239] : sand ? [247,201,125] : [128,185,87];
   // Repeatable grain keeps the ground still when the camera changes.
-  let seed = 721;
-  function sample() {
-    seed = (Math.imul(1664525, seed) + 1013904223) >>> 0;
-    return seed / 4294967296;
-  }
+  const sample = seededSamples(721);
   const turn = 2*Math.PI/size;
   for (let y = 0; y < size; y++) {
     for (let x = 0; x < size; x++) {
@@ -61,11 +64,92 @@ export function groundMaterial(kind, span) {
   return new THREE.MeshStandardMaterial({map, roughness: 1});
 }
 
+// Paint detail into a shared map instead of adding a mesh per needle,
+// vein or blade. The light and dark bands still read from across the yard.
+export function landscapeMap(kind) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 512;
+  canvas.height = 256;
+  const ctx = canvas.getContext('2d');
+  const wash = ctx.createLinearGradient(0, 0, 0, 256);
+  const [top, bottom] = {
+    pine: ['#599579','#154942'],
+    frost: ['#f6fcff','#92b6d9'],
+    hill: ['#fffed2','#549570'],
+    bark: ['#ffedc3','#d29673'],
+    leaf: ['#fafdb2','#89bf89']
+  }[kind];
+  wash.addColorStop(0, top);
+  wash.addColorStop(1, bottom);
+  ctx.fillStyle = wash;
+  ctx.fillRect(0,0,512,256);
+  ctx.lineCap = 'round';
+  function line(x,y,dx,dy,width,color) {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    ctx.beginPath();
+    ctx.moveTo(x,y);
+    ctx.lineTo(x+dx,y+dy);
+    ctx.stroke();
+  }
+  if (kind === 'pine') {
+    // The lowest strip of each tier peeks out from under the snow.
+    for (let row=0; row<9; row++) {
+      for (let col=-1; col<=24; col++) {
+        const x = (col + (row%2)*.5)*512/24;
+        const y = row*30 + 4*Math.sin(col*Math.PI/2);
+        for (const side of [-1,1]) {
+          line(x,y,side*11,27,9,'#082e3955');
+          line(x,y,side*9,21,5,'#88bc8277');
+        }
+      }
+    }
+  } else if (kind === 'leaf') {
+    for (let x=-32; x<512; x+=32) {
+      for (const side of [-1,1]) line(x,128,52,side*128,9,'#28673f77');
+    }
+    line(0,128,512,0,12,'#fff9a9');
+  } else if (kind === 'bark') {
+    for (let y=0; y<256; y+=20) {
+      line(0,y,512,0,5,'#682d20aa');
+      line(0,y+4,512,0,2,'#fff2bd');
+    }
+  } else {
+    // Curved bands follow the round shoulders of the hills.
+    for (let row=0; row<8; row++) {
+      ctx.beginPath();
+      for (let x=0; x<=512; x+=4) {
+        const angle = x*Math.PI/256;
+        ctx.lineTo(x, row*25 + 8*Math.sin(3*angle+row) + 4*Math.sin(7*angle));
+      }
+      ctx.lineWidth = 13;
+      ctx.strokeStyle = row%2 ? '#ffffff38' : '#33568120';
+      ctx.stroke();
+    }
+    // Avoid aligned rows of grass that converge at a sphere's poles.
+    const random = seededSamples(319);
+    for (let i=0; i<2200; i++) {
+      const x = random()*512, y = random()*256;
+      if (kind === 'hill') {
+        line(x,y,random()*6-3,-2-random()*4,1.6,i%2 ? '#38612f55' : '#ffffa177');
+      } else {
+        ctx.fillStyle = i%2 ? '#ffffffcc' : '#638bb655';
+        ctx.fillRect(x,y,2,2);
+      }
+    }
+  }
+  const map = new THREE.CanvasTexture(canvas);
+  map.colorSpace = THREE.SRGBColorSpace;
+  map.wrapS = THREE.RepeatWrapping;
+  return map;
+}
+
 // Alternate sets share the house's origin. Build each once on first use,
 // then switch visibility without rebuilding the maker's decorations.
 export function landscape(kind) {
   const root = new THREE.Group();
   const batches = new Map();
+  const mound = new THREE.SphereGeometry(1, 32, 16);
   const ball = new THREE.SphereGeometry(1, 16, 10);
   const cylinder = new THREE.CylinderGeometry(1, 1, 1, 24);
   const pose = new THREE.Object3D();
@@ -116,12 +200,14 @@ export function landscape(kind) {
       place(ball, '#bcf5ed', r*Math.cos(a),-.25,r*Math.sin(a), .18+i%6*.09,.022,.047);
     }
     const leaf = new THREE.BufferGeometry();
-    const vertices = [];
+    const vertices = [], uv = [];
     for (let i = 0; i <= 10; i++) {
       const t = i/10, w = .26*Math.sin(t*Math.PI);
       const y = 1.7*t - 2*t*t;
+      uv.push(t,0, t,.5, t,1);
       vertices.push(t*1.7,y-w*.5,-w, t*1.7,y,0, t*1.7,y-w*.5,w);
     }
+    leaf.setAttribute('uv', new THREE.Float32BufferAttribute(uv,2));
     leaf.setAttribute('position', new THREE.Float32BufferAttribute(vertices,3));
     const faces = [];
     for (let i = 0; i < 30; i+=3) for (const j of [i,i+1]) faces.push(j,j+1,j+3,j+1,j+4,j+3);
@@ -150,6 +236,9 @@ export function landscape(kind) {
       }
       part(parasol,ball,'#f44758',0,2.1,0,.09,.09,.09);
     }
+    const veins = landscapeMap('leaf');
+    for (const color of ['#40984a','#16795b']) colors.get(color).map = veins;
+    colors.get('#ae6338').map = landscapeMap('bark');
     // Chocolate chips and little sugar shells along the shore.
     for (let i=0; i<80; i++) {
       const r = 3.3 + (i*.63)%3;
@@ -158,7 +247,7 @@ export function landscape(kind) {
   } else {
     for (let i=0;i<21;i++) {
       const a = i*2.4;
-      place(ball, i%2 ? '#6fae63' : '#a5cc65', 22*Math.cos(a),-1,22*Math.sin(a),8,3+i%5,8);
+      place(mound, i%2 ? '#a5d27d' : '#cfe57a', 22*Math.cos(a),-1,22*Math.sin(a),8,3+i%5,8);
     }
     const candy = ['#ee617f','#ffa644','#62b8c5','#b384dc'];
     const swirl = new THREE.TorusGeometry(.34,.075,8,30);
@@ -188,7 +277,9 @@ export function landscape(kind) {
   }
 
   for (const [geometry, entries] of batches) {
-    const mesh = new THREE.InstancedMesh(geometry, new THREE.MeshStandardMaterial(), entries.length);
+    const material = new THREE.MeshStandardMaterial();
+    if (geometry === mound) material.map = landscapeMap('hill');
+    const mesh = new THREE.InstancedMesh(geometry, material, entries.length);
     entries.forEach(([matrix,color], i) => {
       mesh.setMatrixAt(i,matrix);
       mesh.setColorAt(i,color);

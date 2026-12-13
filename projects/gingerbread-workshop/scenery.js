@@ -1,4 +1,4 @@
-import {landscape, groundMaterial} from './landscapes.js';
+import {landscape, groundMaterial, landscapeMap} from './landscapes.js';
 import * as THREE from './vendor/three.module.js';
 
 // A fixed landscape keeps the same trees in the preview and the postcard.
@@ -82,7 +82,7 @@ export function createScenery(scene) {
     vertices.setY(i, height(vertices.getX(i), vertices.getZ(i)));
   }
   ground.computeVertexNormals();
-  const snow = new THREE.MeshStandardMaterial({color: '#c5dced', roughness: 1});
+  const snow = new THREE.MeshStandardMaterial({map: landscapeMap('frost'), roughness: 1});
   winter.add(new THREE.Mesh(ground, groundMaterial('woods', 104)));
 
   // Blur a footprint once instead of rendering a shadow map for every stamp.
@@ -147,12 +147,22 @@ export function createScenery(scene) {
       // Keep the walk to the front door clear from every camera angle.
       if (z > 2 && z < 10 && Math.abs(x) < 2) continue;
       const size = (radius < 10 ? 2.5 : 4) * (1 + .38*Math.cos(i*5.3));
-      trees.push({x, z, y: height(x,z), size, tint: new THREE.Color(i%2 ? '#24615a' : '#387b70')});
+      trees.push({x, z, y: height(x,z), size, tint: new THREE.Color(i%2 ? '#bce4e2' : '#fffedb')});
     }
   }
   const staticCount = batches.length;
-  const cone = new THREE.ConeGeometry(1, 1, 10);
-  const pine = batch(cone, new THREE.MeshStandardMaterial(), trees.length*3);
+  // A wavy hem breaks up the straight bands of frosting. Move both
+  // copies of each rim vertex so the bottom of the cone stays closed.
+  const cone = new THREE.ConeGeometry(1, 1, 36);
+  const rim = cone.attributes.position;
+  for (let i=0; i<rim.count; i++) {
+    const x = rim.getX(i), z = rim.getZ(i);
+    if (rim.getY(i) > 0 || Math.hypot(x,z) < .5) continue;
+    const angle = Math.atan2(z,x);
+    rim.setY(i, -.5 + .025*Math.cos(9*angle) + .012*Math.sin(5*angle));
+  }
+  cone.computeVertexNormals();
+  const pine = batch(cone, new THREE.MeshStandardMaterial({map: landscapeMap('pine')}), trees.length*3);
   const cap = batch(cone, snow, trees.length*3);
   const drift = batch(dome, snow, trees.length);
   const treeShade = batch(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI/2), shade, trees.length);
