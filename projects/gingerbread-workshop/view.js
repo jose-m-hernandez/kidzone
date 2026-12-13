@@ -269,9 +269,24 @@ export function createView(host,report,onPanel){
  }
  setModel(models[0].id);
  let mode='outside',lifted=false,yaw=.65,pitch=.27,radius=9.7,insideYaw=0,insidePitch=0,position={x:1.25,z:1.35},frame=0;
- let inView = true;
+ let inView = true, ambient = 0, frameCost = 0;
  function invalidate() {
   if (!document.hidden && inView && !frame) frame = requestAnimationFrame(draw);
+ }
+ // Snow and smoke ask for a frame on their own 33 ms tick, not every display
+ // frame. Where drawing is slow (software WebGL, an old laptop), one frame can
+ // hold the page for 100 ms or more, so idle weather backs off until it uses
+ // about a quarter of the time and taps and keys stay responsive.
+ function scheduleAmbient() {
+  if (ambient) return;
+  const start = performance.now();
+  // A zero timer set during a frame runs once that frame has been drawn.
+  ambient = setTimeout(() => {
+   const cost = performance.now() - start;
+   frameCost = frameCost ? frameCost * .7 + cost * .3 : cost;
+   const delay = Math.min(500, Math.max(33, frameCost * 3));
+   ambient = setTimeout(() => { ambient = 0; invalidate(); }, Math.max(0, delay - cost));
+  }, 0);
  }
  const viewport = new THREE.Vector2();
  function draw(now) {
@@ -293,7 +308,8 @@ export function createView(host,report,onPanel){
   if (moving) {
    if (lastFrame !== null) weatherTime += (now - lastFrame) / 1000;
    lastFrame = now;
-   invalidate();
+   // The reveal requests its own frames; ambient weather waits for its tick.
+   if (!show) scheduleAmbient();
   } else lastFrame = null;
   if (show) {
    drawShow(now);
@@ -579,6 +595,8 @@ export function createView(host,report,onPanel){
   if (document.hidden || !inView) {
    cancelAnimationFrame(frame);
    frame = 0;
+   clearTimeout(ambient);
+   ambient = 0;
   } else invalidate();
  }
  new ResizeObserver(invalidate).observe(host);

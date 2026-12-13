@@ -163,7 +163,10 @@ for(const touch of [false,true])test(`gingerbread men keep their chosen palette 
 
 test('saving from two tabs preserves both creations',async({context})=>{
  const first=await context.newPage(),second=await context.newPage();
- for(const page of [first,second]){await page.goto('http://127.0.0.1:4173/projects/gingerbread-workshop/');await expect(page.locator('#scene canvas')).toBeVisible();}
+ // Saving works before the 3D view loads, and both headless pages stay visible,
+ // so the first tab's WebGL can delay the second's past five seconds under load.
+ // The filled saved-house list shows the save controls are ready.
+ for(const page of [first,second]){await page.goto('http://127.0.0.1:4173/projects/gingerbread-workshop/');await expect(page.getByLabel('Saved houses').locator('option').first()).toBeAttached();}
  await first.getByLabel('Creation name').fill('First tab cottage');await first.getByRole('button',{name:'Save a copy',exact:true}).click();
  await second.getByLabel('Creation name').fill('Second tab cottage');await second.getByRole('button',{name:'Save a copy',exact:true}).click();
  await first.reload();await expect(first.getByLabel('Saved houses').locator('option')).toHaveCount(2);
@@ -291,7 +294,8 @@ test('postcard download leaves the lifted roof and working house untouched', asy
   await page.locator('#editor').press('Space');
   await page.locator('#roof').click();
   await page.locator('#reveal').click();
-  await page.locator('#skip').click();
+  // The 4.7-second reveal can finish and hide Skip before a slow click lands.
+  await page.locator('#skip').evaluate(button => button.click());
   await page.locator('#snapshot').click();
   await page.locator('#greeting').fill('Snow day');
   await expect(page.locator('#picture-preview canvas')).toHaveAttribute('width', '1600');
@@ -306,7 +310,8 @@ test('a portable house opens only after confirmation', async ({page}) => {
   await page.goto('http://127.0.0.1:4173/projects/gingerbread-workshop/');
   await page.locator('#editor').press('Space');
   await page.locator('#reveal').click();
-  await page.locator('#skip').click();
+  // The 4.7-second reveal can finish and hide Skip before a slow click lands.
+  await page.locator('#skip').evaluate(button => button.click());
   await page.locator('#snapshot').click();
   const result = page.waitForEvent('download');
   await page.locator('#save-file').click();
