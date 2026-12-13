@@ -72,6 +72,15 @@ function assertDeclaredExternalUrls(slug, metadata, file, text) {
     metadata.runtime.externalDependencies.map((dependency) => dependency.url)
   );
 
+  // Static link previews describe the published page. Only omit exact
+  // metadata tags pointing to this project's own Pages directory.
+  if (extname(file) === ".html") {
+    const page = `https://jose-m-hernandez.github.io/kidzone/projects/${slug}/`;
+    text = text.replace(`<link rel="canonical" href="${page}">`, "")
+      .replace(`<meta property="og:url" content="${page}">`, "")
+      .replace(`<meta property="og:image" content="${page}preview.jpg">`, "")
+      .replace(`<meta name="twitter:image" content="${page}preview.jpg">`, "");
+  }
   for (const url of externalUrls(text)) {
     if (!declaredUrls.has(url)) {
       throw new Error(

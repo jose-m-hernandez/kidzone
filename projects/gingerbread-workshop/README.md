@@ -140,3 +140,7 @@ reduced motion enabled, the finished house appears immediately.
 The **New house** chooser offers Peppermint Cottage, Starry Cabin, and Maple Lodge. Each can start blank or with editable icing and candy. Step inside or lift the roof to change the quilt and rug colors.
 
 Use the Quilt and Rug selectors to match the room colors. Choices remain temporary in the camera view, but are included with browser copies and portable house files.
+
+## Link preview
+
+`preview.jpg` is an original 1200 × 630 render of the decorated Peppermint Cottage starter in Snowy Woods, captured at the end of assembly with the workshop renderer. It uses the project license in [KIDZONE-LICENSE.txt](KIDZONE-LICENSE.txt). The static image contains no saved artwork or greeting.
