@@ -42,3 +42,15 @@ test('all three house profiles retain the same drawing coordinates', () => {
     assert.deepEqual(decodeHouse(encodeHouse(example, kit), true), {kit, design: example});
   }
 });
+
+import {starter} from '../starters.js';
+test('each starter is a fresh editable house with portable decorations', () => {
+  for (const kit of ['cottage-7','aframe-7','lodge-7']) {
+    const decorated = starter(kit, true);
+    assert.ok(decorated.front.length);
+    assert.deepEqual(decodeHouse(encodeHouse(decorated, kit)), decorated);
+    decorated.front.length = 0;
+    assert.ok(starter(kit, true).front.length);
+    assert.equal(starter(kit, false).front.length, 0);
+  }
+});

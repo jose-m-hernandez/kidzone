@@ -14,17 +14,13 @@
     </svg>
     Gingerbread Workshop
   </h1>
-  <p>Ice a wall. Add candy. Step inside.</p>
+  <button id="new-house">New house</button>
 </header>
 <main>
 <section id="decorate" class="studio" aria-labelledby="studio-title">
   <div class="heading">
     <h2 id="studio-title">Decorating table</h2>
     <a href="#house">See house ↓</a>
-  </div>
-  <div class="piece">
-    <label for="model">House shape</label>
-    <select id="model"></select>
   </div>
   <div class="piece">
     <label for="panel">Your gingerbread piece</label>
@@ -96,6 +92,18 @@
   <p class="hint">Save a copy before reloading. Houses stay in this browser on this device. Clearing browser data removes them.</p><p id="save-status" role="status" aria-live="polite"></p>
 </section>
 </main>
+<dialog id="welcome" aria-labelledby="welcome-title">
+  <h2 id="welcome-title">Choose your house</h2>
+  <p>Pick a shape, then make it yours.</p>
+  <div id="models"></div>
+  <label><input type="checkbox" id="starter"> Start with icing and candy</label>
+  <div class="actions">
+    <select id="browse-saves" aria-label="Open a saved house"></select>
+    <button id="browse-file">Open a file</button>
+    <button id="back-to-house" hidden>Cancel</button>
+  </div>
+  <p role="status" id="welcome-note"></p>
+</dialog>
 <dialog id="open-dialog" aria-labelledby="open-title" aria-describedby="open-note">
   <h2 id="open-title">Open house</h2>
   <p id="open-summary"></p>

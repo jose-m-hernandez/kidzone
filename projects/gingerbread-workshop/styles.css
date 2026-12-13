@@ -220,3 +220,12 @@ dialog .actions { margin-top: 14px }
 #greeting { display: block; width: 100%; margin: 6px 0 12px; padding: 10px; border: 1px solid #b89372; border-radius: 10px; font: inherit }
 #link-pair:not([hidden]) { display: flex; align-items: center; gap: 6px; min-height: 44px; color: var(--pine); font-weight: 600 }
 #paired { width: 20px; height: 20px; accent-color: var(--pine) }
+#new-house { margin-left: auto }
+#welcome { width: min(640px, 94vw); text-align: center }
+#welcome .actions { justify-content: center }
+#welcome-note:empty { display: none }
+#models { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(5px, 2vw, 16px); margin: 20px 0 }
+#models button { padding: 6px 2px 14px; background: #fff5e2; color: #66391f; font: bold clamp(15px, 3vw, 21px) Georgia, serif; border-radius: 18px }
+#models button:is(:hover,:focus-visible) { border-color: var(--pine); background: #e5f2e9 }
+#models svg { display: block; width: 100%; margin-bottom: 6px }
+#starter { accent-color: var(--pine); width: 18px; height: 18px; vertical-align: middle }

@@ -218,6 +218,14 @@ export function createView(host,report){
   status();
  }
 
+ function home() {
+  mode = 'outside';
+  setRoofLifted(false);
+  yaw = .65;
+  pitch = .48;
+  radius = 9.7;
+  status();
+ }
  function action(name){if(name==='outside'){mode='outside';}else if(name==='inside'){mode='inside';position={x:1.25,z:1.35};insideYaw=.5;insidePitch=0;}else if(name==='roof'){setRoofLifted(!lifted);}
   else if(name==='zoom-in')radius=Math.max(5.3,radius-.7);else if(name==='zoom-out')radius=Math.min(16,radius+.7);
   else if(name==='turn-left'){if(mode==='inside')insideYaw+=.18;else yaw-=.18;}else if(name==='turn-right'){if(mode==='inside')insideYaw-=.18;else yaw+=.18;}
@@ -227,5 +235,5 @@ export function createView(host,report){
  host.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;if(mode==='outside'){yaw-=dx*.008;pitch=THREE.MathUtils.clamp(pitch+dy*.005,.12,1.2);}else{insideYaw-=dx*.006;insidePitch=THREE.MathUtils.clamp(insidePitch-dy*.005,-.7,.7);}invalidate();});
  const release=()=>{drag=null;};for(const event of ['pointerup','pointercancel','lostpointercapture','blur'])host.addEventListener(event,release);window.addEventListener('blur',release);
  host.addEventListener('keydown',e=>{const map={ArrowLeft:'turn-left',ArrowRight:'turn-right',ArrowUp:'forward',ArrowDown:'backward','+':'zoom-in','=':'zoom-in','-':'zoom-out'};if(map[e.key]){e.preventDefault();action(map[e.key]);}});
- const observer=new ResizeObserver(invalidate);observer.observe(host);document.addEventListener('visibilitychange',()=>{release();if(document.hidden){cancelAnimationFrame(frame);frame=0;}else invalidate();});status();return {setModel,update,action,facePanel,capture};
+ const observer=new ResizeObserver(invalidate);observer.observe(host);document.addEventListener('visibilitychange',()=>{release();if(document.hidden){cancelAnimationFrame(frame);frame=0;}else invalidate();});status();return {home,setModel,update,action,facePanel,capture};
 }

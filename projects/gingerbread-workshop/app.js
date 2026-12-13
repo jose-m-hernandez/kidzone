@@ -1,3 +1,4 @@
+import {starter} from './starters.js';
 import {encodeHouse, readHouse} from './house-file.js';
 import {download, postcard} from './keepsakes.js';
 import {SAVE_KEY,readCreations,writeCreations} from './saves.js';
@@ -8,22 +9,16 @@ import {createHistory} from './history.js';
 const $=id=>document.getElementById(id),svgNS='http://www.w3.org/2000/svg';
 const design=createDesign();let selected=panels[0],tool='icing',color='#fff3d5',cursor=[200,190],stroke=null,view=null,decorationSize=1;
 let edits = createHistory(design);
-for (const model of models) $('model').add(new Option(model.name, model.id));
+
 let kit = models[0].id;
 let linked = {walls: false, roof: false};
 const pairType = () => oppositeRoof(selected.id) ? 'roof' : 'walls';
 function chooseModel(id = models[0].id) {
   kit = id;
-  $('model').value = id;
+  $('studio-title').textContent = models.find(m => m.id === id).name + ' · Decorating table';
   linked = {walls: id === 'aframe-7', roof: id === 'aframe-7'};
   view?.setModel(id);
 }
-$('model').onchange = () => {
-  release();
-  chooseModel($('model').value);
-  view?.action('outside');
-  render();
-};
 $('paired').onchange = () => {
   linked[pairType()] = $('paired').checked;
   render();
@@ -360,6 +355,62 @@ pictureDialog.onclose = () => {
 };
 
 let creations=[],storage=null,kept=snapshot();
+const welcome = $('welcome');
+function startHouse(shape, candidate) {
+  release();
+  chooseModel(shape);
+  Object.assign(design, candidate);
+  edits = createHistory(design);
+  kept = snapshot();
+  $('creation-name').value = '';
+  $('file-status').textContent = '';
+  welcome.close();
+  selectPanel('front');
+  view?.home();
+}
+for (const [index, model] of models.entries()) {
+  const button = document.createElement('button');
+  button.dataset.kit = model.id;
+  const eave = 105 - model.wall * 18;
+  const peak = eave - model.rise * 18;
+  const trim = ['#ac3844', '#417991', '#23715e'][index];
+  // Draw the roof from the same rise and wall height as the 3D model.
+  button.innerHTML = `<svg viewBox="0 0 130 120" aria-hidden="true">
+    <ellipse cx="65" cy="106" rx="57" ry="6" fill="#ead6ba"/>
+    <path d="M20 105V${eave}L65 ${peak}L110 ${eave}V105Z" fill="#bf733f" stroke="#884622" stroke-width="3"/>
+    <path d="M14 ${eave+4}L65 ${peak-4}L116 ${eave+4}" stroke="${trim}" stroke-width="12" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M14 ${eave+1}L65 ${peak-7}L116 ${eave+1}" stroke="#fff7df" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <path d="M53 105V85a12 12 0 0 1 24 0V105" fill="#743d29" stroke="#fff7df" stroke-width="4"/>
+    <circle cx="65" cy="56" r="8" fill="${trim}" stroke="#fff7df" stroke-width="4"/>
+    <circle cx="70" cy="93" r="2.5" fill="#ffd582"/>
+  </svg>${model.name}`;
+  button.onclick = () => {
+    if (snapshot() !== kept && !window.confirm('Start a new house and lose your unsaved changes?')) return;
+    startHouse(model.id, starter(model.id, $('starter').checked));
+  };
+  $('models').append(button);
+}
+function showWelcome(first) {
+  release();
+  $('back-to-house').hidden = first;
+  const saves = $('browse-saves');
+  saves.hidden = !creations.length;
+  saves.replaceChildren(new Option('My saved houses', ''), ...creations.map(c => new Option(c.name, c.id)));
+  $('welcome-note').textContent = '';
+  welcome.showModal();
+}
+welcome.oncancel = event => {
+  if ($('back-to-house').hidden) event.preventDefault();
+};
+$('new-house').onclick = () => showWelcome(false);
+$('back-to-house').onclick = () => welcome.close();
+$('browse-file').onclick = () => $('house-file').click();
+$('browse-saves').onchange = event => {
+  if (!event.target.value) return;
+  $('saved-creation').value = event.target.value;
+  $('load-creation').click();
+  event.target.value = '';
+};
 // Opening a file or starter changes the working copy only after confirmation.
 // Show the most decorated piece so a roof-only design never looks empty.
 function offerHouse({design: candidate, kit: shape}, title) {
@@ -379,13 +430,8 @@ function offerHouse({design: candidate, kit: shape}, title) {
   sample.replaceChildren();
   for (const item of candidate[featured.id]) drawDecoration(sample, item);
   $('confirm-open').onclick = () => {
-    release();
-    chooseModel(shape);
-    Object.assign(design, structuredClone(candidate));
-    edits = createHistory(design);
-    kept = snapshot();
-    $('creation-name').value = '';
     dialog.close();
+    startHouse(shape, candidate);
     selectPanel(featured.id);
     $('editor').focus();
     $('editor').scrollIntoView({block: 'center'});
@@ -420,7 +466,7 @@ $('house-file').onchange = async event => {
     $('file-status').textContent = '';
     offerHouse(candidate, 'Open this house file?');
   } catch {
-    $('file-status').textContent = 'Choose a Gingerbread Workshop JSON file up to 1 MB. Your work is unchanged.';
+    $(welcome.open ? 'welcome-note' : 'file-status').textContent = 'Choose a Gingerbread Workshop JSON file up to 1 MB. Your work is unchanged.';
   } finally {
     $('open-file').disabled = false;
   }
@@ -456,7 +502,8 @@ $('save-creation').onclick=()=>{
 $('load-creation').onclick=()=>{
  const entry=creations.find(c=>c.id===$('saved-creation').value);if(!entry)return;
  if(snapshot()!==kept&&!window.confirm('Open this saved house? Your changes that are not saved will be lost.'))return;
- release();chooseModel(entry.kit);Object.assign(design,structuredClone(entry.design));edits=createHistory(design);kept=snapshot();$('creation-name').value=entry.name;render();$('save-status').textContent=`Opened “${entry.name}”. Changes are saved only when you save another copy.`;
+ startHouse(entry.kit, structuredClone(entry.design));
+ $('creation-name').value=entry.name;render();$('save-status').textContent=`Opened “${entry.name}”. Changes are saved only when you save another copy.`;
 };
 $('delete-creation').onclick=()=>{
  const id=$('saved-creation').value;
@@ -468,6 +515,7 @@ $('delete-creation').onclick=()=>{
 };
 
 render();
+showWelcome(true);
 try{
  const {createView}=await import('./view.js');
  view=createView($('scene'),({mode,lifted,text})=>{$('view-status').textContent=text;$('outside').setAttribute('aria-pressed',String(mode==='outside'));$('inside').setAttribute('aria-pressed',String(mode==='inside'));$('roof').setAttribute('aria-pressed',String(lifted));$('roof').textContent=lifted?'Put roof back':'Lift roof';$('zoom-in').disabled=$('zoom-out').disabled=mode==='inside';$('view-help').textContent=mode==='inside'?'Drag to look. Step with buttons or ↑ / ↓; turn with ← / →. Furniture and walls keep you inside.':'Drag to turn the house. Use + / − to look closer. Arrow keys also work.';});
