@@ -51,8 +51,10 @@ Unsaved changes reset on reload. Browser data clearing or private browsing can
 remove saves; there is no sync, printing, audio, upload, analytics, or sharing. The house is a visual
 sketch, not a measured cutting template. Windows and doors are painted
 features; use Step inside to enter. Panels have no modeled material thickness.
-Camera changes are immediate, with no auto-motion or inertia; only invalidated
-frames render, and rendering pauses while hidden, including reduced-motion use.
+Use **Snow** to turn falling snow on or off. The snow-covered cookie path
+stays in place. The chimney travels with the right roof and smoke rises once
+it lands. Weather freezes with reduced motion and pauses when the scene or
+tab is hidden. The procedural weather and chimney are original MIT artwork.
 
 ## Implementation
 

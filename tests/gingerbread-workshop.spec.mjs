@@ -342,3 +342,20 @@ for (const reduced of [true, false]) test(`assembly restores the lifted roof wit
   await expect(page.locator('#roof')).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('#status')).toHaveText(before);
 });
+
+test('snow and the roof switch independently through a reveal', async ({page}) => {
+  await page.emulateMedia({reducedMotion: 'reduce'});
+  await page.goto('/projects/gingerbread-workshop/');
+  await page.locator('[data-kit="aframe-7"]').click();
+  const snow = page.locator('#snow');
+  await expect(snow).toHaveAttribute('aria-pressed', 'true');
+  await snow.click();
+  await page.locator('#roof').click();
+  await page.locator('#reveal').click();
+  await expect(page.locator('#show-title')).toHaveText('Your gingerbread house');
+  await page.locator('#finish-show').click();
+  await expect(snow).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.locator('#roof')).toHaveAttribute('aria-pressed', 'true');
+  await snow.click();
+  await expect(snow).toHaveAttribute('aria-pressed', 'true');
+});

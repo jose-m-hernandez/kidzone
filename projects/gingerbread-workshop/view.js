@@ -1,3 +1,4 @@
+import {createWeather} from './weather.js';
 import {offset, progress, revealDuration} from './assembly.js';
 import {windowLayer} from './windows.js';
 import {createWinter} from './winter.js';
@@ -8,8 +9,15 @@ export function createView(host,report){
  const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setClearColor('#e8ede6');renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1;host.replaceChildren(renderer.domElement);
  const scene=new THREE.Scene(), camera=new THREE.PerspectiveCamera(48,1,.05,100);const skyLight=new THREE.HemisphereLight(0xfff4d9,0x8e9d95,2.4);scene.add(skyLight);const sun=new THREE.DirectionalLight(0xffe5c5,3);sun.position.set(3,7,5);scene.add(sun);
  const winter = createWinter(scene);
+ const weather = createWeather(scene);
+ let weatherTime = 0, lastFrame = null;
+ function setSnow(enabled) {
+  weather.snow.visible = enabled;
+  invalidate();
+ }
  function paint(lens) {
   winter.frame(lens);
+  weather.draw(weatherTime, lens, !lifted && (!show || show.elapsed >= 4150));
   renderer.render(scene, lens);
  }
  const house=new THREE.Group();scene.add(house);const decorations=new THREE.Group();house.add(decorations);const roof=new THREE.Group();house.add(roof);
@@ -38,7 +46,7 @@ export function createView(host,report){
  const base=new THREE.Mesh(new THREE.CylinderGeometry(3.65,3.8,.18,64),material('#fff8e8'));base.position.y=-.12;scene.add(base);
  const ground=new THREE.Mesh(new THREE.CircleGeometry(30,64),material('#e8ede6'));ground.rotation.x=-Math.PI/2;ground.position.y=-.23;scene.add(ground);
  // Each panel has one shared coordinate system for flat drawing and 3D placement.
- let specs;
+ let specs, headroom;
  const shell = new THREE.Group();
  house.add(shell);
  const vec=a=>new THREE.Vector3(...a);
@@ -103,6 +111,7 @@ export function createView(host,report){
  function setModel(profile) {
  const {wall, rise} = models.find(model => model.id === profile);
  const peak = wall + rise;
+ headroom = Math.max(0, peak - 3.9) * .55;
  for (const surface of Object.values(specs ?? {})) surface.windows?.dispose();
  // Only the cookie shell changes. Keep the camera, furniture and event
  // listeners alive, and release the old panel textures before rebuilding.
@@ -155,6 +164,7 @@ export function createView(host,report){
    s.windows = windowLayer(m, panels.find(panel => panel.id === id), profile);
    s.windows.light(night);
   }
+  if (id === 'roof-right') weather.mount(m, peak, rise);
   if (s.roof) {
    // The two sloping ends and the eave lift with this half of the roof.
    for (const x of [0, 1]) pipe(roof, id, s.point(x, 0), s.point(x, 1));
@@ -169,13 +179,35 @@ export function createView(host,report){
  }
  setModel(models[0].id);
  let mode='outside',lifted=false,yaw=.65,pitch=.27,radius=9.7,insideYaw=0,insidePitch=0,position={x:1.25,z:1.35},frame=0;
- function invalidate(){if(!document.hidden&&!frame)frame=requestAnimationFrame(draw);}
- function draw(now){frame=0;const w=host.clientWidth,h=host.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();
+ let inView = true;
+ function invalidate() {
+  if (!document.hidden && inView && !frame) frame = requestAnimationFrame(draw);
+ }
+ const viewport = new THREE.Vector2();
+ function draw(now) {
+  frame = 0;
+  const w = host.clientWidth, h = host.clientHeight;
+  if (!w || !h) return;
+  renderer.getSize(viewport);
+  if (viewport.x !== w || viewport.y !== h) renderer.setSize(w, h, false);
+  if (camera.aspect !== w/h) {
+   camera.aspect = w/h;
+   camera.updateProjectionMatrix();
+  }
+  // One clock drives the reveal and the weather. Do not advance hidden
+  // time or request another frame when there is no visible motion.
+  const chimneyVisible = !lifted && (show || mode === 'outside');
+  const moving = !motion.matches && (weather.snow.visible || chimneyVisible);
+  if (moving) {
+   if (lastFrame !== null) weatherTime += (now - lastFrame) / 1000;
+   lastFrame = now;
+   invalidate();
+  } else lastFrame = null;
   if (show) {
    drawShow(now);
    return;
   }
-  if(mode==='outside'){camera.position.set(Math.sin(yaw)*radius*Math.cos(pitch),1.3+Math.sin(pitch)*radius,Math.cos(yaw)*radius*Math.cos(pitch));camera.lookAt(0,1.35,0);}else{camera.position.set(position.x,1.15,position.z);camera.lookAt(position.x-Math.sin(insideYaw)*Math.cos(insidePitch),1.15+Math.sin(insidePitch),position.z-Math.cos(insideYaw)*Math.cos(insidePitch));}paint(camera);
+  if(mode==='outside'){camera.position.set(Math.sin(yaw)*radius*Math.cos(pitch),1.3+headroom+Math.sin(pitch)*radius,Math.cos(yaw)*radius*Math.cos(pitch));camera.lookAt(0,1.35+headroom,0);}else{camera.position.set(position.x,1.15,position.z);camera.lookAt(position.x-Math.sin(insideYaw)*Math.cos(insidePitch),1.15+Math.sin(insidePitch),position.z-Math.cos(insideYaw)*Math.cos(insidePitch));}paint(camera);
  }
  function status(){report({mode,lifted,text:mode==='outside'?`Outside · roof ${lifted?'lifted':'on'}`:`Inside · bed, bedside table, and lamp · position ${position.x.toFixed(1)}, ${position.z.toFixed(1)}`});invalidate();}
  function update(design,panels){
@@ -223,10 +255,11 @@ export function createView(host,report){
   const lens = new THREE.PerspectiveCamera(43, width / height, .05, 100);
   const angle = mode === 'inside' ? .65 : yaw;
   const tilt = mode === 'inside' ? .27 : pitch;
-  const distance = 9.2;
+  const distance = 10.15;
+  const focus = 1.82 + headroom;
   lens.position.set(Math.sin(angle)*distance*Math.cos(tilt),
-    1.55 + distance*Math.sin(tilt), Math.cos(angle)*distance*Math.cos(tilt));
-  lens.lookAt(0, 1.55, 0);
+    focus + distance*Math.sin(tilt), Math.cos(angle)*distance*Math.cos(tilt));
+  lens.lookAt(0, focus, 0);
   const size = renderer.getSize(new THREE.Vector2());
   const ratio = renderer.getPixelRatio();
   try {
@@ -297,7 +330,7 @@ export function createView(host,report){
   }
   // Frame the exploded house first, then ease toward the finished cottage.
   const distance = (15.8 - 6.1*travel) * Math.max(1, 1.24 / camera.aspect);
-  const focus = 3.1 - 1.65*travel;
+  const focus = 3.1 - 1.65*travel + headroom;
   const tilt = .46 - .19*travel;
   camera.position.set(Math.sin(.65)*distance*Math.cos(tilt),
    focus + distance*Math.sin(tilt), Math.cos(.65)*distance*Math.cos(tilt));
@@ -322,7 +355,7 @@ export function createView(host,report){
   show = null;
   invalidate();
  }
- motion.addEventListener('change', () => { if (motion.matches) skipShow(); });
+ motion.addEventListener('change', () => { if (motion.matches) skipShow(); invalidate(); });
 
  function action(name){if(name==='outside'){mode='outside';}else if(name==='inside'){mode='inside';position={x:1.25,z:1.35};insideYaw=.5;insidePitch=0;}else if(name==='roof'){setRoofLifted(!lifted);}
   else if(name==='zoom-in')radius=Math.max(5.3,radius-.7);else if(name==='zoom-out')radius=Math.min(16,radius+.7);
@@ -333,5 +366,21 @@ export function createView(host,report){
  host.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;if(mode==='outside'){yaw-=dx*.008;pitch=THREE.MathUtils.clamp(pitch+dy*.005,.12,1.2);}else{insideYaw-=dx*.006;insidePitch=THREE.MathUtils.clamp(insidePitch-dy*.005,-.7,.7);}invalidate();});
  const release=()=>{drag=null;};for(const event of ['pointerup','pointercancel','lostpointercapture','blur'])host.addEventListener(event,release);window.addEventListener('blur',release);
  host.addEventListener('keydown',e=>{if(show)return;const map={ArrowLeft:'turn-left',ArrowRight:'turn-right',ArrowUp:'forward',ArrowDown:'backward','+':'zoom-in','=':'zoom-in','-':'zoom-out'};if(map[e.key]){e.preventDefault();action(map[e.key]);}});
- const observer=new ResizeObserver(invalidate);observer.observe(host);document.addEventListener('visibilitychange',()=>{release();if(show)show.previous=null;if(document.hidden){cancelAnimationFrame(frame);frame=0;}else invalidate();});status();return {beginShow,skipShow,endShow,setNight,home,setModel,update,action,facePanel,capture};
+ function visibilityChanged() {
+  release();
+  lastFrame = null;
+  if (show) show.previous = null;
+  if (document.hidden || !inView) {
+   cancelAnimationFrame(frame);
+   frame = 0;
+  } else invalidate();
+ }
+ new ResizeObserver(invalidate).observe(host);
+ new IntersectionObserver(([entry]) => {
+  inView = entry.isIntersecting;
+  visibilityChanged();
+ }).observe(host);
+ document.addEventListener('visibilitychange', visibilityChanged);
+ status();
+ return {beginShow,skipShow,endShow,setNight,setSnow,home,setModel,update,action,facePanel,capture};
 }

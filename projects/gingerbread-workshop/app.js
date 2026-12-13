@@ -602,6 +602,11 @@ try{
    scene.inert = false;
    slot.insertBefore(scene, $('navigation'));
  };
+ $('snow').onclick = () => {
+   const snow = $('snow').getAttribute('aria-pressed') !== 'true';
+   $('snow').setAttribute('aria-pressed', String(snow));
+   view.setSnow(snow);
+ };
  $('night').onclick = () => {
    const night = $('night').getAttribute('aria-pressed') !== 'true';
    $('night').setAttribute('aria-pressed', String(night));
