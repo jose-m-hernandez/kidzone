@@ -219,7 +219,9 @@ export function createView(host,report){
   // One clock drives the reveal and the weather. Do not advance hidden
   // time or request another frame when there is no visible motion.
   const chimneyVisible = !lifted && (show || mode === 'outside');
-  const moving = !motion.matches && (weather.snow.visible || chimneyVisible);
+  // Freeze weather with the completed composition until the maker
+  // takes a snapshot or returns to the editor.
+  const moving = !motion.matches && (!show || show.elapsed < revealDuration) && (weather.snow.visible || chimneyVisible);
   if (moving) {
    if (lastFrame !== null) weatherTime += (now - lastFrame) / 1000;
    lastFrame = now;

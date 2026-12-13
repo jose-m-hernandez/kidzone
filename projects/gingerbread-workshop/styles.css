@@ -244,14 +244,14 @@ dialog .actions { margin-top: 14px }
 #show { width: min(96vw, 1100px); padding: clamp(10px, 2vw, 22px); text-align: center }
 #show #scene { height: auto; aspect-ratio: 1460 / 950; margin-top: 12px }
 #show .actions { justify-content: center }
-#finish-show { color: white; background: var(--pine) }
+#snapshot:not([hidden]) { display: inline-flex; align-items: center; gap: 8px; color: white; background: var(--pine) }
 
 #show { width: min(96vw, 1100px, 104vh) }
 #show:has(#postcard:not([hidden])) { width: min(95vw, 660px) }
 #picture-preview canvas { display: block; max-height: 45vh; margin: 8px auto }
 #postcard .actions button { flex: 1 1 auto; padding-inline: 8px }
 #export-status:empty { display: none }
-#show #finish-show:hover { color: var(--pine) }
+#show #snapshot:hover { background: #184738 }
 
 .room-palette:not([hidden]) { display:flex; gap:10px; margin-top:8px; }
 .room-palette label { display:grid; grid-template-columns:auto minmax(90px,1fr); align-items:center; gap:6px; flex:1; }

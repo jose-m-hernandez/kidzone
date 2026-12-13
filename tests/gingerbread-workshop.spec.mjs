@@ -287,6 +287,7 @@ test('postcard download leaves the lifted roof and working house untouched', asy
   await page.locator('#roof').click();
   await page.locator('#reveal').click();
   await page.locator('#skip').click();
+  await page.locator('#snapshot').click();
   await page.locator('#greeting').fill('Snow day');
   await expect(page.locator('#picture-preview canvas')).toHaveAttribute('width', '1600');
   const [file] = await Promise.all([page.waitForEvent('download'), page.locator('#download-picture').click()]);
@@ -301,6 +302,7 @@ test('a portable house opens only after confirmation', async ({page}) => {
   await page.locator('#editor').press('Space');
   await page.locator('#reveal').click();
   await page.locator('#skip').click();
+  await page.locator('#snapshot').click();
   const result = page.waitForEvent('download');
   await page.locator('#save-file').click();
   const path = await (await result).path();
@@ -361,6 +363,8 @@ for (const reduced of [true, false]) test(`assembly restores the lifted roof wit
   const before = await page.locator('#status').textContent();
   await page.locator('#reveal').click();
   if (!reduced) await page.locator('#skip').evaluate(button => button.click());
+  await expect(page.locator('#postcard')).toBeHidden();
+  await page.locator('#snapshot').click();
   await expect(page.locator('#show-title')).toHaveText('Your postcard');
   await expect(page.locator('#zip')).toBeVisible();
   await expect(page.locator('#save-file')).toBeVisible();
@@ -380,6 +384,8 @@ test('snow and the roof switch independently through a reveal', async ({page}) =
   await snow.click();
   await page.locator('#roof').click();
   await page.locator('#reveal').click();
+  await expect(page.locator('#postcard')).toBeHidden();
+  await page.locator('#snapshot').click();
   await expect(page.locator('#show-title')).toHaveText('Your postcard');
   await expect(page.locator('#zip')).toBeVisible();
   await expect(page.locator('#save-file')).toBeVisible();
@@ -409,4 +415,16 @@ test('quilt and rug palettes survive a browser save', async ({page}) => {
  await expect(page.getByLabel('Quilt')).toHaveValue('#ce5262');
  await expect(page.getByLabel('Rug')).toHaveValue('#65a596');
  expect(errors).toEqual([]);
+});
+
+test('the finished house waits for a camera click', async ({page}) => {
+  await page.emulateMedia({reducedMotion: 'no-preference'});
+  await page.goto('/projects/gingerbread-workshop/');
+  await page.locator('#reveal').click();
+  const title = page.locator('#show-title');
+  await expect(title).toHaveText('Your gingerbread house', {timeout: 10000});
+  await expect(page.locator('#stage canvas')).toBeVisible();
+  await expect(page.locator('#postcard')).toBeHidden();
+  await page.getByRole('button', {name: 'Take a picture'}).click();
+  await expect(title).toHaveText('Your postcard');
 });

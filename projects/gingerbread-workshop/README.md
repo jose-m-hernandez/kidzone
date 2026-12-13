@@ -37,7 +37,7 @@ slope now and after copying. Candy canes turn around and icing follows
 the reflected path. Cancel keeps both pieces unchanged. Confirming replaces
 the other slope and selects it so Undo restores its previous design.
 
-**Watch it come together** ends on an editable 1600 × 1200 postcard.
+**Watch it come together** holds the final scene until you choose **Take a picture** for a 1600 × 1200 postcard or return to decorating.
 Save the PNG with your greeting, the entire offline workshop as an HTML5
 ZIP, or one editable JSON house file. Without WebGL the postcard shows
 the selected flat piece. Closing the card restores your original view.

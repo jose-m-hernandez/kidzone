@@ -413,15 +413,26 @@ $('reveal').onclick = () => {
   $('postcard').hidden = true;
   $('stage').hidden = !view;
   $('skip').hidden = !view;
+  $('snapshot').hidden = true;
   if (view) {
     $('stage').append(scene);
     scene.inert = true;
   }
   show.showModal();
-  if (view) view.beginShow(finishCard);
+  if (view) view.beginShow(() => {
+    if (!show.open) return;
+    $('show-title').textContent = 'Your gingerbread house';
+    $('skip').hidden = true;
+    $('snapshot').hidden = false;
+    $('snapshot').focus({preventScroll: true});
+  });
   else finishCard();
 };
 $('skip').onclick = () => view.skipShow();
+$('snapshot').onclick = () => {
+  $('snapshot').hidden = true;
+  finishCard();
+};
 $('finish-show').onclick = () => show.close();
 show.onclose = () => {
   if (view) {
