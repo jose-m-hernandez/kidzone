@@ -34,14 +34,15 @@ export function createDesign() {
  * @param {Design} design
  * @param {PanelId} id
  * @param {Decoration} item
+ * @param {number} [layer] History can reserve layers for undone edits.
  */
-export function addDecoration(design, id, item) {
+export function addDecoration(design, id, item, layer = nextLayer(design)) {
   const panel = panels.find(p => p.id === id);
   if (!panel || !item.points.length || !item.points.every(([x, y]) => contains(panel, x, y))) {
     return false;
   }
   // Copy the nested points too. The editor can keep moving its cursor after placement.
-  design[id].push({...structuredClone(item), layer: nextLayer(design)});
+  design[id].push({...structuredClone(item), layer});
   return true;
 }
 export function undo(design,id){return design[id].pop();}

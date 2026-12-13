@@ -54,7 +54,8 @@ Follow a tool ID from its button into a panel array, then into a saved copy.
   It needs no browser, storage key or library version.
 - `saves.js`: checks copy names and IDs, then asks `design.js` to check each
   house before reading or replacing the browser library.
-- `model.js`: panel shapes, decorations, undo, and bounded interior steps.
+- `model.js`: panel shapes, decorations and bounded interior steps.
+- `history.js`: one undo and redo timeline per piece, with shared layer numbers.
 - `candy.js`: original candy artwork shared by the editor and 3D geometry.
 - `app.js`: SVG editing, input ownership, and DOM status.
 - `view.js`: Three.js rendering and camera navigation. One pending render frame;

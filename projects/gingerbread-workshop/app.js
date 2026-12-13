@@ -1,12 +1,11 @@
 import {SAVE_KEY,readCreations,writeCreations} from './saves.js';
 import {candyParts} from './candy.js';
 import {tools} from './tools.js';
-import {panels,createDesign,contains,addDecoration,undo,decorationScale,nextLayer} from './model.js';
+import {panels,createDesign,contains,decorationScale} from './model.js';
+import {createHistory} from './history.js';
 const $=id=>document.getElementById(id),svgNS='http://www.w3.org/2000/svg';
 const design=createDesign();let selected=panels[0],tool='icing',color='#fff3d5',cursor=[200,190],stroke=null,view=null,decorationSize=1;
-const undoStack={},redoStack={};
-function pushHistory(id,action){(undoStack[id]??=[]).push(action);delete redoStack[id];}
-function clearHistory(){for(const id of Object.keys(undoStack))delete undoStack[id];for(const id of Object.keys(redoStack))delete redoStack[id];}
+let edits = createHistory(design);
 // Fit each candy's own outline into the same small square. This keeps a
 // narrow cane and a wide window recognizable without stretching either one.
 function toolPicture(id) {
@@ -143,8 +142,8 @@ function render(){
   else drawStamp($('art'), item);
  }
  $('marker').setAttribute('transform',`translate(${cursor.join(' ')})`);
- $('undo').disabled=!undoStack[p.id]?.length;
- $('redo').disabled=!redoStack[p.id]?.length;
+ $('undo').disabled=!edits.canUndo(p.id);
+ $('redo').disabled=!edits.canRedo(p.id);
  $('clear').disabled=!design[p.id].length;
  const total=Object.values(design).reduce((n,list)=>n+list.length,0),toolLabel=tools.find(entry=>entry.id===tool).label;
  const count = design[p.id].length;
@@ -154,7 +153,7 @@ function render(){
 }
 let pending=0;
 function scheduleRender(){if(!pending)pending=requestAnimationFrame(()=>{pending=0;render();});}
-function finishStroke(){if(!stroke)return;if(addDecoration(design,selected.id,stroke))pushHistory(selected.id,{kind:'add',item:structuredClone(design[selected.id].at(-1))});stroke=null;render();}
+function finishStroke(){if(!stroke)return;edits.add(selected.id, stroke);stroke=null;render();}
 $('decoration-size').oninput=()=>{release();decorationSize=Number($('decoration-size').value)/100;render();};
 $('panel').onchange = () => {
   release();
@@ -179,9 +178,14 @@ for (const button of tray.children) {
     render();
   };
 }
-$('undo').onclick=()=>{release();const stack=undoStack[selected.id];if(!stack?.length)return;const action=stack.pop();if(action.kind==='clear')design[selected.id]=structuredClone(action.before);else undo(design,selected.id);(redoStack[selected.id]??=[]).push(action);render();};
-$('redo').onclick=()=>{release();const stack=redoStack[selected.id];if(!stack?.length)return;const action=stack.pop();if(action.kind==='clear')design[selected.id]=[];else design[selected.id].push(structuredClone(action.item));(undoStack[selected.id]??=[]).push(action);render();};
-$('clear').onclick=()=>{release();if(!design[selected.id].length)return;pushHistory(selected.id,{kind:'clear',before:structuredClone(design[selected.id])});design[selected.id]=[];render();};
+function editPiece(action) {
+  release();
+  action(selected.id);
+  render();
+}
+$('undo').onclick = () => editPiece(edits.undo);
+$('redo').onclick = () => editPiece(edits.redo);
+$('clear').onclick = () => editPiece(id => edits.replace(id, []));
 function point(event){const pt=new DOMPoint(event.clientX,event.clientY).matrixTransform($('editor').getScreenCTM().inverse());return [Math.round(pt.x),Math.round(pt.y)];}
 let pointer=null;
 function drawAt(pt){
@@ -190,7 +194,7 @@ function drawAt(pt){
   finishStroke();
   return;
  }
- if(!stroke)stroke={tool:'icing',color,size:decorationSize,layer:nextLayer(design),points:[pt]};
+ if(!stroke)stroke={tool:'icing',color,size:decorationSize,layer:edits.nextLayer(),points:[pt]};
  else{
   const prev=stroke.points.at(-1);
   if(Math.hypot(pt[0]-prev[0],pt[1]-prev[1])<2)return;
@@ -211,7 +215,7 @@ $('editor').addEventListener('pointerdown',e=>{
  if(tool==='icing')drawAt(pt);
  else if(contains(selected,...pt)){
   cursor=pt;
-  if(addDecoration(design,selected.id,{tool,color,size:decorationSize,points:[pt]}))pushHistory(selected.id,{kind:'add',item:structuredClone(design[selected.id].at(-1))});
+  edits.add(selected.id, {tool,color,size:decorationSize,points:[pt]});
   render();
  }
 });
@@ -242,7 +246,7 @@ for(const event of ['pointercancel','lostpointercapture'])$('editor').addEventLi
 $('editor').addEventListener('blur',release);
 window.addEventListener('blur',release);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)release();});
-$('editor').addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown',' ','Enter'].includes(e.key)){e.preventDefault();finishStroke();if(e.key===' '||e.key==='Enter'){if(addDecoration(design,selected.id,{tool,color,size:decorationSize,points:[[...cursor]]}))pushHistory(selected.id,{kind:'add',item:structuredClone(design[selected.id].at(-1))});}else{const next=[cursor[0]+(e.key==='ArrowLeft'?-10:e.key==='ArrowRight'?10:0),cursor[1]+(e.key==='ArrowUp'?-10:e.key==='ArrowDown'?10:0)];if(contains(selected,...next))cursor=next;}render();if(e.key.startsWith('Arrow'))previewAt(cursor);}});
+$('editor').addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown',' ','Enter'].includes(e.key)){e.preventDefault();finishStroke();if(e.key===' '||e.key==='Enter'){edits.add(selected.id, {tool,color,size:decorationSize,points:[[...cursor]]});}else{const next=[cursor[0]+(e.key==='ArrowLeft'?-10:e.key==='ArrowRight'?10:0),cursor[1]+(e.key==='ArrowUp'?-10:e.key==='ArrowDown'?10:0)];if(contains(selected,...next))cursor=next;}render();if(e.key.startsWith('Arrow'))previewAt(cursor);}});
 let creations=[],storage=null,kept=JSON.stringify(design);
 function showCreations(preferred){
  $('saved-creation').replaceChildren(...(creations.length?creations.map(entry=>{const option=document.createElement('option');option.value=entry.id;option.textContent=entry.name;return option;}):[Object.assign(document.createElement('option'),{textContent:'No saved houses yet',value:''})]));
@@ -274,7 +278,7 @@ $('save-creation').onclick=()=>{
 $('load-creation').onclick=()=>{
  const entry=creations.find(c=>c.id===$('saved-creation').value);if(!entry)return;
  if(JSON.stringify(design)!==kept&&Object.values(design).some(list=>list.length)&&!window.confirm('Open this saved house? Your changes that are not saved will be lost.'))return;
- release();Object.assign(design,structuredClone(entry.design));clearHistory();kept=JSON.stringify(design);$('creation-name').value=entry.name;render();$('save-status').textContent=`Opened “${entry.name}”. Changes are saved only when you save another copy.`;
+ release();Object.assign(design,structuredClone(entry.design));edits=createHistory(design);kept=JSON.stringify(design);$('creation-name').value=entry.name;render();$('save-status').textContent=`Opened “${entry.name}”. Changes are saved only when you save another copy.`;
 };
 $('delete-creation').onclick=()=>{
  const id=$('saved-creation').value;
