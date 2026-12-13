@@ -66,6 +66,14 @@
 <div id="scene" tabindex="0" role="application" aria-label="3D house. Outside: drag or use arrows to rotate, plus and minus to zoom. Inside: arrows to step and turn."><p id="loading">Setting the little table…</p></div><div class="view-tools" id="navigation"><button id="turn-left" aria-label="Turn left">↶ Turn</button><button id="forward">Step forward</button><button id="backward">Step back</button><button id="turn-right" aria-label="Turn right">Turn ↷</button><button id="zoom-in" aria-label="Zoom in">＋</button><button id="zoom-out" aria-label="Zoom out">−</button></div><p class="hint" id="view-help">Drag to turn the house. Use + / − to look closer.</p><p id="view-status" role="status">Outside · roof on</p>
 </section>
 
+<section class="keepsakes" aria-labelledby="keep-title">
+  <h2 id="keep-title">Take it home</h2>
+  <div class="actions">
+    <button id="picture">Make a postcard</button>
+  </div>
+  <p class="hint">Turn the house to choose your picture. Lift the roof to show the room.</p>
+  <p id="file-status" role="status"></p>
+</section>
 <section class="saved-creations" aria-labelledby="saved-title">
   <h2 id="saved-title">Your saved creations</h2>
   <div class="save-row">
@@ -80,6 +88,15 @@
   <p class="hint">Save a copy before reloading. Houses stay in this browser on this device. Clearing browser data removes them.</p><p id="save-status" role="status" aria-live="polite"></p>
 </section>
 </main>
+<dialog id="picture-dialog" aria-labelledby="picture-title">
+  <h2 id="picture-title">Your postcard</h2>
+  <div id="picture-preview"></div>
+  <p class="hint" id="picture-note"></p>
+  <div class="actions">
+    <button id="close-picture">Back to decorating</button>
+    <button id="download-picture">Download PNG</button>
+  </div>
+</dialog>
 <dialog id="mirror-dialog" aria-labelledby="mirror-title" aria-describedby="mirror-note">
   <h2 id="mirror-title">Mirror to other roof</h2>
   <p id="mirror-note"></p>

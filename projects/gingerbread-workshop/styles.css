@@ -191,7 +191,7 @@ footer { margin: auto; padding-block: 15px }
   .save-row .actions { width: 100% }
 }
 
-#mirror-dialog {
+dialog {
   width: min(92vw, 580px);
   background: var(--paper);
   color: inherit;
@@ -199,11 +199,18 @@ footer { margin: auto; padding-block: 15px }
   border-radius: 18px;
   padding: 20px;
 }
-#mirror-dialog::backdrop { background: #30190eb3 }
+dialog::backdrop { background: #30190eb3 }
 .roof-samples { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-block: 16px }
 .roof-samples figure { margin: 0; min-width: 0 }
 .roof-samples figcaption { font-weight: 700; margin-bottom: 6px }
 .roof-samples svg { display: block; width: 100%; background: radial-gradient(#d89651, #9b5025); border-radius: 6px; overflow: hidden }
-#mirror-dialog .actions { justify-content: end }
+dialog .actions { justify-content: end }
 #mirror:enabled { color: var(--pine); border-color: var(--pine) }
 #apply-mirror { background: var(--pine); color: white }
+
+.keepsakes { grid-column: 1 / -1 }
+.keepsakes button, #download-picture { background: var(--pine); color: white }
+.keepsakes button:enabled:hover, #download-picture:enabled:hover { background: #184738 }
+#picture-preview canvas { width: 100%; max-height: 55vh; object-fit: contain }
+dialog .actions { margin-top: 14px }
+#file-status:empty { display: none }

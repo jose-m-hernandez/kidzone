@@ -22,7 +22,7 @@
   "safety": {
     "privacy": "Named creations are saved only in this browser on this device when Save a copy is pressed. No accounts, uploads, sharing, or network requests. Saved houses can be deleted.",
     "adultHelp": "An adult can help with 3D navigation and translating the sketch to a physical craft.",
-    "notes": "No timers, losing, sound, or automatic camera motion. Not a cutting template or baking guide."
+    "notes": "PNG postcards download locally without save names. No timers, losing, sound or animated camera movements. Not a baking template."
   },
   "runtime": {
     "type": "static",

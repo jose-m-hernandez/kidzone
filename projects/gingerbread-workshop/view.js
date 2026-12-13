@@ -138,6 +138,29 @@ export function createView(host,report){
    }
   }invalidate();
  }
+ // Use the maker's direction, but a separate lens and distance so the
+ // complete cottage fits even when the live view is zoomed in or indoors.
+ function capture(ctx, x, y, width, height) {
+  if (renderer.getContext().isContextLost()) throw new Error('3D view unavailable');
+  const lens = new THREE.PerspectiveCamera(43, width / height, .05, 100);
+  const angle = mode === 'inside' ? .65 : yaw;
+  const tilt = mode === 'inside' ? .48 : pitch;
+  const distance = 9.2;
+  lens.position.set(Math.sin(angle)*distance*Math.cos(tilt),
+    1.55 + distance*Math.sin(tilt), Math.cos(angle)*distance*Math.cos(tilt));
+  lens.lookAt(0, 1.55, 0);
+  const size = renderer.getSize(new THREE.Vector2());
+  const ratio = renderer.getPixelRatio();
+  try {
+   renderer.setSize(width / ratio, height / ratio, false);
+   renderer.render(scene, lens);
+   ctx.drawImage(renderer.domElement, x, y, width, height);
+  } finally {
+   renderer.setSize(size.x, size.y, false);
+   renderer.render(scene, camera);
+  }
+ }
+
  function setRoofLifted(value) {
   lifted = value;
   roof.visible = !lifted;
@@ -167,5 +190,5 @@ export function createView(host,report){
  host.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;if(mode==='outside'){yaw-=dx*.008;pitch=THREE.MathUtils.clamp(pitch+dy*.005,.12,1.2);}else{insideYaw-=dx*.006;insidePitch=THREE.MathUtils.clamp(insidePitch-dy*.005,-.7,.7);}invalidate();});
  const release=()=>{drag=null;};for(const event of ['pointerup','pointercancel','lostpointercapture','blur'])host.addEventListener(event,release);window.addEventListener('blur',release);
  host.addEventListener('keydown',e=>{const map={ArrowLeft:'turn-left',ArrowRight:'turn-right',ArrowUp:'forward',ArrowDown:'backward','+':'zoom-in','=':'zoom-in','-':'zoom-out'};if(map[e.key]){e.preventDefault();action(map[e.key]);}});
- const observer=new ResizeObserver(invalidate);observer.observe(host);document.addEventListener('visibilitychange',()=>{release();if(document.hidden){cancelAnimationFrame(frame);frame=0;}else invalidate();});status();return {update,action,facePanel};
+ const observer=new ResizeObserver(invalidate);observer.observe(host);document.addEventListener('visibilitychange',()=>{release();if(document.hidden){cancelAnimationFrame(frame);frame=0;}else invalidate();});status();return {update,action,facePanel,capture};
 }

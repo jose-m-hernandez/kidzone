@@ -263,3 +263,17 @@ test('a roof replacement needs confirmation and can be undone on the destination
   await page.locator('#undo').click();
   await expect(editor.locator('[data-candy]')).toHaveAttribute('data-candy', 'star');
 });
+
+test('postcard download leaves the lifted roof and working house untouched', async ({page}) => {
+  await page.goto('/projects/gingerbread-workshop/');
+  await expect(page.locator('#scene canvas')).toBeVisible();
+  await page.locator('#editor').press('Space');
+  await page.locator('#roof').click();
+  await page.locator('#picture').click();
+  await expect(page.locator('#picture-preview canvas')).toHaveAttribute('width', '1600');
+  const [file] = await Promise.all([page.waitForEvent('download'), page.locator('#download-picture').click()]);
+  expect(file.suggestedFilename()).toBe('gingerbread-postcard.png');
+  await page.locator('#close-picture').click();
+  await expect(page.locator('#view-status')).toContainText('roof lifted');
+  await expect(page.locator('#status')).toContainText('1 decoration here');
+});

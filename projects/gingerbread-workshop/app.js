@@ -1,3 +1,4 @@
+import {download, postcard} from './keepsakes.js';
 import {SAVE_KEY,readCreations,writeCreations} from './saves.js';
 import {candyParts} from './candy.js';
 import {tools} from './tools.js';
@@ -297,6 +298,33 @@ $('editor').addEventListener('blur',release);
 window.addEventListener('blur',release);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)release();});
 $('editor').addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown',' ','Enter'].includes(e.key)){e.preventDefault();finishStroke();if(e.key===' '||e.key==='Enter'){edits.add(selected.id, {tool,color,size:decorationSize,points:[[...cursor]]});}else{const next=[cursor[0]+(e.key==='ArrowLeft'?-10:e.key==='ArrowRight'?10:0),cursor[1]+(e.key==='ArrowUp'?-10:e.key==='ArrowDown'?10:0)];if(contains(selected,...next))cursor=next;}render();if(e.key.startsWith('Arrow'))previewAt(cursor);}});
+const pictureDialog = $('picture-dialog');
+$('picture').onclick = async () => {
+  release();
+  $('picture').disabled = true;
+  $('file-status').textContent = '';
+  try {
+    const {card, flat} = await postcard(view, $('editor'));
+    const png = await new Promise(resolve => card.toBlob(resolve, 'image/png'));
+    if (!png) throw new Error('Picture unavailable');
+    $('picture-preview').replaceChildren(card);
+    $('picture-note').textContent = flat
+      ? '3D is unavailable. This picture shows your selected piece.'
+      : 'This picture leaves out your name and the workshop controls.';
+    $('download-picture').onclick = () => download(png, 'gingerbread-postcard.png');
+    pictureDialog.showModal();
+  } catch {
+    $('file-status').textContent = 'Could not make a picture. Your house is still here.';
+  } finally {
+    $('picture').disabled = false;
+  }
+};
+$('close-picture').onclick = () => pictureDialog.close();
+pictureDialog.onclose = () => {
+  $('picture-preview').replaceChildren();
+  $('download-picture').onclick = null;
+};
+
 let creations=[],storage=null,kept=JSON.stringify(design);
 function showCreations(preferred){
  $('saved-creation').replaceChildren(...(creations.length?creations.map(entry=>{const option=document.createElement('option');option.value=entry.id;option.textContent=entry.name;return option;}):[Object.assign(document.createElement('option'),{textContent:'No saved houses yet',value:''})]));

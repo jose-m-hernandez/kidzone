@@ -37,13 +37,18 @@ slope now and after copying. Candy canes turn around and icing follows
 the reflected path. Cancel keeps both pieces unchanged. Confirming replaces
 the other slope and selects it so Undo restores its previous design.
 
+Make a postcard previews a 1600 × 1200 PNG with the controls and save name
+left out. The picture uses your outside angle and roof visibility with its
+own framing. From inside, it uses a three-quarter view. Without WebGL it
+shows your selected flat piece. Download PNG keeps the picture locally.
+
 Use Save a copy to keep up to 20 named designs in this browser on this device.
 Open saved house restores a copy; save again to keep edits as a new version.
 Delete saved house removes that saved copy without changing the current design.
 Saved-house lists stay in sync between tabs; saving or deleting rereads the
 latest stored list so it does not overwrite another tab’s copies.
 Unsaved changes reset on reload. Browser data clearing or private browsing can
-remove saves; there is no sync, export, printing, audio, upload, analytics, or sharing. The house is a visual
+remove saves; there is no sync, printing, audio, upload, analytics, or sharing. The house is a visual
 sketch, not a measured cutting template. Windows and doors are painted
 features; use Step inside to enter. Panels have no modeled material thickness.
 Camera changes are immediate, with no auto-motion or inertia; only invalidated
