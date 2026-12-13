@@ -194,3 +194,18 @@ test('redo restores stamps and clears, and a new edit replaces redo',async({page
  await page.getByRole('button',{name:'↶ Undo',exact:true}).click();await page.getByRole('button',{name:/Sugar star$/}).click();await page.locator('#editor').focus();await page.keyboard.press('Space');await expect(page.locator('#redo')).toBeDisabled();
  expect(errors).toEqual([]);
 });
+
+test('changing pieces reveals the floor and restores the roof without fighting manual controls', async ({page}) => {
+  await page.goto('/projects/gingerbread-workshop/');
+  await expect(page.locator('#scene canvas')).toBeVisible();
+  const piece = page.getByLabel('Your gingerbread piece');
+  const view = page.locator('#view-status');
+  await page.getByRole('button', {name: 'Step inside'}).click();
+  await piece.selectOption('floor');
+  await expect(view).toHaveText('Outside · roof lifted');
+  await piece.selectOption('roof-left');
+  await expect(view).toHaveText('Outside · roof on');
+  await page.getByRole('button', {name: 'Lift roof'}).click();
+  await page.locator('#editor').press('Space');
+  await expect(view).toHaveText('Outside · roof lifted');
+});

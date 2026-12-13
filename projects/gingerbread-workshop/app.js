@@ -120,7 +120,13 @@ let pending=0;
 function scheduleRender(){if(!pending)pending=requestAnimationFrame(()=>{pending=0;render();});}
 function finishStroke(){if(!stroke)return;if(addDecoration(design,selected.id,stroke))pushHistory(selected.id,{kind:'add',item:structuredClone(design[selected.id].at(-1))});stroke=null;render();}
 $('decoration-size').oninput=()=>{release();decorationSize=Number($('decoration-size').value)/100;render();};
-$('panel').onchange=()=>{release();selected=panels.find(p=>p.id===$('panel').value);cursor=[selected.w/2,selected.h/2];render();};
+$('panel').onchange = () => {
+  release();
+  selected = panels.find(panel => panel.id === $('panel').value);
+  cursor = [selected.w / 2, selected.h / 2];
+  view?.facePanel(selected.id);
+  render();
+};
 for (const button of tray.children) {
   button.onclick = () => {
     release();
@@ -240,5 +246,6 @@ render();
 try{
  const {createView}=await import('./view.js');
  view=createView($('scene'),({mode,lifted,text})=>{$('view-status').textContent=text;$('outside').setAttribute('aria-pressed',String(mode==='outside'));$('inside').setAttribute('aria-pressed',String(mode==='inside'));$('roof').setAttribute('aria-pressed',String(lifted));$('roof').textContent=lifted?'Put roof back':'Lift roof';$('zoom-in').disabled=$('zoom-out').disabled=mode==='inside';$('view-help').textContent=mode==='inside'?'Drag to look. Step with buttons or ↑ / ↓; turn with ← / →. Furniture and walls keep you inside.':'Drag to turn the house. Use + / − to look closer. Arrow keys also work.';});
+ if (selected !== panels[0]) view.facePanel(selected.id);
  for(const id of ['outside','inside','roof','turn-left','turn-right','forward','backward','zoom-in','zoom-out'])$(id).onclick=()=>view.action(id);render();
 }catch(error){$('scene').replaceChildren(Object.assign(document.createElement('p'),{textContent:'The 3D view needs WebGL. You can still decorate the flat pieces here. Try another browser for the house preview.'}));for(const b of document.querySelectorAll('.view-tools button'))b.disabled=true;$('view-status').textContent='3D preview unavailable';}

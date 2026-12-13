@@ -11,7 +11,9 @@ an assembled 3D house. The room includes a bed, bedside table, and lamp.
 Serve the repository with `node server.mjs` and open
 `/projects/gingerbread-workshop/`. No build step or runtime network access.
 
-Pick a panel, tool, and color. Gumdrops have a still, sparkly sugar coating in the flat and 3D views.
+Pick a panel, tool, and color. Switching pieces turns the house toward
+that piece. Selecting the floor lifts the roof and looks down into the room.
+Selecting a wall or roof puts the roof back. Drawing leaves the camera alone. Gumdrops have a still, sparkly sugar coating in the flat and 3D views.
 Lollipops have six rainbow spiral ribbons with thin vanilla seams. Candy canes, chocolates, candy corn, and
 sugar stars have their own fixed colors; the palette colors gingerbread people, icing, gumdrops,
 peppermints, and frosting-window frames.
