@@ -132,8 +132,8 @@ for(const touch of [false,true])test(`saved houses survive reload and keep previ
  const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto('http://127.0.0.1:4173/projects/gingerbread-workshop/');await expect(page.locator('#scene canvas')).toBeVisible();
  await page.getByRole('button',{name:/Gumdrop$/}).click();const slider=page.getByLabel('Decoration size');await slider.focus();await page.keyboard.press('End');await page.locator('#editor').focus();await page.keyboard.press('Space');
- await page.getByLabel('Your gingerbread piece').selectOption('back');await page.getByRole('button',{name:/Arched frosting window$/}).click();await slider.focus();await page.keyboard.press('Home');await page.locator('#editor').focus();await page.keyboard.press('Space');
- await openHouseControls(page);await page.getByRole('button',{name:'Save a copy',exact:true}).click();await page.locator('#close-houses').click();await expect(page.locator('#save-status')).toContainText('Saved');
+ await expect(page.locator('#manual-save-status')).toContainText('Not saved yet');await page.getByLabel('Your gingerbread piece').selectOption('back');await page.getByRole('button',{name:/Arched frosting window$/}).click();await slider.focus();await page.keyboard.press('Home');await page.locator('#editor').focus();await page.keyboard.press('Space');
+ await openHouseControls(page);await page.getByRole('button',{name:'Save a copy',exact:true}).click();await page.locator('#close-houses').click();await expect(page.locator('#save-status')).toContainText('Saved');await expect(page.locator('#manual-save-status')).toHaveText('Saved in this browser');
  await page.getByRole('button',{name:'Clear this piece',exact:true}).click();await openHouseControls(page);await page.getByRole('button',{name:'Save a copy',exact:true}).click();await page.locator('#close-houses').click();
  await page.reload();await expect(page.locator('#scene canvas')).toBeVisible();await expect(page.locator('#house-list .house-row')).toHaveCount(2);
  await openHouseControls(page);await page.locator('#house-list .house-row').last().click();await page.getByRole('button',{name:'Open saved house',exact:true}).click();
@@ -508,4 +508,33 @@ test('turning the house and tapping a wall are separate gestures', async ({page}
   await scene.click();
   await expect(page.locator('#panel')).toHaveValue('right');
   await expect(page.locator('#status')).toContainText('0 on your house');
+});
+
+
+test('legacy house rows stay distinct and closing the library returns to the chooser', async ({page}) => {
+ const design=Object.fromEntries(['front','back','left','right','roof-left','roof-right','floor'].map(id=>[id,[]]));
+ const library={version:1,creations:[{id:'legacy-older-one',name:'Original',design},{id:'legacy-older-two',name:'Other original',design}]};
+ await page.addInitScript(value=>localStorage.setItem('kidzone.gingerbread-workshop.creations.v1',JSON.stringify(value)),library);
+ await page.goto('/projects/gingerbread-workshop/');
+ const before=await page.evaluate(()=>localStorage.getItem('kidzone.gingerbread-workshop.creations.v1'));
+ await page.locator('#new-house').click();
+ await page.locator('#starter').check();
+ await page.locator('#browse-saves').click();
+ const rows=page.locator('#house-list .house-row');
+ await expect(rows).toHaveCount(2);
+ await expect(rows.first()).toContainText('Date not recorded');
+ expect(await rows.first().textContent()).not.toBe(await rows.last().textContent());
+ await page.locator('#close-houses').press('Escape');
+ await expect(page.locator('#welcome')).toBeVisible();
+ await expect(page.locator('#starter')).toBeChecked();
+ await page.locator('#browse-saves').click();
+ await page.locator('#load-creation').click();
+ await expect(page.locator('#welcome')).toBeHidden();
+ await expect(page.locator('#saved-houses')).toBeHidden();
+ await expect(page.locator('#manual-save-status')).toHaveText('Saved in this browser');
+ await page.locator('#editor').press('Space');
+ await expect(page.locator('#manual-save-status')).toContainText('Not saved yet');
+ await page.locator('#undo').click();
+ await expect(page.locator('#manual-save-status')).toHaveText('Saved in this browser');
+ expect(await page.evaluate(()=>localStorage.getItem('kidzone.gingerbread-workshop.creations.v1'))).toBe(before);
 });

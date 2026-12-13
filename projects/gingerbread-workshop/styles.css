@@ -341,3 +341,10 @@ label:has(input[type=checkbox]) { cursor: pointer }
 @media (max-width: 600px) {
   #photo-framing .actions { grid-template-columns: repeat(2, minmax(0, 1fr)) }
 }
+
+#house-access { display: grid; gap: 4px; max-width: 200px; flex-shrink: 0 }
+#house-access[hidden] { display: none }
+#manual-save-status { display: block; margin: 0; font-size: 12px; line-height: 1.4 }
+@media (max-width: 760px) {
+  #house-access { grid-area: 1 / 1; max-width: 100% }
+}

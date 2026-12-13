@@ -359,3 +359,26 @@ with Jose, and test migration on copied data before touching the live library.
 Single-file viewer packaging, public/native sharing and Claude artifact adaptation
 are also deferred. Continue with one small reviewed slice; do not take this plan
 as permission to implement the full autosave roadmap in one pass.
+
+
+## Review follow-up: manual-save clarity and small navigation fixes
+
+José's three review points are implemented and checked: a truthful manual
+save-status line by My houses; stable short copy codes for legacy rows without
+dates; and retaining the house chooser beneath My houses so Done/Escape returns
+to it. No autosave or migration is introduced. Only a successful browser save
+or opening an existing browser copy can show Saved in this browser. Subsequent
+house/room edits show Not saved yet; downloading JSON does not mark it saved.
+Deleting that stored copy removes the saved claim. Copy codes distinguish older
+same-model houses without rewriting their records or asking for names.
+
+### Optional sea-god idea — considered, not implemented
+
+A playful nod to the Poseidon/José mix-up: an original candy sea god could peek
+out of Peppermint Beach's water after a deliberate **Who's in the waves?** tap.
+Keep it optional, friendly and quiet, with a dismiss/replay control and a DOM
+description. Use a small elapsed-time rise owned by the existing scene lifecycle;
+pause when hidden, show a still pose for reduced motion, and keep it out of
+photo capture unless the maker deliberately wants it there. No sound, tracking,
+new storage, external assets, timers competing with the renderer, or jump scare.
+Review a still sketch first. Keep this separate from merge-critical save fixes.

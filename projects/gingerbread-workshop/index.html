@@ -25,7 +25,10 @@
 </head>
 <body>
 <header>
-  <button id="my-houses" aria-haspopup="dialog" aria-controls="saved-houses" hidden>My houses</button>
+  <div id="house-access" hidden>
+    <button id="my-houses" aria-haspopup="dialog" aria-controls="saved-houses" hidden>My houses</button>
+    <p id="manual-save-status" role="status" aria-live="polite"></p>
+  </div>
   <h1>
     <svg class="cookie" viewBox="0 0 48 48" aria-hidden="true">
       <path d="M6 21 24 5l18 16v20H6Z" fill="#b56a36" stroke="#824226" stroke-width="3" stroke-linejoin="round"/>

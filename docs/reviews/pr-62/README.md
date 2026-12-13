@@ -84,3 +84,26 @@ rather than card dimensions.
 | Before: three file choices | After: picture and bonus 3D viewer |
 | --- | --- |
 | ![Retake card with picture, ZIP and JSON downloads](./retake-card.jpg) | ![Card with picture and 3D viewer only](./postcard-two-downloads.jpg) |
+
+
+## José's review: visible manual-save status
+
+Moving Save a copy into My houses hid the manual-save reminder. The header now
+says **Not saved yet · Save in My houses**, changing to **Saved in this browser**
+only after a successful browser save or loading a stored copy. House edits make
+it unsaved again; downloading a file does not claim a browser save.
+
+| Before: no visible save state | After: truthful manual-save reminder |
+| --- | --- |
+| ![Header without save status](./workspace-after.jpg) | ![Header with Not saved yet reminder](./manual-save-notice.jpg) |
+
+Older copies without dates now have stable short copy codes (no renamed or
+rewritten records). Keeping the chooser underneath the library means Done or
+Escape returns to the chooser; opening a house closes both as expected.
+
+![Legacy house with an identifying copy code](./legacy-copy-code.jpg)
+
+Focused browser checks cover desktop/phone save/reload, blocked storage, and
+legacy distinction/chooser return; the latter also verifies that edit/undo
+updates the notice and does not rewrite the old library. The sea-god surprise
+is an optional plan note only, separate from these review fixes.

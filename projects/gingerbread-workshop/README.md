@@ -50,9 +50,9 @@ Before switching houses, save your changes, discard them or cancel.
 **Download editable house (.json)** in **My houses** also works if browser
 storage is full. Check the download before discarding your edits.
 
-Open **My houses** at the top left to use Save a copy, Open saved house, or Delete saved house. The popup appears after you start decorating (including changing room colors), or immediately if this browser already has saved houses. Done or Escape returns to the table. Saving is still manual.
+Open **My houses** at the top left to use Save a copy, Open saved house, or Delete saved house. The popup appears after you start decorating (including changing room colors), or immediately if this browser already has saved houses. Done or Escape returns to the table. Saving is still manual. A status beside My houses says Not saved yet until you save a browser copy or open one, and returns to Not saved yet after edits. A JSON download does not mark the house as saved in this browser.
 
-Use Save a copy to keep up to 20 designs in this browser on this device. My houses lists each copy by model icon and model name, with the last saved time for new copies. Older copies without a recorded timestamp say Date not recorded; their stored names and artwork are preserved, without a migration. Saving is still manual and creates a new copy.
+Use Save a copy to keep up to 20 designs in this browser on this device. My houses lists each copy by model icon and model name, with the last saved time for new copies. Older copies without a recorded timestamp say Date not recorded and show a stable short copy code to distinguish them; their stored names and artwork are preserved, without a migration. Saving is still manual and creates a new copy.
 Open saved house restores a copy; save again to keep edits as a new version.
 Delete saved house removes that saved copy without changing the current design.
 Saved-house lists stay in sync between tabs; saving or deleting rereads the
