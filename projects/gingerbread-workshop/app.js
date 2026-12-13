@@ -421,6 +421,10 @@ $('editor').addEventListener('keydown', event => {
 const show = $('show');
 const scene = $('scene');
 const slot = scene.parentElement;
+const editorSceneLabel = scene.getAttribute('aria-label');
+for (const button of document.querySelectorAll('[data-photo-action]')) {
+  button.onclick = () => view?.action(button.dataset.photoAction);
+}
 let presentation = 0;
 async function finishCard() {
   const run = presentation;
@@ -447,6 +451,7 @@ async function finishCard() {
   }
   $('show-title').textContent = 'Your postcard';
   $('stage').hidden = true;
+  $('photo-framing').hidden = true;
   $('postcard').hidden = false;
   $('skip').hidden = true;
   $('finish-show').focus({preventScroll: true});
@@ -462,6 +467,7 @@ $('reveal').onclick = () => {
   $('stage').hidden = !view;
   $('skip').hidden = !view;
   $('snapshot').hidden = true;
+  $('photo-framing').hidden = true;
   if (view) {
     $('stage').append(scene);
     scene.inert = true;
@@ -470,6 +476,9 @@ $('reveal').onclick = () => {
   if (view) view.beginShow(() => {
     if (!show.open) return;
     $('show-title').textContent = 'Your gingerbread house';
+    scene.inert = false;
+    scene.setAttribute('aria-label', 'Photo view. Drag or use arrow keys to turn and tilt the house. Plus and minus zoom.');
+    $('photo-framing').hidden = false;
     $('skip').hidden = true;
     $('snapshot').hidden = false;
     $('snapshot').focus({preventScroll: true});
@@ -478,6 +487,7 @@ $('reveal').onclick = () => {
 };
 $('skip').onclick = () => view.skipShow();
 $('snapshot').onclick = () => {
+  scene.inert = true;
   $('snapshot').hidden = true;
   finishCard();
 };
@@ -486,6 +496,7 @@ show.onclose = () => {
   if (view) {
     view.endShow();
     scene.inert = false;
+    scene.setAttribute('aria-label', editorSceneLabel);
     slot.insertBefore(scene, $('navigation'));
   }
   $('greeting').oninput = null;

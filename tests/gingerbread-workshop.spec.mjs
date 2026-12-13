@@ -441,8 +441,24 @@ test('the finished house waits for a camera click', async ({page}) => {
   await expect(title).toHaveText('Your gingerbread house', {timeout: 10000});
   await expect(page.locator('#stage canvas')).toBeVisible();
   await expect(page.locator('#postcard')).toBeHidden();
+  const artwork = await page.locator('#status').textContent();
+  const stored = await page.evaluate(() => localStorage.getItem('kidzone.gingerbread-workshop.creations.v1'));
+  const image = page.locator('#stage canvas');
+  const original = (await image.screenshot()).toString('base64');
+  await page.locator('[data-photo-action="turn-right"]').click();
+  await page.locator('[data-photo-action="zoom-in"]').click();
+  await expect.poll(async () => (await image.screenshot()).toString('base64')).not.toBe(original);
+  const positioned = (await image.screenshot()).toString('base64');
+  // The finished weather stays still while composing the picture.
+  await expect.poll(async () => (await image.screenshot()).toString('base64')).toBe(positioned);
+  await page.locator('#scene').press('ArrowLeft');
+  await page.locator('#scene').press('+');
   await page.getByRole('button', {name: 'Take a picture'}).click();
   await expect(title).toHaveText('Your postcard');
+  await expect(page.locator('#photo-framing')).toBeHidden();
+  await page.locator('#finish-show').click();
+  await expect(page.locator('#status')).toHaveText(artwork);
+  expect(await page.evaluate(() => localStorage.getItem('kidzone.gingerbread-workshop.creations.v1'))).toBe(stored);
 });
 
 test('changing scenes preserves the snow choice and finished house', async ({page}) => {

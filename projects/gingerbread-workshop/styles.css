@@ -335,3 +335,9 @@ label:has(input[type=checkbox]) { cursor: pointer }
 .house-row strong { font-size: 1rem }
 .house-row span span { font-size: .8rem; font-weight: 400 }
 .house-row[aria-pressed=true] { background: #e5f2e9; color: #234f40; border-color: var(--pine); box-shadow: inset 3px 0 var(--pine) }
+
+#photo-framing[hidden] { display: none }
+#photo-framing .actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; max-width: 600px; margin-inline: auto }
+@media (max-width: 600px) {
+  #photo-framing .actions { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+}

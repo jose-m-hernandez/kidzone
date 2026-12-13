@@ -161,6 +161,17 @@
 <dialog id="show" aria-labelledby="show-title">
   <h2 id="show-title" role="status">Building your house…</h2>
   <div id="stage"></div>
+  <div id="photo-framing" hidden>
+    <p class="hint" id="photo-help">Drag to turn your house. Use the buttons or arrow keys to turn and tilt; + / − to zoom.</p>
+    <div class="actions" role="group" aria-label="Frame your picture">
+      <button data-photo-action="turn-left">↶ Turn left</button>
+      <button data-photo-action="turn-right">Turn right ↷</button>
+      <button data-photo-action="forward">Tilt up</button>
+      <button data-photo-action="backward">Tilt down</button>
+      <button data-photo-action="zoom-in">＋ Zoom in</button>
+      <button data-photo-action="zoom-out">− Zoom out</button>
+    </div>
+  </div>
   <div id="postcard" hidden>
     <div id="picture-preview"></div>
     <label for="greeting">Your greeting</label>

@@ -374,6 +374,9 @@ export function createView(host,report,onPanel){
  }
  // Freeze the last reveal frame with the same lens, pose and weather.
  function capture(ctx, x, y, width, height) {
+  release();
+  // Include the last framing input even if its scheduled render has not run yet.
+  if (show?.framing) drawShow(performance.now());
   if (renderer.getContext().isContextLost()) throw new Error('3D view unavailable');
   const lens = camera.clone();
   lens.aspect = width / height;
@@ -454,6 +457,7 @@ export function createView(host,report,onPanel){
   if (count) grains.needsUpdate = tint.needsUpdate = true;
  }
  function beginShow(done) {
+  release();
   const roots = [...shell.children, ...roof.children, ...decorations.children,
    ...house.children.filter(child => ![shell, roof, decorations].includes(child))];
   const decorationRoots=[...decorations.children].sort((a,b)=>(a.userData.revealRank||0)-(b.userData.revealRank||0));
@@ -486,15 +490,18 @@ export function createView(host,report,onPanel){
   for (const flight of show.decorations) flight.draw(t);
   drawSugar(t);
   // Frame the exploded house first, then ease toward the finished cottage.
-  const distance = (15.8 - 6.25*travel) * Math.max(1, 1.24 / camera.aspect);
+  const framed = show.framing;
+  const distance = framed ? framed.radius : (15.8 - 6.25*travel) * Math.max(1, 1.24 / camera.aspect);
   const focus = 3.1 - 1.32*travel + headroom;
-  const tilt = .46 - .19*travel;
-  camera.position.set(Math.sin(.65)*distance*Math.cos(tilt),
-   focus + distance*Math.sin(tilt), Math.cos(.65)*distance*Math.cos(tilt));
+  const tilt = framed ? framed.pitch : .46 - .19*travel;
+  const angle = framed ? framed.yaw : .65;
+  camera.position.set(Math.sin(angle)*distance*Math.cos(tilt),
+   focus + distance*Math.sin(tilt), Math.cos(angle)*distance*Math.cos(tilt));
   camera.lookAt(0, focus, 0);
   paint(camera, now);
   if (t < revealDuration) invalidate();
   else if (show.done) {
+   show.framing = {yaw: .65, pitch: .27, radius: distance};
    show.done();
    show.done = null;
   }
@@ -506,6 +513,7 @@ export function createView(host,report,onPanel){
   invalidate();
  }
  function endShow() {
+  release();
   if (!show) return;
   for (const {mesh, origin} of show.pieces) mesh.position.copy(origin);
   for (const flight of show.decorations) flight.restore();
@@ -516,7 +524,18 @@ export function createView(host,report,onPanel){
  }
  motion.addEventListener('change', () => { if (motion.matches) skipShow(); invalidate(); });
 
- function action(name){if(name==='outside'){mode='outside';}else if(name==='inside'){mode='inside';position={x:1.25,z:1.35};insideYaw=.5;insidePitch=0;}else if(name==='roof'){setRoofLifted(!lifted);}
+ function action(name){
+  if (show) {
+   const framed = show.framing;
+   if (!framed) return;
+   if (name === 'turn-left') framed.yaw -= .18;
+   else if (name === 'turn-right') framed.yaw += .18;
+   else if (name === 'forward' || name === 'backward') framed.pitch = THREE.MathUtils.clamp(framed.pitch + (name === 'forward' ? .12 : -.12), .12, 1.2);
+   else if (name === 'zoom-in' || name === 'zoom-out') framed.radius = THREE.MathUtils.clamp(framed.radius + (name === 'zoom-in' ? -.7 : .7), 5.3, 24);
+   invalidate();
+   return;
+  }
+  if(name==='outside'){mode='outside';}else if(name==='inside'){mode='inside';position={x:1.25,z:1.35};insideYaw=.5;insidePitch=0;}else if(name==='roof'){setRoofLifted(!lifted);}
   else if(name==='zoom-in')radius=Math.max(5.3,radius-.7);else if(name==='zoom-out')radius=Math.min(16,radius+.7);
   else if(name==='turn-left'){if(mode==='inside')insideYaw+=.18;else yaw-=.18;}else if(name==='turn-right'){if(mode==='inside')insideYaw-=.18;else yaw+=.18;}
   else if (name === 'forward' || name === 'backward') {
@@ -555,7 +574,7 @@ export function createView(host,report,onPanel){
  let drag = null;
  const release = () => { drag = null; };
  host.addEventListener('pointerdown', e => {
-  if (show || e.button !== 0 || !e.isPrimary || drag) return;
+  if ((show && !show.framing) || e.button !== 0 || !e.isPrimary || drag) return;
   host.focus({preventScroll:true});
   drag = {id:e.pointerId, x:e.clientX, y:e.clientY, moved:false};
   host.setPointerCapture(e.pointerId);
@@ -567,7 +586,10 @@ export function createView(host,report,onPanel){
   drag.moved = true;
   drag.x = e.clientX;
   drag.y = e.clientY;
-  if (mode === 'outside') {
+  if (show?.framing) {
+   show.framing.yaw -= dx*.008;
+   show.framing.pitch = THREE.MathUtils.clamp(show.framing.pitch+dy*.005,.12,1.2);
+  } else if (mode === 'outside') {
    yaw -= dx*.008;
    pitch = THREE.MathUtils.clamp(pitch+dy*.005,.12,1.2);
   } else {
@@ -587,7 +609,7 @@ export function createView(host,report,onPanel){
  }
  host.addEventListener('blur',release);
  window.addEventListener('blur',release);
- host.addEventListener('keydown',e=>{if(show)return;const map={ArrowLeft:'turn-left',ArrowRight:'turn-right',ArrowUp:'forward',ArrowDown:'backward','+':'zoom-in','=':'zoom-in','-':'zoom-out'};if(map[e.key]){e.preventDefault();action(map[e.key]);}});
+ host.addEventListener('keydown',e=>{if(show&&!show.framing)return;const map={ArrowLeft:'turn-left',ArrowRight:'turn-right',ArrowUp:'forward',ArrowDown:'backward','+':'zoom-in','=':'zoom-in','-':'zoom-out'};if(map[e.key]){e.preventDefault();action(map[e.key]);}});
  function visibilityChanged() {
   release();
   lastFrame = null;

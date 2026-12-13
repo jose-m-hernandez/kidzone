@@ -42,7 +42,7 @@ the reflected path. Cancel keeps both pieces unchanged. Confirming replaces
 the other slope and selects it so Undo restores its previous design.
 
 **Watch it come together** traces icing in the direction you drew it as
-the pieces land in puffs of powdered sugar. The camera holds the final scene until you choose **Take a picture** for a 1600 × 1200 postcard or return to decorating.
+the pieces land in puffs of powdered sugar. After assembly, drag to turn the finished house or use the turn, tilt and zoom buttons to frame it. Arrow keys turn and tilt; +/− zoom. Snow and smoke stay frozen. These photo adjustments leave the decorating view and saved house unchanged. Choose **Take a picture** for a 1600 × 1200 postcard or return to decorating.
 Save the PNG with your greeting, a view-only HTML5 ZIP, or one editable JSON house file. Without WebGL the postcard shows
 the selected flat piece. Closing the card restores your original view.
 
