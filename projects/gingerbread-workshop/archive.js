@@ -48,7 +48,7 @@ function zip(files) {
 // travel with the house, never the live DOM, greeting or saved-house list.
 const modules = [
   'model.js', 'candy.js', 'vendor/three.core.js', 'vendor/three.module.js',
-  'landscapes.js', 'scenery.js', 'weather.js', 'windows.js', 'assembly.js', 'view.js', 'viewer.js'
+  'landscapes.js', 'scenery.js', 'weather.js', 'windows.js', 'assembly.js', 'furniture.js', 'view.js', 'viewer.js'
 ];
 export const paths = [...modules, 'KIDZONE-LICENSE.txt', 'vendor/THREE-LICENSE.txt'];
 

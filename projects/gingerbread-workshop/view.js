@@ -1,3 +1,4 @@
+import {furnish} from './furniture.js';
 import {createWeather, puff} from './weather.js';
 import {sugarProgress, offset, progress, revealDuration, decorationFlight, decorationRevealOrder} from './assembly.js';
 import {windowLayer} from './windows.js';
@@ -104,7 +105,6 @@ export function createView(host,report,onPanel){
  const material=(color)=>new THREE.MeshStandardMaterial({color,roughness:.85});
  const frosting = color => new THREE.MeshStandardMaterial({color, roughness:.55});
  const cream = frosting('#fff3d5');
- function box(parent,w,h,d,color,x,y,z){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),typeof color==='string'?material(color):color);m.position.set(x,y,z);parent.add(m);return m;}
  // Each panel has one shared coordinate system for flat drawing and 3D placement.
  let specs, headroom;
  const shell = new THREE.Group();
@@ -168,15 +168,10 @@ export function createView(host,report,onPanel){
   parent.add(trim);
  }
 
- // Simple furniture is built from original geometric shapes, with generous space beside it.
- box(house,1.15,.34,1.9,'#784b3c',-.1,.3,.2);box(house,1.15,.22,1.85,'#fff1cf',-.1,.57,.2);const quilt=material('#739b91');box(house,1.18,.12,1.05,quilt,-.1,.72,.55);box(house,.8,.17,.4,'#fff7e3',-.1,.76,-.4);box(house,1.25,.85,.12,'#935e48',-.1,.6,-.78);
- const rug=material('#fff7e3');const rugMesh=new THREE.Mesh(new THREE.CircleGeometry(1.15,32),rug);rugMesh.rotation.x=-Math.PI/2;rugMesh.position.set(.15,.018,-.8);house.add(rugMesh);
- // The bedside table occupies the same footprint used by moveInside.
- box(house, .65, .12, .65, '#af744b', -1.3, .72, -.5);
- for (const x of [-1.55, -1.05]) {
-  for (const z of [-.75, -.25]) box(house, .07, .68, .07, '#935e48', x, .34, z);
- }
- const stem=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,.43,12),cream);stem.position.set(-1.3,1,-.5);house.add(stem);const shade=new THREE.Mesh(new THREE.ConeGeometry(.27,.35,24,1,true),material('#ffe2a1'));shade.position.set(-1.3,1.33,-.5);house.add(shade);const glow=new THREE.PointLight('#ffd68c',2,3);glow.position.set(-1.3,1.2,-.5);house.add(glow);
+ const {quilt, rug, shade} = furnish(house);
+ const glow = new THREE.PointLight('#ffd68c',2,3);
+ glow.position.set(-1.3,1.2,-.5);
+ house.add(glow);
  let night = false;
  const room = new THREE.PointLight('#ffb456', 0, 6);
  room.position.set(.15, 1.45, .25);
