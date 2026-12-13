@@ -1,3 +1,4 @@
+import {encodeHouse, readHouse} from './house-file.js';
 import {download, postcard} from './keepsakes.js';
 import {SAVE_KEY,readCreations,writeCreations} from './saves.js';
 import {candyParts} from './candy.js';
@@ -326,6 +327,71 @@ pictureDialog.onclose = () => {
 };
 
 let creations=[],storage=null,kept=JSON.stringify(design);
+// Opening a file or starter changes the working copy only after confirmation.
+// Show the most decorated piece so a roof-only design never looks empty.
+function offerHouse(candidate, title) {
+  const dialog = $('open-dialog');
+  const featured = panels.reduce((best, p) =>
+    candidate[p.id].length > candidate[best.id].length ? p : best);
+  const count = panels.reduce((sum, p) => sum + candidate[p.id].length, 0);
+  $('open-title').textContent = title;
+  $('open-summary').textContent = `${featured.name} · ${count} decoration${count === 1 ? '' : 's'} on the house`;
+  const dirty = JSON.stringify(design) !== kept;
+  $('open-note').textContent = dirty
+    ? 'Opening this house will replace your unsaved changes. Cancel to save them first.'
+    : 'This opens a fresh working copy. Your saved houses stay the same.';
+  $('confirm-open').textContent = dirty ? 'Replace my work' : 'Open house';
+  const sample = $('open-preview');
+  sample.setAttribute('viewBox', `0 0 ${featured.w} ${featured.h}`);
+  sample.replaceChildren();
+  for (const item of candidate[featured.id]) drawDecoration(sample, item);
+  $('confirm-open').onclick = () => {
+    release();
+    Object.assign(design, structuredClone(candidate));
+    edits = createHistory(design);
+    kept = JSON.stringify(design);
+    $('creation-name').value = '';
+    dialog.close();
+    selectPanel(featured.id);
+    $('editor').focus();
+    $('editor').scrollIntoView({block: 'center'});
+    $('file-status').textContent = 'Opened a working copy. Save it to keep your changes.';
+  };
+  dialog.onclose = () => {
+    sample.replaceChildren();
+    $('confirm-open').onclick = null;
+  };
+  dialog.showModal();
+}
+
+$('cancel-open').onclick = () => $('open-dialog').close();
+$('save-file').onclick = () => {
+  release();
+  try {
+    const json = encodeHouse(design);
+    download(new Blob([json], {type: 'application/json'}), 'gingerbread-house.json');
+    $('file-status').textContent = 'Use Open house file to decorate this JSON file again.';
+  } catch {
+    $('file-status').textContent = 'This house could not fit in a file. Try Save a copy or make a postcard.';
+  }
+};
+$('open-file').onclick = () => $('house-file').click();
+$('house-file').onchange = async event => {
+  const file = event.target.files[0];
+  event.target.value = '';
+  if (!file) return;
+  $('open-file').disabled = true;
+  try {
+    const candidate = await readHouse(file);
+    $('file-status').textContent = '';
+    offerHouse(candidate, 'Open this house file?');
+  } catch {
+    $('file-status').textContent = 'Choose a Gingerbread Workshop JSON file up to 1 MB. Your work is unchanged.';
+  } finally {
+    $('open-file').disabled = false;
+  }
+};
+
 function showCreations(preferred){
  $('saved-creation').replaceChildren(...(creations.length?creations.map(entry=>{const option=document.createElement('option');option.value=entry.id;option.textContent=entry.name;return option;}):[Object.assign(document.createElement('option'),{textContent:'No saved houses yet',value:''})]));
  if(preferred)$('saved-creation').value=preferred;
@@ -355,7 +421,7 @@ $('save-creation').onclick=()=>{
 };
 $('load-creation').onclick=()=>{
  const entry=creations.find(c=>c.id===$('saved-creation').value);if(!entry)return;
- if(JSON.stringify(design)!==kept&&Object.values(design).some(list=>list.length)&&!window.confirm('Open this saved house? Your changes that are not saved will be lost.'))return;
+ if(JSON.stringify(design)!==kept&&!window.confirm('Open this saved house? Your changes that are not saved will be lost.'))return;
  release();Object.assign(design,structuredClone(entry.design));edits=createHistory(design);kept=JSON.stringify(design);$('creation-name').value=entry.name;render();$('save-status').textContent=`Opened “${entry.name}”. Changes are saved only when you save another copy.`;
 };
 $('delete-creation').onclick=()=>{

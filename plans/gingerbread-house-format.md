@@ -56,10 +56,8 @@ A vanilla icing stroke above the door and a fixed-color star on one roof. The st
 
 Open [Star Cottage](../projects/gingerbread-workshop/examples/star-cottage.json) to see the complete JSON. Follow the three icing points in `front` and the single star anchor in `roof-left`. The workshop tests load this same file, so the example has to stay readable as the format evolves.
 
-## Proposed portable boundary
+## Portable house files
 
-Wrap one Design with a format identifier, a format version and a kit identifier for this seven-panel geometry. Version this envelope independently of Library. Exclude browser IDs, names, other copies, editor selection, unfinished strokes, undo history and camera state. Fixed doors, painted base windows, furniture and lighting belong to the current scene. Added frosting windows belong to Design.
+The [file reader](../projects/gingerbread-workshop/house-file.js) accepts one JSON object with format `kidzone-gingerbread`, version 1, kit `cottage-7` and a complete `design`. The file excludes save names, library IDs, history and camera state.
 
-Before enabling import, define file and geometry limits, reject unknown keys and types, and validate every point before replacing the working copy. The [library reader](../projects/gingerbread-workshop/saves.js) tolerates extra properties and lacks resource limits on drawings. It is insufficient as a public file validator.
-
-Sources for changes to this contract are [geometry and edits](../projects/gingerbread-workshop/model.js), [artwork](../projects/gingerbread-workshop/candy.js), [editor](../projects/gingerbread-workshop/app.js) and [3D rendering](../projects/gingerbread-workshop/view.js).
+A file can contain up to 1 MiB, 500 decorations and 30,000 points in total. Stamps have exactly one point. Layers stop at 10,000,000. Unknown fields and invalid coordinates fail before preview. Opening a file requires confirmation and leaves the browser library untouched.

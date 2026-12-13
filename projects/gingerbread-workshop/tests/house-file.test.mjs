@@ -1,0 +1,38 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {decodeHouse, encodeHouse, readHouse} from '../house-file.js';
+
+const example = JSON.parse(await readFile(new URL('../examples/star-cottage.json', import.meta.url), 'utf8'));
+
+test('one house round-trips without any library metadata', async () => {
+  const text = encodeHouse(example);
+  assert.deepEqual(Object.keys(JSON.parse(text)), ['format', 'version', 'kit', 'design']);
+  const opened = await readHouse(new Blob([text]));
+  assert.deepEqual(opened, example);
+  opened.front[0].points[0][0] = 0;
+  assert.equal(example.front[0].points[0][0], 160);
+});
+
+test('reject oversized input before reading it or constructing geometry', async () => {
+  await assert.rejects(readHouse({size: 1048577, text: () => assert.fail()}), /too large/);
+  const large = structuredClone(example);
+  large.front = Array(501).fill(example.front[0]);
+  assert.throws(() => encodeHouse(large), /Too many/);
+  large.front = [{...example.front[0], points: Array(30001).fill([0, 120])}];
+  assert.throws(() => encodeHouse(large), /size/);
+});
+
+test('unknown versions, metadata, artwork and off-panel points cannot load', () => {
+  for (const change of [
+    h => h.version++, h => h.kit = 'other', h => h.name = 'private',
+    h => h.design.attic = [], h => delete h.design.floor,
+    h => h.design.front[0].note = 'extra', h => h.design.front[0].tool = 'unknown',
+    h => h.design.front[0].points.push([0, 0]),
+    h => h.design['roof-left'][0].points.push([1, 1])
+  ]) {
+    const house = JSON.parse(encodeHouse(example));
+    change(house);
+    assert.throws(() => decodeHouse(JSON.stringify(house)));
+  }
+});

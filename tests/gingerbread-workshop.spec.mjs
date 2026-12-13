@@ -277,3 +277,18 @@ test('postcard download leaves the lifted roof and working house untouched', asy
   await expect(page.locator('#view-status')).toContainText('roof lifted');
   await expect(page.locator('#status')).toContainText('1 decoration here');
 });
+
+test('a portable house opens only after confirmation', async ({page}) => {
+  await page.goto('http://127.0.0.1:4173/projects/gingerbread-workshop/');
+  await page.locator('#editor').press('Space');
+  const result = page.waitForEvent('download');
+  await page.locator('#save-file').click();
+  const path = await (await result).path();
+  await page.locator('#editor').press('Space');
+  await page.locator('#house-file').setInputFiles(path);
+  await page.locator('#cancel-open').click();
+  await expect(page.locator('#status')).toContainText('2 decorations here');
+  await page.locator('#house-file').setInputFiles(path);
+  await page.locator('#confirm-open').click();
+  await expect(page.locator('#status')).toContainText('1 decoration here');
+});

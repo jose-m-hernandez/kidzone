@@ -102,3 +102,5 @@ Browser coverage: desktop Chromium and a 390px Chromium phone emulation,
 including touch candy placement, icing, keyboard placement/navigation, undo/redo,
 panel isolation, roof controls, interior steps, reduced motion, console errors,
 and absence of external requests. Real phones and Safari are not yet tested.
+
+Use **Save house file** to take one design to another device. **Open house file** previews it before replacing the working copy. Browser saves stay separate.

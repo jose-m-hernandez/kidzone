@@ -214,3 +214,6 @@ dialog .actions { justify-content: end }
 #picture-preview canvas { width: 100%; max-height: 55vh; object-fit: contain }
 dialog .actions { margin-top: 14px }
 #file-status:empty { display: none }
+
+#open-preview { display: block; width: 100%; max-height: 40vh; background: radial-gradient(#d89651, #9b5025); border-radius: 8px }
+#confirm-open { background: var(--pine); color: white }
