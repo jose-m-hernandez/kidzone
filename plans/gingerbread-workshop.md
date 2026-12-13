@@ -1,70 +1,87 @@
 # Gingerbread Workshop · From first gumdrop to keepsake
 
-Proposed Kidzone roadmap for [Gingerbread Workshop](../projects/gingerbread-workshop/README.md). Baseline `2e0e45f`. Each numbered slice should leave a playable static site.
+[Workshop guide](../projects/gingerbread-workshop/README.md) · [House format](gingerbread-house-format.md) · [Browser scenarios](../tests/gingerbread-workshop.spec.mjs)
 
-**The promise** — A child can put a star above the door, see it on the house right away, fix a crooked candy, turn on the lights, step inside and keep a picture of what they made. The house should feel like theirs before they have to learn the whole tool tray.
+This Kidzone roadmap tracks `gingerbread-catalog` through `a23a7f1`. Implemented means present on the branch. Release checks are tracked separately.
 
-**Implementation status, 2026-12-12:** `[x]` is implemented, `[~]` is partial, and `[ ]` remains to build. Status reflects the `gingerbread-catalog` branch; implementation work and browser/unit coverage may differ until the PR is merged.
+**Next recommendation — let a child fix one candy.** If the first gumdrop lands beside the door, the maker should be able to move it after adding icing, without undoing the icing. That same selection behavior will support editing from the 3D view later.
 
-## What to keep and what to change
+## What works today
 
-Keep the warm paper and bakery styling, seven pieces, live SVG and Three.js views, raised candy, walkable room, keyboard controls and up to 20 named local copies. Keep the browser-only, no-account, no-network experience for ages six and up with help.
+- **Start making.** A fresh visit opens Peppermint Cottage with a gumdrop selected. **New house** offers Peppermint Cottage, Starry Cabin and Maple Lodge, each blank or decorated. Choosing a model starts a new build. There is no shape switch during editing.
+- **Decorate.** The flat piece and 3D house sit side by side on desktop. A dropdown selects one of seven pieces and faces the camera toward it. Each kit has its own wall, gable and roof proportions. Fixed artwork disables the color palette. Undo and redo operate by piece.
+- **Mirror.** Starry Cabin starts with independent mirroring enabled for the side walls and roof. Linked placements undo together. A separate roof-copy action previews replacement before committing it.
+- **Explore.** Turn the house, lift the roof or step inside. See through wall windows, light the room at night and change quilt and rug colors while the room is visible.
+- **Choose a setting.** Snowy Woods has optional falling snow, a cookie path and a smoking chimney. Peppermint Beach has palms and striped umbrellas. Candy Meadow has flowers and lollipops. Changing the scene preserves the house. Returning to the woods restores the snow preference.
+- **Enjoy the reveal.** Seven pieces float into place in overlapping flights. Candy grows into view and icing fades in. The completed composition holds indefinitely with weather frozen. Skip and reduced motion land on the same frame. **Take a picture** opens the editable postcard. **Back to decorating** restores the previous view without requiring a download. Without WebGL, the postcard uses the selected flat piece.
 
-The checked-in [shelf image](../projects/gingerbread-workshop/screenshot.jpg) cuts off most of the house and hides the drawing surface below a large tool grid. Check the current layout live before redesigning. The first improvement should make the connection between the piece and the house obvious. More candy can wait.
+### What each keepsake carries
 
-## 1. Put the house and the active piece first
+| Choice | What the maker gets | What stays out |
+| --- | --- | --- |
+| Download PNG | A 1600 × 1200 postcard with the chosen greeting and captured scene | Editor controls, save name and editable data |
+| HTML5 viewer ZIP | An offline 3D viewer with the house, room colors, scenery, lighting, snow preference and viewing controls | Editor, library, greeting and separate JSON file |
+| Save house file | One editable JSON house with kit, decorations, layers and room colors | Scenery, lighting, camera, greeting, history and library metadata |
+| Save a copy | One named, editable browser copy, up to 20 per library | Other devices and automatic publishing |
 
-- [x] Start with the front wall, a selected colorful gumdrop, a visible door and the prompt “Put a gumdrop over the door.” Fresh loads now open directly on the Cottage front wall and gumdrop; the prompt clears after the first placed decoration. Other starters remain available through “New house.”
-- [~] Keep the active piece, a framed whole house and a short row of common tools together. Undo, redo and the selected tool remain visible; the making UI and saved-copy layout are improved, but the candy tray is not yet split into a short row plus labeled expandable tray.
-- [~] At phone width, use a compact live house view above the work surface with a large Explore view one tap away. Phone Chromium coverage exists, but the layout is two stacked sections rather than the compact house-first split and has not been checked on a real touch/Safari device.
-- [x] Add seven illustrated piece selectors with accessible names and a clear selected state. The seven-panel selector exists; choosing a piece faces the matching wall or changes the roof/floor view. Camera movement is not mixed into a stroke.
-- [~] Give the editor and house the same door and window guides. Matching panel shapes and fixed landmarks are present, but fixed-feature spoken/visual labels and the final painted-window safety treatment can be clearer.
+The viewer embeds the design it renders. View-only describes its controls, not protection against copying. The editable file is the route back into the workshop.
 
-**Try it** — At 390px and on desktop, place the first candy without hunting through tools. Find it on the house, switch to a roof panel, draw and come back. Repeat using only the keyboard. Record where a first-time player hesitates, without adding analytics.
+## Recommended build order
 
-## 2. Make a design independent of the page
+Each slice should leave a playable static project. The first three address the most common editing and recovery problems. Later ideas can ship independently.
 
-- [x] Keep the existing panel units and gable bounds. `model.js` owns geometry, placement, mirroring and bounded interior movement; panel coordinates remain compatible.
-- [x] Split single-house validation and version conversion from browser saves. `design.js`, `house-file.js`, and `saves.js` separate portable validation, file limits, and browser storage.
-- [x] A design carries kit and format versions, seven panel lists and persistent decoration style. Stable tool IDs, colors, sizes, ordered points and layers are validated for portable files.
-- [x] `app.js` connects controls to edits and reports status. `history.js` owns reversible per-piece edits and shared layer allocation.
-- [x] `view.js` owns Three.js resources, camera, invalidation and PNG capture. DOM and save decisions stay outside rendering.
-- [x] `saves.js` owns browser access, names, copy IDs, limits, cross-tab updates and errors. Browser copies remain separate from portable house files.
-- [x] Preserve saved array and layer order, supply older-save defaults, and keep compatibility fixtures. Unit coverage includes Star Cottage and legacy-size/layer cases.
+### 1. Pick and correct one decoration
 
-**Compatibility check** — Keep a representative v1 library fixture with a gable stroke, overlapping decorations and mixed sizes. Open it, edit and save a new copy, then reopen both. Preserve the original and the existing storage key. If the library format must change, validate the replacement before writing and retain a recovery path. A failed save must leave the active design usable.
+- [ ] Start in the flat editor. Pick the topmost visible stamp or entire icing stroke under a tap. Match the actual paint order, including legacy decorations with missing or tied layers. Show an outline and announce the selected item and piece.
+- [ ] Ship **Move** and **Remove** first. Preview a drag without changing the saved design. Commit once on release. Escape, pointer cancellation, a tool change or a panel switch cancels an unfinished move. Keep all points on the cookie, including near sloping gable edges.
+- [ ] Offer keyboard nudging, Enter or Space to confirm and visible touch controls. Keep selection separate from placement so tapping a candy never adds a second candy by accident.
+- [ ] Decide how later edits to a mirrored pair behave. Proposed default for existing files is to edit only the selected item. Never guess its partner from coordinates. Keep undo of the original paired placement safe.
+- [ ] Follow with **Resize** and **Duplicate**, including size shortcuts and a fresh layer for the duplicate. Defer rotation until flat artwork, 3D geometry, window cutouts, mirroring and file compatibility can agree.
 
-## 3. Make mistakes cheap
+**Try it** — Put a gumdrop under a line of icing, grab its exposed edge and move it. Undo, redo, clear and restore. Repeat on a steep cabin gable. Reopen the JSON and compare the drawing, house and postcard.
 
-- [ ] Add a Pick tool that edits existing artwork. Tapping or clicking a decoration selects the topmost decoration under the pointer, using the saved `layer` and panel array order as the hit-test order. A visible outline and status name identify the selected stamp or icing stroke. The tool can **Move**, **Resize**, **Duplicate**, or **Remove** one selected decoration or whole icing stroke; fine-grained erasing remains deferred. Dragging starts an uncommitted preview and commits one history edit on release; keyboard arrow keys nudge, `[` / `]` change size, Enter/Space confirms, Escape cancels, and touch gets visible Move / size / duplicate / remove controls. Starting or finishing a stroke, switching pieces, opening a house or changing tools cancels an unfinished move without writing a half-applied edit.
-- [x] Keep undo and redo scoped to each piece. `history.js` reserves shared layer numbers, makes strokes, stamps and clear/replace operations single edits, and invalidates redo after a branch. Cancelled strokes leave no half-applied edit.
-- [x] Add “Mirror to other roof.” It previews both roofs, asks before replacement, flips candy canes and icing, and records the mirrored edit for undo on the destination.
-- [~] Keep in-progress work safe when opening a copy or starting over. Browser and file flows confirm replacement and failed saves leave the working house usable. The welcome/starter flow still needs the plan’s explicit Save a copy / Discard / Cancel wording and behavior.
+### 2. Select a piece from the house
 
-**Try it** — Move an old gumdrop without disturbing newer icing, undo, redo, clear and restore. Switch panels between actions. Confirm the editor, house and reopened copy agree.
+- [ ] A tap on a visible wall or roof selects its flat panel. A drag still turns the house. Let a tap on candy resolve to its parent panel. Ignore scenery, furniture and hidden roof pieces.
+- [ ] Keep the dropdown and keyboard path. Add illustrated piece choices if they help children distinguish left from right. Highlight the active face and explain how to reach the floor.
+- [ ] Once selection is reliable, prototype direct 3D stamping. Convert the hit to the same saved coordinates as the flat editor. Reuse the same bounds, history and mirror rules. Leave freehand 3D icing for a separate decision.
 
-## 4. Give the house a finished look
+**Try it** — Tap a decorated roof, rotate past a palm tree, lift the roof and choose the floor. No camera drag should place candy. A stamp placed from either surface should appear at the same point on the other.
 
-- [~] Before adding effects, profile heavy icing and cache fixed surfaces. The cookie surfaces are baked once and decoration meshes are rebuilt separately, but the plan’s before/after device measurement and the final performance record are not complete.
-- [x] Give exposed cookie edges visible thickness, add piped seams and soft contact shadows, and frame the house on a sugared base. Face mapping, roof lift and layered decorations are preserved.
-- [x] Add Day and Cozy Night. Night mode, moonlight, painted-window glow, warm room lighting, and Quilt/Rug palette controls are implemented. Chosen colors persist in browser copies and portable house JSON files.
-- [~] Offer Maple Lodge, Peppermint Cottage and Starry Cabin. The three silhouettes use these names and have an editable decorator starter.
-- [ ] Add a few optional decorating ideas such as “Make a path of stars.” No scoring or checklist; no particle effects are required.
+### 3. Protect work and simplify the phone layout
 
-**Try it** — Follow one sugar star from flat panel to assembled roof to lifted roof and back. Inspect both lighting modes inside and outside. Verify idle rendering stops, hidden tabs pause and reduced motion works. If 3D fails, keep the editor, saves and a flat preview usable.
+- [ ] Use one **Save a copy / Discard / Cancel** decision before replacing unsaved work from New house, a browser copy or a file. A failed or blocked save keeps the current house open. Make the editable file reachable without replaying the reveal as a recovery option.
+- [ ] At 390 px, test a compact live house above the drawing with a one-tap expanded view. Keep the active tool, undo and redo close to the drawing. Try a short row of favorites with a labeled tray for the rest.
+- [ ] Check whether children can find New house, distinguish fixed windows from placed frosting windows, and revisit the room controls. Keep the direct gumdrop start. Observe without adding analytics.
 
-## 5. Give the maker something to keep
+### 4. Make the keepsake easier to share
 
-1. [x] **Save picture** — PNG postcard preview and download are implemented. Capture leaves the player camera untouched, and flat SVG fallback is used when WebGL is unavailable. Interface text and browser save names are not included in the picture.
-2. [x] **Save house file / Open house file** — Versioned JSON export/import is implemented with 1 MiB, 500-decoration and 30,000-point limits, strict known-field validation, unsupported-version rejection, preview, and confirmation before replacement.
-3. [x] Keep named browser copies as the everyday option. Device-only saves, reload/safety copy guidance and 20-copy limits are implemented. Failed saves leave the active house usable; file export remains available when browser storage is blocked or full.
+- [ ] Consider **Share postcard** for supported phones after the child-safety and adult-help review. Check file support for the actual PNG with `navigator.canShare`. Only a deliberate tap should open the native share sheet. Let the device owner choose the recipient.
+- [ ] Keep Download PNG available. Canceling or failing to share must leave the greeting and postcard intact. Do not send a house file, library, link or save name. Update the privacy declaration before enabling sharing.
+- [ ] Test the downloaded viewer after extraction without a network connection on desktop and mobile. Include plain-language opening instructions and a useful WebGL fallback.
 
-**Try it** — Move a house to a fresh browser using only the file. Compare all panels, lighting, room colors and layers. Try a broken file, cancel a replacement and simulate a full library. The current house must survive each case. Inspect the actual downloaded picture on a phone.
+### 5. Explore visual improvements after editing
 
-## Release and scope
+- [ ] Give Maple Lodge a more distinctive silhouette. Compare a wide chalet with a turreted cookie castle. Preserve existing `lodge-7` houses if the new geometry needs different pieces.
+- [ ] Try a door-opening entrance, a few movable interior props or a small yard decorating area. Start with one reversible interaction and check that it works in all three settings.
+- [ ] Try gentle landing shadows and a short puff of powdered sugar during assembly. Keep reduced motion immediate and the final camera frame still.
+- [ ] Offer optional prompts such as “Make a path of stars” without scores or completion pressure.
 
-- [~] Ship slices 1–3 first, then polish and keepsakes. Core slices and new house geometry are shipped, but the Pick tool and the exact first-action layout remain unfinished.
-- [x] Run project unit tests and the repository checker for project changes. The expanded Gingerbread browser suite is split into bounded desktop and phone groups.
-- [~] Play on desktop and phone with pointer, touch and keyboard. Chromium desktop/phone emulation is covered; Safari and a real touch device remain unverified.
-- [~] Update project metadata, README and assets when capabilities change. Project metadata and index are updated; a fresh actual-decorated-house shelf image and final external-artifact review remain needed.
-- [~] Ready when a maker can decorate, correct, explore and keep a house without hidden controls. Core round-trips work; first-run discoverability and the remaining Pick tool are the main release gaps.
+**Parked** — Christmas lights, fine-grained icing erasure and additional scenery packs. The current work does not include public galleries, accounts or automatic sharing.
+
+## Engineering boundaries
+
+- Keep the project self-contained, static and usable below a GitHub Pages repository path. ZIP creation reads published same-origin assets. Keep downloads local and avoid third-party requests.
+- [Geometry](../projects/gingerbread-workshop/model.js) maps stable file coordinates to each kit. [History](../projects/gingerbread-workshop/history.js) owns reversible edits. Keep gesture previews and selections out of the portable format.
+- [Browser copies](../projects/gingerbread-workshop/saves.js) and [portable files](../projects/gingerbread-workshop/house-file.js) have distinct validation boundaries. Preserve the storage key, older defaults, array order and explicit layers. Portable limits are 1 MiB, 500 decorations and 30,000 points.
+- [Rendering](../projects/gingerbread-workshop/view.js) owns the clock and camera. [Assembly](../projects/gingerbread-workshop/assembly.js) derives playback from existing artwork. Keep the [viewer](../projects/gingerbread-workshop/viewer.js) independent of editor controls and storage.
+- Profile a heavily iced house on a phone before adding more motion. Measure drag latency and frame cost while drawing, rotating and assembling. Check that tabs and offscreen views pause, static scenes stop requesting frames and repeated scene changes reuse resources.
+
+## Release checks
+
+- [x] Branch checkpoint at `a23a7f1` — 30 project unit tests passed. Kidzone checks passed on a tracked-source copy excluding the sandbox-blocked `.codex` directory. Archive integrity and viewer script syntax passed for all three settings.
+- [x] Exercised desktop and phone-width previews, full playback, skip, manual capture and return to editing. Opened an extracted beach viewer over local HTTP and checked interior navigation.
+- [ ] Run all 35 Playwright scenarios on a host where Chromium launches. The last local attempt stopped at macOS browser startup. Test discovery alone does not establish a pass.
+- [ ] Verify real touch and Safari, direct offline opening of the extracted ZIP, and a saved PNG on a phone. Compare the three export formats against the table above.
+- [ ] Reopen a legacy library with a gable stroke, mixed sizes and overlapping layers. Edit a copy and verify both versions. Try a damaged file, a full library and blocked storage.
+- [ ] Replace the stale [shelf image](../projects/gingerbread-workshop/screenshot.jpg) with a decorated house and visible drawing surface. Refresh metadata and the project index when capabilities change. Record tested devices and remaining gaps in the PR.
