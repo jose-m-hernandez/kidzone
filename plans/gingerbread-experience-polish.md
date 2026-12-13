@@ -126,7 +126,9 @@ Avoid executing imported house text as code; retain validation and safe encoding
 
 - [ ] 1. Show a small workspace/navigation mockup or working layout: play button,
   My houses entry and browser save wording. Do not wire speculative autosave yet.
-- [ ] 2. Implement and review photo framing, capture, retake and greeting behavior.
+- [x] 2. Implement and review photo framing, capture, retake and greeting behavior.
+  Approved by Desiree on December 13, 2026. Retake preserves the chosen framing
+  and greeting without replaying assembly or changing browser saves.
 - [ ] 3. Review the My houses popup and storage explanation with example records.
 - [ ] 4. Implement autosave and old-save migration after agreeing on the popup and
   data behavior. Use a few meaningful loss/reload/conflict checks.

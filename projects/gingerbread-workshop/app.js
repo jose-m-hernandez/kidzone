@@ -426,6 +426,18 @@ for (const button of document.querySelectorAll('[data-photo-action]')) {
   button.onclick = () => view?.action(button.dataset.photoAction);
 }
 let presentation = 0;
+function showPhotoFraming() {
+  if (!show.open) return;
+  $('show-title').textContent = 'Your gingerbread house';
+  scene.inert = false;
+  scene.setAttribute('aria-label', 'Photo view. Drag or use arrow keys to turn and tilt the house. Plus and minus zoom.');
+  $('postcard').hidden = true;
+  $('stage').hidden = false;
+  $('photo-framing').hidden = false;
+  $('skip').hidden = true;
+  $('snapshot').hidden = false;
+  $('snapshot').focus({preventScroll: true});
+}
 async function finishCard() {
   const run = presentation;
   if (!show.open) return;
@@ -436,6 +448,7 @@ async function finishCard() {
     greeting.oninput = () => caption(greeting.value);
     caption(greeting.value);
     $('picture-preview').replaceChildren(card);
+    $('retake').hidden = flat;
     $('picture-note').textContent = (flat ? 'This shows your selected piece. ' : '') +
       'Only the PNG includes your greeting. Leave out private details.';
     $('download-picture').onclick = () => {
@@ -468,21 +481,13 @@ $('reveal').onclick = () => {
   $('skip').hidden = !view;
   $('snapshot').hidden = true;
   $('photo-framing').hidden = true;
+  $('retake').hidden = true;
   if (view) {
     $('stage').append(scene);
     scene.inert = true;
   }
   show.showModal();
-  if (view) view.beginShow(() => {
-    if (!show.open) return;
-    $('show-title').textContent = 'Your gingerbread house';
-    scene.inert = false;
-    scene.setAttribute('aria-label', 'Photo view. Drag or use arrow keys to turn and tilt the house. Plus and minus zoom.');
-    $('photo-framing').hidden = false;
-    $('skip').hidden = true;
-    $('snapshot').hidden = false;
-    $('snapshot').focus({preventScroll: true});
-  });
+  if (view) view.beginShow(showPhotoFraming);
   else finishCard();
 };
 $('skip').onclick = () => view.skipShow();
@@ -490,6 +495,18 @@ $('snapshot').onclick = () => {
   scene.inert = true;
   $('snapshot').hidden = true;
   finishCard();
+};
+$('retake').onclick = () => {
+  // Keep the renderer's framing camera and greeting, without replaying assembly.
+  presentation++;
+  $('greeting').oninput = null;
+  $('download-picture').onclick = null;
+  $('download-picture').disabled = false;
+  $('picture-preview').replaceChildren();
+  $('export-status').textContent = '';
+  showPhotoFraming();
+  scene.focus({preventScroll: true});
+  show.scrollTop = 0;
 };
 $('finish-show').onclick = () => show.close();
 show.onclose = () => {

@@ -2,7 +2,7 @@
 
 Actual browser captures, December 13, 2026. Desktop comparisons use 1280 × 900; phone comparisons use 390 × 844. Screenshots are JPEGs, not generated mockups. Generic demo houses were used; timestamps reflect the demonstration save, not original project creation.
 
-Sources: original = `b3158bd`; gallery intermediate = `4cbac15`; first house popup = `92abfa1`; committed after views = `ec1c4be`. The gallery after view matches that committed code. Retake images alone show a local uncommitted preview on top of `ec1c4be`. Historical pages were served from those Git objects without checking out or changing the working tree.
+Sources: original = `b3158bd`; gallery intermediate = `4cbac15`; first house popup = `92abfa1`; committed after views = `ec1c4be`. The gallery after view matches that committed code. Retake images were captured during review on top of `ec1c4be`; that reviewed Retake implementation is now included on this branch. Historical pages were served from those Git objects without checking out or changing the working tree.
 
 The original colors, outlines, shadows and procedural artwork remain. Each comparison explains a distinct decision; it is not a proposal to redesign every screen at once.
 
@@ -55,19 +55,19 @@ The original colors, outlines, shadows and procedural artwork remain. Each compa
 | The completed cinematic held a locked view. | Drag, turn, tilt and zoom before capture, without changing saved work. |
 | ![The completed cinematic held a locked view.](./framing-before.jpg) | ![Drag, turn, tilt and zoom before capture, without changing saved work.](./framing-after.jpg) |
 
-## Retake picture — uncommitted preview
+## Retake picture — implemented
 
 | Before | After |
 | --- | --- |
-| The committed card has no route back to framing. | Local preview: Retake returns to the chosen angle and keeps the greeting. This feature is not committed. |
-| ![The committed card has no route back to framing.](./postcard-after.jpg) | ![Local preview: Retake returns to the chosen angle and keeps the greeting. This feature is not committed.](./draft-retake-card.jpg) |
+| Before Retake, the card had no route back to framing. | Implemented: Retake returns to the chosen angle and keeps the greeting. |
+| ![Before Retake, the card had no route back to framing.](./postcard-after.jpg) | ![Implemented: Retake returns to the chosen angle and keeps the greeting.](./retake-card.jpg) |
 
-The local Retake preview returns to the framing controls without replaying the reveal:
+Retake returns to the framing controls without replaying the reveal:
 
-![Uncommitted Retake preview, returned to the chosen framing angle](./draft-retake-framing.jpg)
+![Retake, returned to the chosen framing angle](./retake-framing.jpg)
 
 ## Capture credits and limits
 
 Screenshots were captured from Kidzone’s own pages using the browser. Underlying artwork and bundled dependencies retain their existing project credits and licenses. No new artwork, external image assets or tracking were introduced. These are visual review evidence, not a claim of testing every browser or physical device. Keyboard focus outlines are visible where used to navigate. Animation/weather timing can differ between captures.
 
-Retake code remains uncommitted pending Desiree’s review. Its existing camera-path check verifies that an unchanged retake preserves the final card image and greeting, an adjusted retake changes the picture, and browser storage remains unchanged.
+Retake is implemented and approved by Desiree. Its existing camera-path check verifies that an unchanged retake preserves the final card image and greeting, an adjusted retake changes the picture, and browser storage remains unchanged.
