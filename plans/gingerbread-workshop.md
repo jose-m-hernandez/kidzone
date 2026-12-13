@@ -2,7 +2,7 @@
 
 [Workshop guide](../projects/gingerbread-workshop/README.md) · [House format](gingerbread-house-format.md) · [Browser scenarios](../tests/gingerbread-workshop.spec.mjs)
 
-This Kidzone roadmap tracks `gingerbread-catalog` through `a23a7f1`. Implemented means present on the branch. Release checks are tracked separately.
+This Kidzone roadmap tracks `gingerbread-catalog` through `1757019`. Implemented means present on the branch. Release checks are tracked separately.
 
 **Next recommendation — let a child fix one candy.** If the first gumdrop lands beside the door, the maker should be able to move it after adding icing, without undoing the icing. That same selection behavior will support editing from the 3D view later.
 
@@ -13,7 +13,7 @@ This Kidzone roadmap tracks `gingerbread-catalog` through `a23a7f1`. Implemented
 - **Mirror.** Starry Cabin starts with independent mirroring enabled for the side walls and roof. Linked placements undo together. A separate roof-copy action previews replacement before committing it.
 - **Explore.** Turn the house, lift the roof or step inside. See through wall windows, light the room at night and change quilt and rug colors while the room is visible.
 - **Choose a setting.** Snowy Woods has optional falling snow, a cookie path and a smoking chimney. Peppermint Beach has palms and striped umbrellas. Candy Meadow has flowers and lollipops. Changing the scene preserves the house. Returning to the woods restores the snow preference.
-- **Enjoy the reveal.** Seven pieces float into place in overlapping flights. Candy grows into view and icing fades in. The completed composition holds indefinitely with weather frozen. Skip and reduced motion land on the same frame. **Take a picture** opens the editable postcard. **Back to decorating** restores the previous view without requiring a download. Without WebGL, the postcard uses the selected flat piece.
+- **Enjoy the reveal.** Seven pieces float into place in overlapping flights. Each landing kicks up powdered sugar. Candy grows into view and icing traces its saved path from one rounded end to the other. The completed composition holds indefinitely with weather frozen. Skip and reduced motion land on the same frame. **Take a picture** opens the editable postcard. **Back to decorating** restores the previous view without requiring a download. Without WebGL, the postcard uses the selected flat piece.
 
 ### What each keepsake carries
 
@@ -42,7 +42,7 @@ Each slice should leave a playable static project. The first three address the m
 
 ### 2. Select a piece from the house
 
-- [ ] A tap on a visible wall or roof selects its flat panel. A drag still turns the house. Let a tap on candy resolve to its parent panel. Ignore scenery, furniture and hidden roof pieces.
+- [x] A tap on a visible wall or roof selects its flat panel. A drag still turns the house. Let a tap on candy resolve to its parent panel. Ignore scenery, furniture and hidden roof pieces.
 - [ ] Keep the dropdown and keyboard path. Add illustrated piece choices if they help children distinguish left from right. Highlight the active face and explain how to reach the floor.
 - [ ] Once selection is reliable, prototype direct 3D stamping. Convert the hit to the same saved coordinates as the flat editor. Reuse the same bounds, history and mirror rules. Leave freehand 3D icing for a separate decision.
 
@@ -50,8 +50,9 @@ Each slice should leave a playable static project. The first three address the m
 
 ### 3. Protect work and simplify the phone layout
 
-- [ ] Use one **Save a copy / Discard / Cancel** decision before replacing unsaved work from New house, a browser copy or a file. A failed or blocked save keeps the current house open. Make the editable file reachable without replaying the reveal as a recovery option.
-- [ ] At 390 px, test a compact live house above the drawing with a one-tap expanded view. Keep the active tool, undo and redo close to the drawing. Try a short row of favorites with a labeled tray for the rest.
+- [x] Use one **Save a copy / Discard / Cancel** decision before replacing unsaved work from New house, a browser copy or a file. A failed or blocked save keeps the current house open. Make the editable file reachable without replaying the reveal as a recovery option.
+- [x] At 390 px, test a compact live house above the drawing with a one-tap expanded view. Keep the active tool, undo and redo close to the drawing.
+- [ ] Try a short row of favorites with a labeled tray for the rest.
 - [ ] Check whether children can find New house, distinguish fixed windows from placed frosting windows, and revisit the room controls. Keep the direct gumdrop start. Observe without adding analytics.
 
 ### 4. Make the keepsake easier to share
@@ -64,7 +65,8 @@ Each slice should leave a playable static project. The first three address the m
 
 - [ ] Give Maple Lodge a more distinctive silhouette. Compare a wide chalet with a turreted cookie castle. Preserve existing `lodge-7` houses if the new geometry needs different pieces.
 - [ ] Try a door-opening entrance, a few movable interior props or a small yard decorating area. Start with one reversible interaction and check that it works in all three settings.
-- [ ] Try gentle landing shadows and a short puff of powdered sugar during assembly. Keep reduced motion immediate and the final camera frame still.
+- [x] Use seeded cookie texture, rounded piping, progressive icing strokes and a half-second puff of powdered sugar on landing. Keep reduced motion immediate and the final camera frame still.
+- [ ] Evaluate subtle landing shadows in all three settings.
 - [ ] Offer optional prompts such as “Make a path of stars” without scores or completion pressure.
 
 **Parked** — Christmas lights, fine-grained icing erasure and additional scenery packs. The current work does not include public galleries, accounts or automatic sharing.
@@ -81,7 +83,12 @@ Each slice should leave a playable static project. The first three address the m
 
 - [x] Branch checkpoint at `a23a7f1` — 30 project unit tests passed. Kidzone checks passed on a tracked-source copy excluding the sandbox-blocked `.codex` directory. Archive integrity and viewer script syntax passed for all three settings.
 - [x] Exercised desktop and phone-width previews, full playback, skip, manual capture and return to editing. Opened an extracted beach viewer over local HTTP and checked interior navigation.
-- [ ] Run all 35 Playwright scenarios on a host where Chromium launches. The last local attempt stopped at macOS browser startup. Test discovery alone does not establish a pass.
+- [x] At `1757019`, 31 workshop unit tests passed and Kidzone checks passed on a tracked copy excluding the restricted .codex directory. Checked wall selection, cancellation, the decorated cabin reveal and the 390 px layout in the in-app browser.
+- [ ] Run all 36 Playwright scenarios on a host where Chromium launches. The last local attempt stopped at macOS browser startup. Test discovery alone does not establish a pass.
 - [ ] Verify real touch and Safari, direct offline opening of the extracted ZIP, and a saved PNG on a phone. Compare the three export formats against the table above.
 - [ ] Reopen a legacy library with a gable stroke, mixed sizes and overlapping layers. Edit a copy and verify both versions. Try a damaged file, a full library and blocked storage.
 - [ ] Replace the stale [shelf image](../projects/gingerbread-workshop/screenshot.jpg) with a decorated house and visible drawing surface. Refresh metadata and the project index when capabilities change. Record tested devices and remaining gaps in the PR.
+
+### Link preview
+
+- [ ] Add static Open Graph title, description, type, canonical URL, image and image alt text to the workshop page. Verify the deployed Pages base path and use absolute URLs. Pick a public starter house for the preview so local artwork and greetings stay private. Check the shared link renders a useful crop after the shelf image refresh.

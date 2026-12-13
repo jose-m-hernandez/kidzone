@@ -32,14 +32,23 @@ arrows to orbit; +/− zoom. Inside, drag to look, use left/right to turn and
 up/down to step. All navigation also has visible buttons. Walls and furniture
 block walking. Lift the roof to inspect the room from above.
 
+Tap a visible wall, roof or decoration in the outside view to select its piece.
+On a phone, choose **Explore** for the larger view and room controls.
+Tap the active tool name to reach the tray.
+
 On a decorated roof, choose Mirror to other roof to compare the other
 slope now and after copying. Candy canes turn around and icing follows
 the reflected path. Cancel keeps both pieces unchanged. Confirming replaces
 the other slope and selects it so Undo restores its previous design.
 
-**Watch it come together** holds the final scene until you choose **Take a picture** for a 1600 × 1200 postcard or return to decorating.
+**Watch it come together** traces icing in the direction you drew it as
+the pieces land in puffs of powdered sugar. The camera holds the final scene until you choose **Take a picture** for a 1600 × 1200 postcard or return to decorating.
 Save the PNG with your greeting, a view-only HTML5 ZIP, or one editable JSON house file. Without WebGL the postcard shows
 the selected flat piece. Closing the card restores your original view.
+
+Before switching houses, save your changes, discard them or cancel.
+**Download editable house file** also works directly from the table if browser
+storage is full. Check the download before discarding your edits.
 
 Use Save a copy to keep up to 20 named designs in this browser on this device.
 Open saved house restores a copy; save again to keep edits as a new version.
