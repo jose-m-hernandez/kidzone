@@ -211,7 +211,7 @@ main {
 }
 
 .project-card h3 {
-  font-size: 1.5rem;
+  font-size: 1.7rem;
   line-height: 1.08;
 }
 
@@ -255,14 +255,25 @@ main {
   color: #36536a;
 }
 
+/* Keep the shelf's little outlined labels, even with roomier previews. */
+.project-tag {
+  padding: 0.2rem 0.4rem;
+  border: 2px solid var(--line);
+  border-radius: 8px;
+  color: var(--ink);
+  background: rgb(255 250 240 / 82%);
+  font-weight: 850;
+}
+
 .project-meta time {
   flex: 0 0 auto;
 }
 
 .project-safety-badge {
   padding: 0.2rem 0.4rem;
-  border: 1px solid #72828a;
-  border-radius: 6px;
+  border: 2px solid #36536a;
+  border-radius: 8px;
+  font-weight: 850;
   color: #172332;
   background: rgb(255 255 255 / 72%);
   font-size: 0.78rem;
