@@ -124,6 +124,6 @@ the preview and postcard, and does not change the saved house.
 pieces. Skip to the end, or return to the same view at any time. With
 reduced motion enabled, the finished house appears immediately.
 
-The **New house** chooser offers Peppermint Cottage, Starry Cabin, and Blank. Peppermint Cottage and Starry Cabin may start decorated; Blank starts empty. The existing iced/candy starter option remains available for all three.
+The **New house** chooser offers Peppermint Cottage, Starry Cabin, and Maple Lodge. Each can start blank or with editable icing and candy. Step inside or lift the roof to change the quilt and rug colors.
 
 Use the Quilt and Rug selectors to match the room colors. Choices remain temporary in the camera view, but are included with browser copies and portable house files.

@@ -61,3 +61,13 @@ test('quilt and rug palettes round-trip with a house file', () => {
  assert.deepEqual(decodeHouse(text,true),{kit:'cottage-7',design:example,room});
  assert.throws(()=>encodeHouse(example,'cottage-7',{quilt:'red',rug:'#65a596'}),/room palette/i);
 });
+
+test('room values must match the selectable colors for each furnishing', () => {
+  const valid = {quilt: '#739b91', rug: '#fff7e3'};
+  for (const quilt of [['#ce5262'], '#123456', valid.rug]) {
+    const room = {...valid, quilt};
+    assert.throws(() => encodeHouse(example, 'cottage-7', room), /room palette/i);
+    const input = {...JSON.parse(encodeHouse(example)), room};
+    assert.throws(() => decodeHouse(JSON.stringify(input), true), /room palette/i);
+  }
+});

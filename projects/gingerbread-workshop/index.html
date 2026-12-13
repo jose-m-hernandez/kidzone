@@ -66,6 +66,10 @@
   </div>
   <div class="view-tools" role="group" aria-label="House view"><button id="outside" aria-pressed="true">Outside</button><button id="inside" aria-pressed="false">Step inside</button><button id="snow" aria-pressed="true">❄ Snow</button><button id="night" aria-pressed="false">☾ Night</button><button id="roof" aria-pressed="false">Lift roof</button></div>
 <div id="scene" tabindex="0" role="application" aria-label="3D house. Outside: drag or use arrows to rotate, plus and minus to zoom. Inside: arrows to step and turn."><p id="loading">Setting the little table…</p></div><div class="view-tools" id="navigation"><button id="turn-left" aria-label="Turn left">↶ Turn</button><button id="forward">Step forward</button><button id="backward">Step back</button><button id="turn-right" aria-label="Turn right">Turn ↷</button><button id="zoom-in" aria-label="Zoom in">＋</button><button id="zoom-out" aria-label="Zoom out">−</button></div><p class="hint" id="view-help">Drag to turn the house. Use + / − to look closer.</p><p id="view-status" role="status">Outside · roof on</p>
+  <div id="room-palette" class="room-palette" role="group" aria-label="Room colors" hidden>
+    <label>Quilt<select id="quilt-color"></select></label>
+    <label>Rug<select id="rug-color"></select></label>
+  </div>
 </section>
 
 <section class="keepsakes" aria-labelledby="keep-title">
@@ -94,7 +98,7 @@
 </main>
 <dialog id="welcome" aria-labelledby="welcome-title">
   <h2 id="welcome-title">Choose your house</h2>
-  <p>Choose a house, then make it yours. Your new working copy will keep the room colors you choose.</p>
+  <p>Choose a shape. Start from scratch or add icing and candy.</p>
   <div id="models"></div>
   <label><input type="checkbox" id="starter"> Start with icing and candy</label>
   <div class="actions">
@@ -146,5 +150,4 @@
     <button id="apply-mirror">Copy decorations</button>
   </div>
 </dialog>
-<div class="room-palette" aria-label="Room colors"><label for="quilt-color">Quilt<select id="quilt-color"><option value="#739b91">Vanilla</option><option value="#ce5262">Berry</option><option value="#65a596">Mint</option></select></label><label for="rug-color">Rug<select id="rug-color"><option value="#fff7e3">Vanilla</option><option value="#ce5262">Berry</option><option value="#65a596">Mint</option></select></label></div>
 <footer>Decorations are a sketch, not a cutting or baking template.</footer><script type="module" src="./app.js"></script></body></html>

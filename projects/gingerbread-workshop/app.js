@@ -451,6 +451,7 @@ function startHouse(shape, candidate, showFirstAction = false, nextRoom = defaul
   tool = 'gumdrop';
   color = '#fff3d5';
   decorationSize = 1;
+  $('decoration-size').value = '100';
   for (const button of document.querySelectorAll('[data-tool]')) button.setAttribute('aria-pressed', String(button.dataset.tool === tool));
   updateToolControls();
   updateToolPicture(tool);
@@ -623,7 +624,9 @@ $('delete-creation').onclick=()=>{
  }catch{$('save-status').textContent='Could not delete this saved copy. Existing saved houses were left unchanged.';}
 };
 
-for (const [id, key] of [['quilt-color','quilt'],['rug-color','rug']]) {
+for (const [key, colors] of Object.entries(roomPalettes)) {
+ const id = key + '-color';
+ for (const [name, hex] of colors) $(id).add(new Option(name, hex));
  $(id).onchange = () => {
   room = {...room,[key]:$(id).value};
   view?.setRoom(room);
@@ -640,8 +643,12 @@ if (globalThis.workshopHouse) {
 }
 try{
  const {createView}=await import('./view.js');
- view=createView($('scene'),({mode,lifted,text})=>{$('view-status').textContent=text;$('outside').setAttribute('aria-pressed',String(mode==='outside'));$('inside').setAttribute('aria-pressed',String(mode==='inside'));$('roof').setAttribute('aria-pressed',String(lifted));$('roof').textContent=lifted?'Put roof back':'Lift roof';$('zoom-in').disabled=$('zoom-out').disabled=mode==='inside';$('view-help').textContent=mode==='inside'?'Drag to look. Step with buttons or ↑ / ↓; turn with ← / →. Furniture and walls keep you inside.':'Drag to turn the house. Use + / − to look closer. Arrow keys also work.';});
+ view=createView($('scene'),({mode,lifted,text})=>{
+   $('room-palette').hidden = mode !== 'inside' && !lifted;
+   $('view-status').textContent=text;$('outside').setAttribute('aria-pressed',String(mode==='outside'));$('inside').setAttribute('aria-pressed',String(mode==='inside'));$('roof').setAttribute('aria-pressed',String(lifted));$('roof').textContent=lifted?'Put roof back':'Lift roof';$('zoom-in').disabled=$('zoom-out').disabled=mode==='inside';$('view-help').textContent=mode==='inside'?'Drag to look. Step with buttons or ↑ / ↓; turn with ← / →. Furniture and walls keep you inside.':'Drag to turn the house. Use + / − to look closer. Arrow keys also work.';});
  view.setModel(kit);
+ // Offline houses load before the asynchronous 3D module is ready.
+ view.setRoom(room);
  $('reveal').disabled = false;
  $('snow').onclick = () => {
    const snow = $('snow').getAttribute('aria-pressed') !== 'true';

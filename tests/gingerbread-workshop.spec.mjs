@@ -392,6 +392,8 @@ test('snow and the roof switch independently through a reveal', async ({page}) =
 test('quilt and rug palettes survive a browser save', async ({page}) => {
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto('/projects/gingerbread-workshop/');await expect(page.locator('#scene canvas')).toBeVisible();
+ await expect(page.getByLabel('Quilt')).toBeHidden();
+ await page.locator('#inside').click();
  await page.getByLabel('Quilt').selectOption('#ce5262');
  await page.getByLabel('Rug').selectOption('#65a596');
  await page.getByLabel('Creation name').fill('Berry quilt cottage');
@@ -401,6 +403,8 @@ test('quilt and rug palettes survive a browser save', async ({page}) => {
  await page.getByLabel('Saved houses').selectOption({label:'Berry quilt cottage'});
  page.once('dialog',dialog=>dialog.accept());
  await page.getByRole('button',{name:'Open saved house',exact:true}).click();
+ await page.locator('#roof').click();
+ await expect(page.getByLabel('Quilt')).toBeVisible();
  await expect(page.getByLabel('Quilt')).toHaveValue('#ce5262');
  await expect(page.getByLabel('Rug')).toHaveValue('#65a596');
  expect(errors).toEqual([]);

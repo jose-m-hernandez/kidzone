@@ -253,7 +253,7 @@ dialog .actions { margin-top: 14px }
 #export-status:empty { display: none }
 #show #finish-show:hover { color: var(--pine) }
 
-.room-palette { display:flex; gap:10px; margin-top:8px; }
+.room-palette:not([hidden]) { display:flex; gap:10px; margin-top:8px; }
 .room-palette label { display:grid; grid-template-columns:auto minmax(90px,1fr); align-items:center; gap:6px; flex:1; }
 .room-palette select { min-width:0; }
 @media (max-width:560px) { .room-palette { flex-direction:column; } }
