@@ -1,5 +1,66 @@
 import * as THREE from './vendor/three.module.js';
 
+// Paint an eight-unit tile once per setting. Whole turns of the sine
+// waves meet at opposite edges, so the terrain has no visible grid.
+export function groundMaterial(kind, span) {
+  const canvas = document.createElement('canvas');
+  const size = canvas.width = canvas.height = 512;
+  const ctx = canvas.getContext('2d');
+  const pixels = ctx.createImageData(size, size);
+  const snow = kind === 'woods', sand = kind === 'beach';
+  const base = snow ? [190,215,239] : sand ? [247,201,125] : [128,185,87];
+  // Repeatable grain keeps the ground still when the camera changes.
+  let seed = 721;
+  function sample() {
+    seed = (Math.imul(1664525, seed) + 1013904223) >>> 0;
+    return seed / 4294967296;
+  }
+  const turn = 2*Math.PI/size;
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const u = x*turn, v = y*turn;
+      const drift = Math.sin(2*u + v + Math.sin(3*v)) + Math.cos(3*v - u);
+      const ripple = Math.sin(16*v + 3*Math.sin(2*u + v) + Math.sin(5*u));
+      const grain = (sample() - .5) * (sand ? 44 : 26);
+      const light = drift * (snow ? 7 : 9) + ripple * (sand ? 7 : 2) + grain;
+      const i = 4*(y*size + x);
+      pixels.data[i] = base[0] + light;
+      pixels.data[i+1] = base[1] + light;
+      pixels.data[i+2] = base[2] + light*(snow ? .45 : 1);
+      pixels.data[i+3] = 255;
+    }
+  }
+  ctx.putImageData(pixels, 0, 0);
+  // Small glints of sugar, grains of toasted sand or tufts of grass.
+  const colors = snow ? ['#ffffffdf','#81a5ce80'] : sand
+    ? ['#fff2becc','#ad653d85'] : ['#cbe96b99','#397d4199'];
+  for (let i = 0; i < (snow ? 1350 : 2900); i++) {
+    const x = sample()*size, y = sample()*size;
+    ctx.fillStyle = colors[i%2];
+    if (snow || sand) {
+      const r = .5 + sample()*(snow ? 1.6 : 1);
+      ctx.beginPath();
+      ctx.ellipse(x,y,r*1.3,r,sample()*Math.PI,0,Math.PI*2);
+      ctx.fill();
+    } else {
+      const h = 3 + sample()*7;
+      ctx.beginPath();
+      ctx.moveTo(x,y);
+      ctx.lineTo(x-3,y-h*.7);
+      ctx.lineTo(x+1,y-2);
+      ctx.lineTo(x+4,y-h);
+      ctx.lineTo(x+3,y);
+      ctx.fill();
+    }
+  }
+  const map = new THREE.CanvasTexture(canvas);
+  map.colorSpace = THREE.SRGBColorSpace;
+  map.wrapS = map.wrapT = THREE.RepeatWrapping;
+  map.repeat.setScalar(span/8);
+  map.anisotropy = 4;
+  return new THREE.MeshStandardMaterial({map, roughness: 1});
+}
+
 // Alternate sets share the house's origin. Build each once on first use,
 // then switch visibility without rebuilding the maker's decorations.
 export function landscape(kind) {
@@ -18,6 +79,13 @@ export function landscape(kind) {
   }
 
   const beach = kind === 'beach';
+  // Give the island its own surface so the sea and props stay smooth.
+  const radius = beach ? 6.5 : 55;
+  const depth = beach ? .5 : 1;
+  const ground = new THREE.Mesh(new THREE.CylinderGeometry(radius,radius,depth,24),
+    groundMaterial(kind, radius*2));
+  ground.position.y = -.02 - depth/2;
+  root.add(ground);
   const props = [];
   // The foreground stays low. Hide taller props on the camera side of
   // the clearing when they would block the house during a turn.
@@ -43,7 +111,6 @@ export function landscape(kind) {
     place(cylinder, '#1fa9b5', 0,-.76,0, 56,1,56);
     place(cylinder, '#61d3c7', 0,-.32,0, 8,.2,8);
     place(cylinder, '#e7fff6', 0,-.29,0, 6.8,.2,6.8);
-    place(cylinder, '#f7ce84', 0,-.27,0, 6.5,.5,6.5);
     for (let i = 0; i < 200; i++) {
       const r = 7 + i%25, a = i*2.4;
       place(ball, '#bcf5ed', r*Math.cos(a),-.25,r*Math.sin(a), .18+i%6*.09,.022,.047);
@@ -89,7 +156,6 @@ export function landscape(kind) {
       place(ball, ['#e88461','#fffaed','#a85b38'][i%3], r*Math.cos(i*4),0,r*Math.sin(i*4),.09,.045,.064,i);
     }
   } else {
-    place(cylinder, '#88be62', 0,-.52,0, 55,1,55);
     for (let i=0;i<21;i++) {
       const a = i*2.4;
       place(ball, i%2 ? '#6fae63' : '#a5cc65', 22*Math.cos(a),-1,22*Math.sin(a),8,3+i%5,8);

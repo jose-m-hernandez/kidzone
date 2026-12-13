@@ -1,4 +1,4 @@
-import {landscape} from './landscapes.js';
+import {landscape, groundMaterial} from './landscapes.js';
 import * as THREE from './vendor/three.module.js';
 
 // A fixed landscape keeps the same trees in the preview and the postcard.
@@ -83,7 +83,7 @@ export function createScenery(scene) {
   }
   ground.computeVertexNormals();
   const snow = new THREE.MeshStandardMaterial({color: '#c5dced', roughness: 1});
-  winter.add(new THREE.Mesh(ground, snow));
+  winter.add(new THREE.Mesh(ground, groundMaterial('woods', 104)));
 
   // Blur a footprint once instead of rendering a shadow map for every stamp.
   const canvas = document.createElement('canvas');
