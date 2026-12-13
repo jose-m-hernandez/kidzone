@@ -152,3 +152,53 @@ implement the Gingerbread plan above.
 - Keep the card maker separable: it takes a house picture and a greeting and doesn't depend on saved houses or a server. Keep all browser storage access in one place.
 - Moving or removing one candy stays on the roadmap; much of the editing support is already built underneath.
 - Autosave migration has to be right. Before building it, back up the one existing house with "Save house file". Test with a copy of that save: nothing lost or overwritten after migrating and reloading.
+
+## Feedback on the feedback loop: make this a Kidzone habit
+
+Desiree's feedback from this session: the way we worked is worth building into
+Kidzone's repository and contributor experience. Small changes, before-and-after
+pictures, and checking the actual result together are good developer discipline.
+Help new contributors and kids learn this as part of making a game, rather than
+assuming they already know how to review and explain a change.
+
+Proposed lightweight loop for Jose to weave into the repo and Make a game guide:
+
+1. **Notice one thing.** What looks awkward, feels confusing, or could be more fun?
+   Describe it in one sentence and take a before picture of the relevant view.
+2. **Try one small change.** Say what you expect it to improve. Keep the existing
+   project character and working behavior unless changing them is the point.
+3. **Look together.** Try it in the browser. Show an after picture at the same
+   size and a comparable state. Ask: is this clearer, easier, or more fun? What
+   should we keep, adjust, or undo? Stop for feedback before expanding the change.
+4. **Keep a bite-sized record.** Add a before/after pair and a few sentences to
+   the pull request: what we noticed, what we tried, and what the review taught us.
+   Capture intermediate decisions when they explain the result, such as making
+   category labels look different from age and privacy badges.
+5. **Check the important behavior.** Play the affected path and watch for real
+   breakage. Use existing checks and focused regression coverage where needed,
+   especially for saved work. Do not write a large UI test suite around an
+   unreviewed first draft or turn each visual tweak into a heavy release process.
+
+A friendly PR prompt could be:
+
+> I noticed…
+>
+> I tried…
+>
+> Before / After: [pictures]
+>
+> We looked at it and decided…
+>
+> I checked…
+>
+> One thing to try next…
+
+Let contributors repeat this little block for each small decision. A reviewer
+should be able to follow the progression without reading a whole chat or guessing
+from the final diff. Distinguish committed changes from uncommitted previews and
+future ideas. Use demo content in screenshots, keep personal information out,
+and add short captions so the explanation is understandable without the image.
+
+Possible homes to review with Jose: a short PR template, the existing contributor
+notes, and a small section in Make a game. These are proposals, not instructions
+to implement new onboarding screens or repository gates in this polish pass.
