@@ -70,6 +70,7 @@
 <section class="keepsakes" aria-labelledby="keep-title">
   <h2 id="keep-title">Take it home</h2>
   <div class="actions">
+    <button id="reveal" disabled>Watch it come together</button>
     <button id="picture">Make a postcard</button>
     <button id="zip">Download HTML5 ZIP</button>
     <button id="save-file">Save house file</button>
@@ -113,6 +114,14 @@
   <div class="actions">
     <button id="cancel-open" autofocus>Cancel</button>
     <button id="confirm-open">Open house</button>
+  </div>
+</dialog>
+<dialog id="show" aria-labelledby="show-title">
+  <h2 id="show-title" role="status">Building your house…</h2>
+  <div id="stage"></div>
+  <div class="actions">
+    <button id="skip">Skip to the end</button>
+    <button id="finish-show" autofocus>Back to decorating</button>
   </div>
 </dialog>
 <dialog id="picture-dialog" aria-labelledby="picture-title">

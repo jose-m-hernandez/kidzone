@@ -578,6 +578,30 @@ try{
  const {createView}=await import('./view.js');
  view=createView($('scene'),({mode,lifted,text})=>{$('view-status').textContent=text;$('outside').setAttribute('aria-pressed',String(mode==='outside'));$('inside').setAttribute('aria-pressed',String(mode==='inside'));$('roof').setAttribute('aria-pressed',String(lifted));$('roof').textContent=lifted?'Put roof back':'Lift roof';$('zoom-in').disabled=$('zoom-out').disabled=mode==='inside';$('view-help').textContent=mode==='inside'?'Drag to look. Step with buttons or ↑ / ↓; turn with ← / →. Furniture and walls keep you inside.':'Drag to turn the house. Use + / − to look closer. Arrow keys also work.';});
  view.setModel(kit);
+ const show = $('show');
+ const scene = $('scene');
+ const slot = scene.parentElement;
+ $('reveal').disabled = false;
+ $('reveal').onclick = () => {
+   release();
+   $('stage').append(scene);
+   scene.inert = true;
+   $('show-title').textContent = 'Building your house…';
+   $('skip').hidden = false;
+   show.showModal();
+   view.beginShow(() => {
+     $('show-title').textContent = 'Your gingerbread house';
+     if (document.activeElement === $('skip')) $('finish-show').focus();
+     $('skip').hidden = true;
+   });
+ };
+ $('skip').onclick = () => view.skipShow();
+ $('finish-show').onclick = () => show.close();
+ show.onclose = () => {
+   view.endShow();
+   scene.inert = false;
+   slot.insertBefore(scene, $('navigation'));
+ };
  $('night').onclick = () => {
    const night = $('night').getAttribute('aria-pressed') !== 'true';
    $('night').setAttribute('aria-pressed', String(night));

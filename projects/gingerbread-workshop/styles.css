@@ -229,3 +229,8 @@ dialog .actions { margin-top: 14px }
 #models button:is(:hover,:focus-visible) { border-color: var(--pine); background: #e5f2e9 }
 #models svg { display: block; width: 100%; margin-bottom: 6px }
 #starter { accent-color: var(--pine); width: 18px; height: 18px; vertical-align: middle }
+#night[aria-pressed=true] { background: #273457; border-color: #273457; color: #fff2bf }
+#show { width: min(96vw, 1100px); padding: clamp(10px, 2vw, 22px); text-align: center }
+#show #scene { height: min(64vh, 65vw); margin-top: 12px }
+#show .actions { justify-content: center }
+#finish-show { color: white; background: var(--pine) }

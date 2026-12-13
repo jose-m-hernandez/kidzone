@@ -116,3 +116,7 @@ Choose **Night** to see moonlight and a lit room. The built-in side windows
 and frosting windows placed on walls let you see through the cookie from
 either side. Roof and floor stamps remain decorative. Lighting is part of
 the preview and postcard, and does not change the saved house.
+
+**Watch it come together** plays a short assembly of your seven decorated
+pieces. Skip to the end, or return to the same view at any time. With
+reduced motion enabled, the finished house appears immediately.

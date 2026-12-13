@@ -8,6 +8,10 @@ export function createWinter(scene) {
   scene.fog = new THREE.Fog('#e3eff5', 14, 49);
 
   const sky = document.createElement('canvas');
+  // WebGL textures keep their original dimensions. Scale the drawing
+  // coordinates when changing lenses so the moon stays round.
+  sky.width = 1536;
+  sky.height = 768;
   const skyMap = new THREE.CanvasTexture(sky);
   skyMap.colorSpace = THREE.SRGBColorSpace;
   scene.background = skyMap;
@@ -22,19 +26,20 @@ export function createWinter(scene) {
   function paintSky(aspect) {
     if (aspect === skyAspect) return;
     skyAspect = aspect;
-    sky.height = 768;
-    sky.width = Math.min(3072, Math.round(sky.height * aspect));
+    const width = sky.height * aspect;
     const ctx = sky.getContext('2d');
+    ctx.setTransform(sky.width / width, 0, 0, 1, 0, 0);
+    ctx.shadowBlur = 0;
     const wash = ctx.createLinearGradient(0, 0, 0, sky.height);
     wash.addColorStop(0, night ? '#101936' : '#579dd2');
     wash.addColorStop(.48, night ? '#574f88' : '#c0e4f3');
     wash.addColorStop(.8, night ? '#e9a99b' : '#fff1db');
     ctx.fillStyle = wash;
-    ctx.fillRect(0, 0, sky.width, sky.height);
+    ctx.fillRect(0, 0, width, sky.height);
     if (night) {
       ctx.fillStyle = '#fff5ce';
       for (let i = 1; i <= 180; i++) {
-        const x = sky.width * ((i * .618034) % 1);
+        const x = width * ((i * .618034) % 1);
         const y = sky.height * .5 * ((i * .13721) % 1);
         const r = i % 5 === 0 ? 3 : 1.5;
         ctx.fillRect(x-r, y-1, r*2, 2);
@@ -43,7 +48,7 @@ export function createWinter(scene) {
       ctx.shadowColor = '#ffeda4';
       ctx.shadowBlur = 22;
       ctx.beginPath();
-      ctx.arc(sky.width*.18, 45, 29, 0, Math.PI*2);
+      ctx.arc(width*.18, 45, 29, 0, Math.PI*2);
       ctx.fill();
     }
     skyMap.needsUpdate = true;

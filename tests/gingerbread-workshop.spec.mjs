@@ -326,3 +326,19 @@ test('night lighting stays active while exploring a decorated house', async ({pa
   await night.click();
   await expect(night).toHaveAttribute('aria-pressed', 'false');
 });
+
+for (const reduced of [true, false]) test(`assembly restores the lifted roof with reduced motion ${reduced}`, async ({page}) => {
+  await page.emulateMedia({reducedMotion: reduced ? 'reduce' : 'no-preference'});
+  await page.goto('/projects/gingerbread-workshop/');
+  await page.locator('#starter').check();
+  await page.locator('[data-kit="aframe-7"]').click();
+  await page.locator('#roof').click();
+  const before = await page.locator('#status').textContent();
+  await page.locator('#reveal').click();
+  if (!reduced) await page.locator('#skip').click();
+  await expect(page.locator('#show-title')).toHaveText('Your gingerbread house');
+  await page.locator('#finish-show').click();
+  await expect(page.locator('#house canvas')).toBeVisible();
+  await expect(page.locator('#roof')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#status')).toHaveText(before);
+});

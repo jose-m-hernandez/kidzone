@@ -1,3 +1,4 @@
+import {offset, progress, revealDuration} from './assembly.js';
 import {windowLayer} from './windows.js';
 import {createWinter} from './winter.js';
 import {candyParts} from './candy.js';
@@ -70,9 +71,11 @@ export function createView(host,report){
    if(id==='left'||id==='right'){ctx.fillStyle='#a8c7ba';ctx.fillRect(180,120,152,170);ctx.strokeStyle='#fff1d3';ctx.lineWidth=12;ctx.strokeRect(180,120,152,170);ctx.beginPath();ctx.moveTo(256,120);ctx.lineTo(256,290);ctx.moveTo(180,205);ctx.lineTo(332,205);ctx.stroke();}
  }
 
- function pipe(parent, start, end) {
+ function pipe(parent, id, start, end) {
   const path = new THREE.LineCurve3(start, end);
-  parent.add(new THREE.Mesh(new THREE.TubeGeometry(path, 1, .065, 10), cream));
+  const trim = new THREE.Mesh(new THREE.TubeGeometry(path, 1, .065, 10), cream);
+  trim.userData.panel = id;
+  parent.add(trim);
  }
 
  // Simple furniture is built from original geometric shapes, with generous space beside it.
@@ -147,26 +150,31 @@ export function createView(host,report){
   for(let i=0;i<pos.count;i++){let x=pos.getX(i),y=pos.getY(i);const p=s.point(x,1-y);pos.setXYZ(i,p.x,p.y,p.z);uv.setXY(i,x,y);}geometry.computeVertexNormals();
   const canvas=document.createElement('canvas');canvas.width=512;canvas.height=512;bakePanel(id, outline, canvas);const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;
   const m=new THREE.Mesh(geometry,new THREE.MeshStandardMaterial({map:texture,side:THREE.DoubleSide,roughness:1}));(s.roof?roof:shell).add(m);
+  m.userData.panel = id;
   if (!s.roof && id !== 'floor') {
    s.windows = windowLayer(m, panels.find(panel => panel.id === id), profile);
    s.windows.light(night);
   }
   if (s.roof) {
    // The two sloping ends and the eave lift with this half of the roof.
-   for (const x of [0, 1]) pipe(roof, s.point(x, 0), s.point(x, 1));
-   pipe(roof, s.point(0, 1), s.point(1, 1));
+   for (const x of [0, 1]) pipe(roof, id, s.point(x, 0), s.point(x, 1));
+   pipe(roof, id, s.point(0, 1), s.point(1, 1));
   }
  }
  // Icing along the eaves and ridge makes the undecorated kit feel welcoming.
- pipe(roof, vec([0,peak,-2.2]), vec([0,peak,2.2]));
+ pipe(roof, 'roof-right', vec([0,peak,-2.2]), vec([0,peak,2.2]));
  for (const x of [-2,2]) for (const z of [-2,2]) {
-  pipe(shell, vec([x,0,z]), vec([x,wall,z]));
+  pipe(shell, z > 0 ? 'front' : 'back', vec([x,0,z]), vec([x,wall,z]));
  }
  }
  setModel(models[0].id);
  let mode='outside',lifted=false,yaw=.65,pitch=.27,radius=9.7,insideYaw=0,insidePitch=0,position={x:1.25,z:1.35},frame=0;
  function invalidate(){if(!document.hidden&&!frame)frame=requestAnimationFrame(draw);}
- function draw(){frame=0;const w=host.clientWidth,h=host.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();
+ function draw(now){frame=0;const w=host.clientWidth,h=host.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();
+  if (show) {
+   drawShow(now);
+   return;
+  }
   if(mode==='outside'){camera.position.set(Math.sin(yaw)*radius*Math.cos(pitch),1.3+Math.sin(pitch)*radius,Math.cos(yaw)*radius*Math.cos(pitch));camera.lookAt(0,1.35,0);}else{camera.position.set(position.x,1.15,position.z);camera.lookAt(position.x-Math.sin(insideYaw)*Math.cos(insidePitch),1.15+Math.sin(insidePitch),position.z-Math.cos(insideYaw)*Math.cos(insidePitch));}paint(camera);
  }
  function status(){report({mode,lifted,text:mode==='outside'?`Outside · roof ${lifted?'lifted':'on'}`:`Inside · bed, bedside table, and lamp · position ${position.x.toFixed(1)}, ${position.z.toFixed(1)}`});invalidate();}
@@ -203,6 +211,7 @@ export function createView(host,report){
     // Test against the house, but do not let an older candy's depth hide new art.
     // Ascending order paints newer decorations last while walls still occlude them.
     mesh.traverse(part=>{if(part.isMesh){part.renderOrder=item.layer||design[p.id].indexOf(item)+1;part.material.depthWrite=false;}});
+    mesh.userData.panel=p.id;
     mesh.userData.roof=!!s.roof;mesh.visible=!s.roof||!lifted;decorations.add(mesh);
    }
   }invalidate();
@@ -258,14 +267,71 @@ export function createView(host,report){
   radius = 9.7;
   status();
  }
+ // The modal owns the controls while these transforms are active. Snapshot
+ // each root once. Children such as glass and candy details follow their root.
+ let show = null;
+ const motion = matchMedia('(prefers-reduced-motion: reduce)');
+ function beginShow(done) {
+  const roots = [...shell.children, ...roof.children, ...decorations.children,
+   ...house.children.filter(child => ![shell, roof, decorations].includes(child))];
+  show = {
+   pieces: roots.map(mesh => ({
+    mesh, id: mesh.userData.panel ?? 'floor', origin: mesh.position.clone()
+   })),
+   elapsed: 0, previous: null, done, lifted
+  };
+  setRoofLifted(false);
+  invalidate();
+ }
+
+ function drawShow(now) {
+  if (show.previous !== null) show.elapsed += now - show.previous;
+  show.previous = now;
+  if (motion.matches) show.elapsed = revealDuration;
+  const t = Math.min(revealDuration, show.elapsed);
+  const travel = progress(t, revealDuration);
+  const shifts = {};
+  for (const {mesh, id, origin} of show.pieces) {
+   shifts[id] ??= vec(offset(id, t));
+   mesh.position.copy(origin).add(shifts[id]);
+  }
+  // Frame the exploded house first, then ease toward the finished cottage.
+  const distance = (15.8 - 6.1*travel) * Math.max(1, 1.24 / camera.aspect);
+  const focus = 3.1 - 1.65*travel;
+  const tilt = .46 - .19*travel;
+  camera.position.set(Math.sin(.65)*distance*Math.cos(tilt),
+   focus + distance*Math.sin(tilt), Math.cos(.65)*distance*Math.cos(tilt));
+  camera.lookAt(0, focus, 0);
+  paint(camera);
+  if (t < revealDuration) invalidate();
+  else if (show.done) {
+   show.done();
+   show.done = null;
+  }
+ }
+
+ function skipShow() {
+  if (!show) return;
+  show.elapsed = revealDuration;
+  invalidate();
+ }
+ function endShow() {
+  if (!show) return;
+  for (const {mesh, origin} of show.pieces) mesh.position.copy(origin);
+  setRoofLifted(show.lifted);
+  show = null;
+  invalidate();
+ }
+ motion.addEventListener('change', () => { if (motion.matches) skipShow(); });
+
  function action(name){if(name==='outside'){mode='outside';}else if(name==='inside'){mode='inside';position={x:1.25,z:1.35};insideYaw=.5;insidePitch=0;}else if(name==='roof'){setRoofLifted(!lifted);}
   else if(name==='zoom-in')radius=Math.max(5.3,radius-.7);else if(name==='zoom-out')radius=Math.min(16,radius+.7);
   else if(name==='turn-left'){if(mode==='inside')insideYaw+=.18;else yaw-=.18;}else if(name==='turn-right'){if(mode==='inside')insideYaw-=.18;else yaw+=.18;}
   else if(name==='forward'||name==='backward'){if(mode==='inside')position=moveInside(position,insideYaw,name==='forward'?.3:-.3);else pitch=THREE.MathUtils.clamp(pitch+(name==='forward'?.12:-.12),.12,1.2);}status();}
  let drag=null;
- host.addEventListener('pointerdown',e=>{if(e.button!==0)return;host.focus({preventScroll:true});drag={id:e.pointerId,x:e.clientX,y:e.clientY};host.setPointerCapture(e.pointerId);});
+ host.addEventListener('pointerdown',e=>{if(show||e.button!==0)return;host.focus({preventScroll:true});drag={id:e.pointerId,x:e.clientX,y:e.clientY};host.setPointerCapture(e.pointerId);});
  host.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;if(mode==='outside'){yaw-=dx*.008;pitch=THREE.MathUtils.clamp(pitch+dy*.005,.12,1.2);}else{insideYaw-=dx*.006;insidePitch=THREE.MathUtils.clamp(insidePitch-dy*.005,-.7,.7);}invalidate();});
  const release=()=>{drag=null;};for(const event of ['pointerup','pointercancel','lostpointercapture','blur'])host.addEventListener(event,release);window.addEventListener('blur',release);
- host.addEventListener('keydown',e=>{const map={ArrowLeft:'turn-left',ArrowRight:'turn-right',ArrowUp:'forward',ArrowDown:'backward','+':'zoom-in','=':'zoom-in','-':'zoom-out'};if(map[e.key]){e.preventDefault();action(map[e.key]);}});
- const observer=new ResizeObserver(invalidate);observer.observe(host);document.addEventListener('visibilitychange',()=>{release();if(document.hidden){cancelAnimationFrame(frame);frame=0;}else invalidate();});status();return {setNight,home,setModel,update,action,facePanel,capture};
+ host.addEventListener('keydown',e=>{if(show)return;const map={ArrowLeft:'turn-left',ArrowRight:'turn-right',ArrowUp:'forward',ArrowDown:'backward','+':'zoom-in','=':'zoom-in','-':'zoom-out'};if(map[e.key]){e.preventDefault();action(map[e.key]);}});
+ const observer=new ResizeObserver(invalidate);observer.observe(host);document.addEventListener('visibilitychange',()=>{release();if(show)show.previous=null;if(document.hidden){cancelAnimationFrame(frame);frame=0;}else invalidate();});status();return {beginShow,skipShow,endShow,setNight,home,setModel,update,action,facePanel,capture};
 }
