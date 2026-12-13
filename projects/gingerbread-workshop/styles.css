@@ -153,6 +153,17 @@ footer { margin: auto; padding-block: 15px }
 #save-status { overflow-wrap: anywhere }
 #save-status:empty { display: none }
 
+.first-action {
+  margin: -4px 0 12px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: #fff1bd;
+  color: #5d3825;
+  font-weight: 800;
+  text-align: center;
+}
+.first-action[hidden] { display: none; }
+
 @media (max-width: 1060px) {
   .supplies { grid-template-columns: minmax(0, 1fr) }
   .settings { display: grid; grid-template-columns: 1fr 1fr; gap: 0 22px }

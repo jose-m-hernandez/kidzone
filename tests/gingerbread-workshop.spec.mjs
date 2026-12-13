@@ -2,9 +2,9 @@ import {test,expect} from '@playwright/test';
 test.setTimeout(120000);
 for(const mobile of [false,true])test(`gingerbread decorating and exploring ${mobile?'phone':'desktop'}`,async({browser})=>{
  const context=await browser.newContext(mobile?{viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce'}:{viewport:{width:1280,height:900}});const page=await context.newPage();const errors=[],external=[];page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});page.on('request',r=>{if(!r.url().startsWith('http://127.0.0.1:4173/'))external.push(r.url());});
- await page.goto('http://127.0.0.1:4173/projects/gingerbread-workshop/');await page.locator('[data-kit="cottage-7"]').click();await expect(page.locator('#scene canvas')).toBeVisible();
+ await page.goto('http://127.0.0.1:4173/projects/gingerbread-workshop/');await expect(page.locator('#scene canvas')).toBeVisible();await expect(page.locator('#welcome')).not.toBeVisible();await expect(page.locator('#first-action')).toHaveText('Put a gumdrop over the door.');await expect(page.locator('[data-tool="gumdrop"]')).toHaveAttribute('aria-pressed','true');
  const editor=page.locator('#editor');await editor.scrollIntoViewIfNeeded();const box=await editor.boundingBox();const x=box.x+box.width*.4,y=box.y+box.height*.6;
- await page.getByRole('button',{name:'● Gumdrop',exact:true}).click();await editor.scrollIntoViewIfNeeded();const gumBox=await editor.boundingBox();const gx=gumBox.x+gumBox.width*.4,gy=gumBox.y+gumBox.height*.6;if(mobile)await page.touchscreen.tap(gx,gy);else await page.mouse.click(gx,gy);await expect(page.locator('#status')).toContainText('1 decoration here');await expect(editor.locator('[data-sparkles="gumdrop"]')).toHaveCount(1);
+ await page.getByRole('button',{name:'● Gumdrop',exact:true}).click();await editor.scrollIntoViewIfNeeded();const gumBox=await editor.boundingBox();const gx=gumBox.x+gumBox.width*.4,gy=gumBox.y+gumBox.height*.6;if(mobile)await page.touchscreen.tap(gx,gy);else await page.mouse.click(gx,gy);await expect(page.locator('#status')).toContainText('1 decoration here');await expect(editor.locator('[data-sparkles="gumdrop"]')).toHaveCount(1);await expect(page.locator('#first-action')).toBeHidden();
  await page.getByLabel('Your gingerbread piece').selectOption('back');await expect(page.locator('#status')).toContainText('0 decorations here');await editor.focus();await page.keyboard.press('ArrowRight');await page.keyboard.press('Space');await expect(page.locator('#status')).toContainText('1 decoration here');await page.getByRole('button',{name:'↶ Undo',exact:true}).click();await expect(page.locator('#status')).toContainText('0 decorations here · 1 on your house');
  await page.getByLabel('Your gingerbread piece').selectOption('front');await page.getByRole('button',{name:'〰 Icing',exact:true}).click();await editor.scrollIntoViewIfNeeded();const b=await editor.boundingBox();await page.mouse.move(b.x+b.width*.3,b.y+b.height*.65);await page.mouse.down();await page.mouse.move(b.x+b.width*.65,b.y+b.height*.7,{steps:12});await page.mouse.up();await expect(page.locator('#status')).toContainText('2 decorations here');
  await page.getByRole('button',{name:'Lift roof',exact:true}).click();await expect(page.locator('#view-status')).toContainText('roof lifted');await page.getByRole('button',{name:'Step inside',exact:true}).click();await expect(page.locator('#view-status')).toContainText('bed, bedside table, and lamp');const before=await page.locator('#view-status').textContent();await page.getByRole('button',{name:'Step forward',exact:true}).click();expect(await page.locator('#view-status').textContent()).not.toEqual(before);await page.locator('#scene').focus();await page.keyboard.press('ArrowRight');await page.keyboard.press('ArrowUp');await page.getByRole('button',{name:'Outside',exact:true}).click();await page.getByRole('button',{name:'Zoom in',exact:true}).click();
@@ -313,9 +313,10 @@ test('a portable house opens only after confirmation', async ({page}) => {
   await expect(page.locator('#status')).toContainText('1 decoration here');
 });
 
-test('A-frame links walls and roof independently and keeps existing art', async ({page}) => {
+test('Starry Cabin links walls and roof independently and keeps existing art', async ({page}) => {
   await page.goto('http://127.0.0.1:4173/projects/gingerbread-workshop/');
-  await page.getByRole('button', {name:'A-frame', exact:true}).click();
+  await page.locator('#new-house').click();
+  await page.getByRole('button', {name:'Starry Cabin', exact:true}).click();
   const panel = page.locator('#panel');
   await panel.selectOption('left');
   await expect(page.locator('#paired')).toBeChecked();

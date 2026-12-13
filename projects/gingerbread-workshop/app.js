@@ -9,6 +9,7 @@ import {panelLayout,partner,models,panels,createDesign,contains,decorationScale,
 import {createHistory} from './history.js';
 const $=id=>document.getElementById(id),svgNS='http://www.w3.org/2000/svg';
 const design=createDesign();let selected=panels[0],tool='icing',color='#fff3d5',cursor=[200,190],stroke=null,view=null,decorationSize=1;
+let firstAction=false;
 let edits = createHistory(design);
 
 let kit = models[0].id;
@@ -26,7 +27,12 @@ $('paired').onchange = () => {
   render();
 };
 function place(item) {
-  edits.add(selected.id, item, linked[pairType()]);
+  if (edits.add(selected.id, item, linked[pairType()])) {
+    if (firstAction) {
+      firstAction=false;
+      if ($('first-action')) $('first-action').hidden=true;
+    }
+  }
 }
 const snapshot = () => JSON.stringify({kit, design});
 // Fit each candy's own outline into the same small square. This keeps a
@@ -429,7 +435,7 @@ show.onclose = () => {
 
 let creations=[],storage=null,kept=snapshot();
 const welcome = $('welcome');
-function startHouse(shape, candidate) {
+function startHouse(shape, candidate, showFirstAction = false) {
   release();
   chooseModel(shape);
   Object.assign(design, candidate);
@@ -438,7 +444,17 @@ function startHouse(shape, candidate) {
   $('creation-name').value = '';
   $('file-status').textContent = '';
   welcome.close();
+  tool = 'gumdrop';
+  color = '#fff3d5';
+  decorationSize = 1;
+  for (const button of document.querySelectorAll('[data-tool]')) button.setAttribute('aria-pressed', String(button.dataset.tool === tool));
+  updateToolControls();
+  updateToolPicture(tool);
   selectPanel('front');
+  cursor = [221, 324];
+  firstAction = showFirstAction;
+  if ($('first-action')) $('first-action').hidden = !showFirstAction;
+  render();
   view?.home();
 }
 for (const [index, model] of models.entries()) {
@@ -606,7 +622,9 @@ render();
 if (globalThis.workshopHouse) {
   const saved = decodeHouse(globalThis.workshopHouse, true);
   startHouse(saved.kit, saved.design);
-} else showWelcome(true);
+} else {
+  startHouse('cottage-7', createDesign(), true);
+}
 try{
  const {createView}=await import('./view.js');
  view=createView($('scene'),({mode,lifted,text})=>{$('view-status').textContent=text;$('outside').setAttribute('aria-pressed',String(mode==='outside'));$('inside').setAttribute('aria-pressed',String(mode==='inside'));$('roof').setAttribute('aria-pressed',String(lifted));$('roof').textContent=lifted?'Put roof back':'Lift roof';$('zoom-in').disabled=$('zoom-out').disabled=mode==='inside';$('view-help').textContent=mode==='inside'?'Drag to look. Step with buttons or ↑ / ↓; turn with ← / →. Furniture and walls keep you inside.':'Drag to turn the house. Use + / − to look closer. Arrow keys also work.';});
