@@ -78,6 +78,8 @@ if (!slug) {
           description: "A new Kidzone mini-project ready for its first idea.",
           date: new Date().toISOString().slice(0, 10),
           dateSource: "generated when the project was scaffolded",
+          updatedAt: new Date().toISOString().replace(/\.\d{3}Z$/, "Z"),
+          updatedAtSource: "initial scaffold",
           entry: "index.html",
           // The template ships a placeholder picture, so check.mjs passes for a new project.
           // Replace it with a real capture: node ./scripts/capture-screenshots.mjs <slug>

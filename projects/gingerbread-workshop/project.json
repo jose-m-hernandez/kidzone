@@ -31,5 +31,7 @@
     "networkAccess": "none",
     "storesData": true,
     "externalDependencies": []
-  }
+  },
+  "updatedAt": "2026-12-13T02:35:11-08:00",
+  "updatedAtSource": "latest project-content commit; excludes gallery previews, project metadata and documentation"
 }

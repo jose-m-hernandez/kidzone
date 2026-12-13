@@ -116,6 +116,13 @@ function projectRecord(slug, metadata) {
     assertString(metadata.date, "date", slug);
   }
 
+  if (metadata.updatedAt !== undefined &&
+      (typeof metadata.updatedAt !== "string" ||
+       !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:Z|[+-]\d{2}:\d{2})$/.test(metadata.updatedAt) ||
+       !Number.isFinite(Date.parse(metadata.updatedAt)))) {
+    throw new Error(`${slug}/project.json updatedAt must be an ISO timestamp with a timezone.`);
+  }
+
   const entry = metadata.entry ?? "index.html";
 
   assertSafeEntry(entry, slug);
@@ -149,6 +156,8 @@ function projectRecord(slug, metadata) {
     description: metadata.description ?? metadata.summary,
     date: metadata.date ?? null,
     dateSource: metadata.dateSource ?? "project metadata",
+    updatedAt: metadata.updatedAt ?? null,
+    updatedAtSource: metadata.updatedAtSource ?? "project metadata",
     summary: metadata.summary,
     href:
       entry === "index.html"
@@ -188,10 +197,12 @@ export async function projectIndex() {
     projects.push(await readProject(directory));
   }
 
-  // Newest first by date; undated projects go last, then order, then title.
+  // Most recently updated first; creation dates remain separate provenance.
+  // Older metadata without updatedAt falls back to its original creation date.
   projects.sort(
     (first, second) =>
-      (second.date ?? "").localeCompare(first.date ?? "") ||
+      (Date.parse(second.updatedAt ?? second.date) || 0) -
+      (Date.parse(first.updatedAt ?? first.date) || 0) ||
       first.order - second.order ||
       first.title.localeCompare(second.title)
   );

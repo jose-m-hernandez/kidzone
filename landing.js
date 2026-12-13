@@ -94,8 +94,8 @@ function projectCard(project) {
 
   if (project.date) {
     date.dateTime = project.date;
-    date.textContent = formatProjectDate(project.date);
-    date.title = project.dateSource ?? "";
+    date.textContent = `Created ${formatProjectDate(project.date)}`;
+    date.title = `Originally created · ${project.dateSource ?? "project metadata"}`;
   }
 
   for (const tag of project.tags ?? []) {

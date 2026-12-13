@@ -6,6 +6,8 @@
       "description": "Decorate seven flat pieces and explore a 3D house with a bed, bedside table, and lamp. A creative sketch for a future real-world build.",
       "date": "2026-12-09",
       "dateSource": "project metadata",
+      "updatedAt": "2026-12-13T02:35:11-08:00",
+      "updatedAtSource": "latest project-content commit; excludes gallery previews, project metadata and documentation",
       "summary": "Paint gingerbread panels with icing and candy, then step inside your little house.",
       "href": "./projects/gingerbread-workshop/",
       "screenshot": "./projects/gingerbread-workshop/screenshot.jpg",
@@ -44,6 +46,8 @@
       "description": "A gentle point-and-click mystery with optional hints, four event pictures, and pet dad jokes. First playable with placeholder pixel art and synthesized and recorded audio.",
       "date": "2026-12-09",
       "dateSource": "project metadata",
+      "updatedAt": "2026-12-11T21:02:16-08:00",
+      "updatedAtSource": "latest project-content commit; excludes gallery previews, project metadata and documentation",
       "summary": "Follow glitter, inspect mischievous pets, and piece together a Christmas-tree mystery.",
       "href": "./projects/my-mystery-game/",
       "screenshot": "./projects/my-mystery-game/screenshot.jpg",
@@ -75,11 +79,89 @@
       }
     },
     {
+      "slug": "cheeseworld",
+      "title": "Cheeseworld",
+      "description": "Move, jump, collect cheese, grab speed boosts, and survive the hazards in this mousey platformer.",
+      "date": "2026-01-24",
+      "dateSource": "earliest creation timestamp across project files",
+      "updatedAt": "2026-12-07T19:26:12-08:00",
+      "updatedAtSource": "latest project-content commit; excludes gallery previews, project metadata and documentation",
+      "summary": "A platform game about collecting cheese, leveling up, and dodging a cat and grumpy old man, or building your own levels.",
+      "href": "./projects/cheeseworld/",
+      "screenshot": "./projects/cheeseworld/screenshot.jpg",
+      "entry": "index.html",
+      "cta": "Enter Cheeseworld",
+      "tags": [
+        "platformer",
+        "arcade"
+      ],
+      "order": 60,
+      "shelf": true,
+      "ageRange": "8-12",
+      "interaction": [
+        "keyboard",
+        "touch",
+        "pointer"
+      ],
+      "safety": {
+        "privacy": "Local-only play. Levels a player makes are saved in this browser only: shapes of platforms, cheese and enemies, no names, accounts, chat, or sharing.",
+        "adultHelp": "Adult preview may be useful for younger players because of cartoon hazards.",
+        "notes": "Includes chasing and survival-style platformer hazards."
+      },
+      "runtime": {
+        "type": "static",
+        "requiresServer": false,
+        "networkAccess": "none",
+        "storesData": true,
+        "externalDependencies": []
+      }
+    },
+    {
+      "slug": "cat-city-mayhem",
+      "title": "Cat City Mayhem",
+      "description": "Race your friend's cat up a crumbling building. Destroy walls to create paths and be the first to reach the yarn ball at the top!",
+      "date": "2026-07-27",
+      "dateSource": "project creation",
+      "updatedAt": "2026-11-12T18:03:05-08:00",
+      "updatedAtSource": "latest project-content commit; excludes gallery previews, project metadata and documentation",
+      "summary": "Two mischievous cats race to grab the yarn at the top of a skyscraper, smashing and clawing their way up.",
+      "href": "./projects/cat-city-mayhem/",
+      "screenshot": "./projects/cat-city-mayhem/screenshot.jpg",
+      "entry": "index.html",
+      "cta": "Start Mayhem",
+      "tags": [
+        "arcade",
+        "competitive",
+        "physics"
+      ],
+      "order": 70,
+      "shelf": true,
+      "ageRange": "7-12",
+      "interaction": [
+        "keyboard",
+        "touch"
+      ],
+      "safety": {
+        "privacy": "Local-only play with no accounts, chat, sharing, or saved data.",
+        "adultHelp": "None required. This is a silly, playful game about cartoon destruction with no consequence or pressure.",
+        "notes": "Two-player competitive game. Cartoon destruction of buildings. No timers, no failure states, just fun chaos. Both cats are always visible on screen."
+      },
+      "runtime": {
+        "type": "static",
+        "requiresServer": false,
+        "networkAccess": "none",
+        "storesData": false,
+        "externalDependencies": []
+      }
+    },
+    {
       "slug": "brush-max",
       "title": "Brush Max… If You Dare!",
       "description": "A grungy photo-collage timing game about grooming Max carefully and respecting a cat's body language.",
       "date": "2026-09-27",
       "dateSource": "project metadata",
+      "updatedAt": "2026-09-27T16:36:21-07:00",
+      "updatedAtSource": "latest project-content commit; excludes gallery previews, project metadata and documentation",
       "summary": "Brush a feisty black cat, watch his warning signs, and let go before he chomps the brush.",
       "href": "./projects/brush-max/",
       "screenshot": "./projects/brush-max/screenshot.jpg",
@@ -118,6 +200,8 @@
       "description": "Pick a fruit and a height on a continuous slider, then press Drop, again and again if you like: up to 5 fruit fall into the same drop zone at once, each holding, cracking, splitting, or smashing on its own.",
       "date": "2026-09-12",
       "dateSource": "project metadata",
+      "updatedAt": "2026-09-14T14:24:37-07:00",
+      "updatedAtSource": "latest project-content commit; excludes gallery previews, project metadata and documentation",
       "summary": "Drop fruit from different heights and see what splats. Press Drop as fast as you like — up to 5 fruit at once.",
       "href": "./projects/splat-lab/",
       "screenshot": "./projects/splat-lab/screenshot.jpg",
@@ -165,288 +249,33 @@
       }
     },
     {
-      "slug": "cat-city-mayhem",
-      "title": "Cat City Mayhem",
-      "description": "Race your friend's cat up a crumbling building. Destroy walls to create paths and be the first to reach the yarn ball at the top!",
-      "date": "2026-07-27",
-      "dateSource": "project creation",
-      "summary": "Two mischievous cats race to grab the yarn at the top of a skyscraper, smashing and clawing their way up.",
-      "href": "./projects/cat-city-mayhem/",
-      "screenshot": "./projects/cat-city-mayhem/screenshot.jpg",
-      "entry": "index.html",
-      "cta": "Start Mayhem",
-      "tags": [
-        "arcade",
-        "competitive",
-        "physics"
-      ],
-      "order": 70,
-      "shelf": true,
-      "ageRange": "7-12",
-      "interaction": [
-        "keyboard",
-        "touch"
-      ],
-      "safety": {
-        "privacy": "Local-only play with no accounts, chat, sharing, or saved data.",
-        "adultHelp": "None required. This is a silly, playful game about cartoon destruction with no consequence or pressure.",
-        "notes": "Two-player competitive game. Cartoon destruction of buildings. No timers, no failure states, just fun chaos. Both cats are always visible on screen."
-      },
-      "runtime": {
-        "type": "static",
-        "requiresServer": false,
-        "networkAccess": "none",
-        "storesData": false,
-        "externalDependencies": []
-      }
-    },
-    {
-      "slug": "janice-puppet-workshop",
-      "title": "JANICE Puppet Workshop",
-      "description": "A browser-safe JANICE schema lab for animatable digital puppets, starting with a green-loving runway model and a very different test character.",
-      "date": "2026-05-30",
-      "dateSource": "project scaffold and JANICE schema implementation",
-      "summary": "Build and test digital puppets with skeletons, outfits, accessories, and moves.",
-      "href": "./projects/janice-puppet-workshop/",
-      "screenshot": "./projects/janice-puppet-workshop/screenshot.jpg",
-      "entry": "index.html",
-      "cta": "Open the workshop",
-      "tags": [
-        "puppet",
-        "creative",
-        "schema"
-      ],
-      "order": 20,
-      "shelf": true,
-      "ageRange": "7-12",
-      "interaction": [
-        "pointer",
-        "touch",
-        "keyboard"
-      ],
-      "safety": {
-        "privacy": "Local-only play with no accounts, chat, sharing, uploads, saved data, analytics, or remote services.",
-        "adultHelp": "None required for digital play; adult help may be useful later if printable craft templates are added.",
-        "notes": "Dress-up and posing are expressive, not ranked. There are no scores, timers, streaks, public posting, or body/beauty judgments."
-      },
-      "runtime": {
-        "type": "static",
-        "requiresServer": false,
-        "networkAccess": "none",
-        "storesData": false,
-        "externalDependencies": []
-      }
-    },
-    {
-      "slug": "haunted-maze",
-      "title": "Haunted Maze Walk",
-      "description": "A local-only ten-level maze walk with a framed maze view, free click-to-move exploration, footprint clues to the locked door, dark areas that hide keys or cartoon monster jump-outs, multiple pirate gold finds per level that glow brighter as you walk closer, and picture popups for treasure and hidden-key discoveries. Each level gets larger and twistier, with no timers, no losing, and hints when you get lost.",
-      "date": "2026-05-29",
-      "dateSource": "project metadata",
-      "summary": "Click open paths, follow footprints to the door, search dark areas for keys, and walk toward glowing pirate gold.",
-      "href": "./projects/haunted-maze/",
-      "screenshot": "./projects/haunted-maze/screenshot.jpg",
-      "entry": "index.html",
-      "cta": "Enter the maze",
-      "tags": [
-        "game",
-        "halloween",
-        "maze",
-        "puzzle"
-      ],
-      "order": 75,
-      "shelf": true,
-      "ageRange": "6-10",
-      "interaction": [
-        "pointer",
-        "touch",
-        "keyboard"
-      ],
-      "safety": {
-        "privacy": "Local-only play with no accounts, chat, sharing, or saved data.",
-        "adultHelp": "Adult preview is useful if a kid is sensitive to spooky Halloween decorations or cartoon jump-outs.",
-        "notes": "Dark areas may reveal a hidden key or a cartoon vampire, witch, werewolf, or zombie jump-out, but they never block long-term progress. Glowing pirate gold is a separate bonus find. No timer pressure, losing, public posting, or open-ended communication."
-      },
-      "runtime": {
-        "type": "static",
-        "requiresServer": false,
-        "networkAccess": "none",
-        "storesData": false,
-        "externalDependencies": []
-      }
-    },
-    {
-      "slug": "dads-dodge-dance",
-      "title": "Dad's Dodge Dance",
-      "description": "A local-only backyard game where Dad joins the joke, dances across the splash zone, and cheers for gentle water-balloon tosses.",
-      "date": "2026-05-25",
-      "dateSource": "project metadata",
-      "summary": "Toss soft water balloons while Dad dances through a cheerful backyard splash zone.",
-      "href": "./projects/dads-dodge-dance/",
-      "screenshot": "./projects/dads-dodge-dance/screenshot.jpg",
-      "entry": "index.html",
-      "cta": "Start splashing",
-      "tags": [
-        "game",
-        "backyard",
-        "arcade"
-      ],
-      "order": 70,
-      "shelf": true,
-      "ageRange": "5-9",
-      "interaction": [
-        "pointer",
-        "touch",
-        "keyboard"
-      ],
-      "safety": {
-        "privacy": "Local-only play with no accounts, chat, sharing, or saved data.",
-        "adultHelp": "Adult preview is useful for framing the cartoon splash play as pretend backyard play with consent.",
-        "notes": "Dad is a smiling participant in the splash zone. There is no losing, timer pressure, public posting, or open-ended communication."
-      },
-      "runtime": {
-        "type": "static",
-        "requiresServer": false,
-        "networkAccess": "none",
-        "storesData": false,
-        "externalDependencies": []
-      }
-    },
-    {
-      "slug": "color-mixer-lab",
-      "title": "Color Mixer Lab",
-      "description": "A color mixing game where each level asks players to create a target shade using only five paint colors.",
-      "date": "2026-05-23",
-      "dateSource": "project metadata",
-      "summary": "Mix red, yellow, blue, white, and brown to match five mystery target colors.",
-      "href": "./projects/color-mixer-lab/",
-      "screenshot": "./projects/color-mixer-lab/screenshot.jpg",
-      "entry": "index.html",
-      "cta": "Mix colors",
-      "tags": [
-        "art",
-        "color",
-        "game"
-      ],
-      "order": 80,
-      "shelf": true,
-      "ageRange": "6-10",
-      "interaction": [
-        "pointer",
-        "touch",
-        "keyboard"
-      ],
-      "safety": {
-        "privacy": "Local-only play with no accounts, chat, sharing, or saved data.",
-        "adultHelp": "None required for ordinary play.",
-        "notes": "No timers or score pressure; wrong mixes simply retry the same level."
-      },
-      "runtime": {
-        "type": "static",
-        "requiresServer": false,
-        "networkAccess": "none",
-        "storesData": false,
-        "externalDependencies": []
-      }
-    },
-    {
-      "slug": "make-a-game",
-      "title": "Would you like to make a game?",
-      "description": "A tiny canvas game starter with a moving comet, collectible sparks, and obvious first pull request ideas.",
-      "date": "2026-05-22",
+      "slug": "math-knitting",
+      "title": "Math Knitting",
+      "description": "Solve arithmetic problems to keep yarn flowing, grow the scarf, and complete the knitting project.",
+      "date": "2025-11-19",
       "dateSource": "earliest creation timestamp across project files",
-      "summary": "Start with a tiny playable canvas, change one idea, and send the first Kidzone pull request.",
-      "href": "./projects/make-a-game/",
-      "screenshot": "./projects/make-a-game/screenshot.jpg",
+      "updatedAt": "2026-07-13T00:11:44-07:00",
+      "updatedAtSource": "latest project-content commit; excludes gallery previews, project metadata and documentation",
+      "summary": "A math practice game where correct answers add yarn and help finish a knitted project.",
+      "href": "./projects/math-knitting/",
+      "screenshot": "./projects/math-knitting/screenshot.jpg",
       "entry": "index.html",
-      "cta": "Open the starter game",
+      "cta": "Practice and knit",
       "tags": [
-        "starter",
-        "game"
+        "math",
+        "craft"
       ],
-      "order": 1,
-      "shelf": false,
-      "ageRange": "7-12",
-      "interaction": [
-        "keyboard",
-        "pointer",
-        "touch"
-      ],
-      "safety": {
-        "privacy": "Local-only canvas play with no accounts, chat, sharing, or saved data.",
-        "adultHelp": "Adult help is useful for the first pull request or code edit.",
-        "notes": "Starter game encourages small, visible changes instead of passive scrolling."
-      },
-      "runtime": {
-        "type": "static",
-        "requiresServer": false,
-        "networkAccess": "none",
-        "storesData": false,
-        "externalDependencies": []
-      }
-    },
-    {
-      "slug": "cheeseworld",
-      "title": "Cheeseworld",
-      "description": "Move, jump, collect cheese, grab speed boosts, and survive the hazards in this mousey platformer.",
-      "date": "2026-01-24",
-      "dateSource": "earliest creation timestamp across project files",
-      "summary": "A platform game about collecting cheese, leveling up, and dodging a cat and grumpy old man, or building your own levels.",
-      "href": "./projects/cheeseworld/",
-      "screenshot": "./projects/cheeseworld/screenshot.jpg",
-      "entry": "index.html",
-      "cta": "Enter Cheeseworld",
-      "tags": [
-        "platformer",
-        "arcade"
-      ],
-      "order": 60,
+      "order": 30,
       "shelf": true,
-      "ageRange": "8-12",
-      "interaction": [
-        "keyboard",
-        "touch",
-        "pointer"
-      ],
-      "safety": {
-        "privacy": "Local-only play. Levels a player makes are saved in this browser only: shapes of platforms, cheese and enemies, no names, accounts, chat, or sharing.",
-        "adultHelp": "Adult preview may be useful for younger players because of cartoon hazards.",
-        "notes": "Includes chasing and survival-style platformer hazards."
-      },
-      "runtime": {
-        "type": "static",
-        "requiresServer": false,
-        "networkAccess": "none",
-        "storesData": true,
-        "externalDependencies": []
-      }
-    },
-    {
-      "slug": "old-rules",
-      "title": "Old Rules",
-      "description": "Choose a player, dodge the grandparents and Mr. Whiskers, collect keys, and escape the house.",
-      "date": "2026-01-24",
-      "dateSource": "earliest creation timestamp across project files",
-      "summary": "A retro escape game about sneaking through Grandma's house, finding keys, and avoiding trouble.",
-      "href": "./projects/old-rules/old-rules-game.html",
-      "screenshot": "./projects/old-rules/screenshot.jpg",
-      "entry": "old-rules-game.html",
-      "cta": "Escape the house",
-      "tags": [
-        "retro",
-        "escape"
-      ],
-      "order": 70,
-      "shelf": true,
-      "ageRange": "8-12",
+      "ageRange": "7-10",
       "interaction": [
         "keyboard",
         "pointer"
       ],
       "safety": {
         "privacy": "Local-only play with no accounts, chat, sharing, or saved data.",
-        "adultHelp": "Adult preview may be useful because the theme includes sneaking and being chased.",
-        "notes": "Retro escape game with cartoon household trouble and mild chase tension."
+        "adultHelp": "Adult help may be useful for younger players practicing arithmetic.",
+        "notes": "Wrong answers reduce yarn, so a gentler mode may be a future improvement."
       },
       "runtime": {
         "type": "static",
@@ -462,6 +291,8 @@
       "description": "Watch seven robot faces blink, glow, and track the pointer with animated LED-style eyes. Pause at any time with the button or Space key.",
       "date": "2025-11-30",
       "dateSource": "earliest creation timestamp across project files",
+      "updatedAt": "2026-07-12T23:15:56-07:00",
+      "updatedAtSource": "latest project-content commit; excludes gallery previews, project metadata and documentation",
       "summary": "An Astro Bot-inspired display with animated dot-matrix eyes and friendly robot faces.",
       "href": "./projects/astro-bot-screensaver/astro.html",
       "screenshot": "./projects/astro-bot-screensaver/screenshot.jpg",
@@ -498,6 +329,8 @@
       "description": "Turn photos into line drawings with selectable edge algorithms, then color and download the result.",
       "date": "2025-11-30",
       "dateSource": "earliest creation timestamp across project files",
+      "updatedAt": "2026-07-12T23:14:12-07:00",
+      "updatedAtSource": "latest project-content commit; excludes gallery previews, project metadata and documentation",
       "summary": "A photo-to-coloring-page tool with webcam or upload input, edge detection, and interactive coloring.",
       "href": "./projects/photo-by-numbers/",
       "screenshot": "./projects/photo-by-numbers/screenshot.jpg",
@@ -530,11 +363,245 @@
       }
     },
     {
+      "slug": "old-rules",
+      "title": "Old Rules",
+      "description": "Choose a player, dodge the grandparents and Mr. Whiskers, collect keys, and escape the house.",
+      "date": "2026-01-24",
+      "dateSource": "earliest creation timestamp across project files",
+      "updatedAt": "2026-07-12T22:50:56-07:00",
+      "updatedAtSource": "latest project-content commit; excludes gallery previews, project metadata and documentation",
+      "summary": "A retro escape game about sneaking through Grandma's house, finding keys, and avoiding trouble.",
+      "href": "./projects/old-rules/old-rules-game.html",
+      "screenshot": "./projects/old-rules/screenshot.jpg",
+      "entry": "old-rules-game.html",
+      "cta": "Escape the house",
+      "tags": [
+        "retro",
+        "escape"
+      ],
+      "order": 70,
+      "shelf": true,
+      "ageRange": "8-12",
+      "interaction": [
+        "keyboard",
+        "pointer"
+      ],
+      "safety": {
+        "privacy": "Local-only play with no accounts, chat, sharing, or saved data.",
+        "adultHelp": "Adult preview may be useful because the theme includes sneaking and being chased.",
+        "notes": "Retro escape game with cartoon household trouble and mild chase tension."
+      },
+      "runtime": {
+        "type": "static",
+        "requiresServer": false,
+        "networkAccess": "none",
+        "storesData": false,
+        "externalDependencies": []
+      }
+    },
+    {
+      "slug": "dads-dodge-dance",
+      "title": "Dad's Dodge Dance",
+      "description": "A local-only backyard game where Dad joins the joke, dances across the splash zone, and cheers for gentle water-balloon tosses.",
+      "date": "2026-05-25",
+      "dateSource": "project metadata",
+      "updatedAt": "2026-07-12T22:49:39-07:00",
+      "updatedAtSource": "latest project-content commit; excludes gallery previews, project metadata and documentation",
+      "summary": "Toss soft water balloons while Dad dances through a cheerful backyard splash zone.",
+      "href": "./projects/dads-dodge-dance/",
+      "screenshot": "./projects/dads-dodge-dance/screenshot.jpg",
+      "entry": "index.html",
+      "cta": "Start splashing",
+      "tags": [
+        "game",
+        "backyard",
+        "arcade"
+      ],
+      "order": 70,
+      "shelf": true,
+      "ageRange": "5-9",
+      "interaction": [
+        "pointer",
+        "touch",
+        "keyboard"
+      ],
+      "safety": {
+        "privacy": "Local-only play with no accounts, chat, sharing, or saved data.",
+        "adultHelp": "Adult preview is useful for framing the cartoon splash play as pretend backyard play with consent.",
+        "notes": "Dad is a smiling participant in the splash zone. There is no losing, timer pressure, public posting, or open-ended communication."
+      },
+      "runtime": {
+        "type": "static",
+        "requiresServer": false,
+        "networkAccess": "none",
+        "storesData": false,
+        "externalDependencies": []
+      }
+    },
+    {
+      "slug": "make-a-game",
+      "title": "Would you like to make a game?",
+      "description": "A tiny canvas game starter with a moving comet, collectible sparks, and obvious first pull request ideas.",
+      "date": "2026-05-22",
+      "dateSource": "earliest creation timestamp across project files",
+      "updatedAt": "2026-07-12T22:13:15-07:00",
+      "updatedAtSource": "latest project-content commit; excludes gallery previews, project metadata and documentation",
+      "summary": "Start with a tiny playable canvas, change one idea, and send the first Kidzone pull request.",
+      "href": "./projects/make-a-game/",
+      "screenshot": "./projects/make-a-game/screenshot.jpg",
+      "entry": "index.html",
+      "cta": "Open the starter game",
+      "tags": [
+        "starter",
+        "game"
+      ],
+      "order": 1,
+      "shelf": false,
+      "ageRange": "7-12",
+      "interaction": [
+        "keyboard",
+        "pointer",
+        "touch"
+      ],
+      "safety": {
+        "privacy": "Local-only canvas play with no accounts, chat, sharing, or saved data.",
+        "adultHelp": "Adult help is useful for the first pull request or code edit.",
+        "notes": "Starter game encourages small, visible changes instead of passive scrolling."
+      },
+      "runtime": {
+        "type": "static",
+        "requiresServer": false,
+        "networkAccess": "none",
+        "storesData": false,
+        "externalDependencies": []
+      }
+    },
+    {
+      "slug": "color-mixer-lab",
+      "title": "Color Mixer Lab",
+      "description": "A color mixing game where each level asks players to create a target shade using only five paint colors.",
+      "date": "2026-05-23",
+      "dateSource": "project metadata",
+      "updatedAt": "2026-07-12T20:15:39-07:00",
+      "updatedAtSource": "latest project-content commit; excludes gallery previews, project metadata and documentation",
+      "summary": "Mix red, yellow, blue, white, and brown to match five mystery target colors.",
+      "href": "./projects/color-mixer-lab/",
+      "screenshot": "./projects/color-mixer-lab/screenshot.jpg",
+      "entry": "index.html",
+      "cta": "Mix colors",
+      "tags": [
+        "art",
+        "color",
+        "game"
+      ],
+      "order": 80,
+      "shelf": true,
+      "ageRange": "6-10",
+      "interaction": [
+        "pointer",
+        "touch",
+        "keyboard"
+      ],
+      "safety": {
+        "privacy": "Local-only play with no accounts, chat, sharing, or saved data.",
+        "adultHelp": "None required for ordinary play.",
+        "notes": "No timers or score pressure; wrong mixes simply retry the same level."
+      },
+      "runtime": {
+        "type": "static",
+        "requiresServer": false,
+        "networkAccess": "none",
+        "storesData": false,
+        "externalDependencies": []
+      }
+    },
+    {
+      "slug": "haunted-maze",
+      "title": "Haunted Maze Walk",
+      "description": "A local-only ten-level maze walk with a framed maze view, free click-to-move exploration, footprint clues to the locked door, dark areas that hide keys or cartoon monster jump-outs, multiple pirate gold finds per level that glow brighter as you walk closer, and picture popups for treasure and hidden-key discoveries. Each level gets larger and twistier, with no timers, no losing, and hints when you get lost.",
+      "date": "2026-05-29",
+      "dateSource": "project metadata",
+      "updatedAt": "2026-07-12T19:51:38-07:00",
+      "updatedAtSource": "latest project-content commit; excludes gallery previews, project metadata and documentation",
+      "summary": "Click open paths, follow footprints to the door, search dark areas for keys, and walk toward glowing pirate gold.",
+      "href": "./projects/haunted-maze/",
+      "screenshot": "./projects/haunted-maze/screenshot.jpg",
+      "entry": "index.html",
+      "cta": "Enter the maze",
+      "tags": [
+        "game",
+        "halloween",
+        "maze",
+        "puzzle"
+      ],
+      "order": 75,
+      "shelf": true,
+      "ageRange": "6-10",
+      "interaction": [
+        "pointer",
+        "touch",
+        "keyboard"
+      ],
+      "safety": {
+        "privacy": "Local-only play with no accounts, chat, sharing, or saved data.",
+        "adultHelp": "Adult preview is useful if a kid is sensitive to spooky Halloween decorations or cartoon jump-outs.",
+        "notes": "Dark areas may reveal a hidden key or a cartoon vampire, witch, werewolf, or zombie jump-out, but they never block long-term progress. Glowing pirate gold is a separate bonus find. No timer pressure, losing, public posting, or open-ended communication."
+      },
+      "runtime": {
+        "type": "static",
+        "requiresServer": false,
+        "networkAccess": "none",
+        "storesData": false,
+        "externalDependencies": []
+      }
+    },
+    {
+      "slug": "janice-puppet-workshop",
+      "title": "JANICE Puppet Workshop",
+      "description": "A browser-safe JANICE schema lab for animatable digital puppets, starting with a green-loving runway model and a very different test character.",
+      "date": "2026-05-30",
+      "dateSource": "project scaffold and JANICE schema implementation",
+      "updatedAt": "2026-07-12T19:51:22-07:00",
+      "updatedAtSource": "latest project-content commit; excludes gallery previews, project metadata and documentation",
+      "summary": "Build and test digital puppets with skeletons, outfits, accessories, and moves.",
+      "href": "./projects/janice-puppet-workshop/",
+      "screenshot": "./projects/janice-puppet-workshop/screenshot.jpg",
+      "entry": "index.html",
+      "cta": "Open the workshop",
+      "tags": [
+        "puppet",
+        "creative",
+        "schema"
+      ],
+      "order": 20,
+      "shelf": true,
+      "ageRange": "7-12",
+      "interaction": [
+        "pointer",
+        "touch",
+        "keyboard"
+      ],
+      "safety": {
+        "privacy": "Local-only play with no accounts, chat, sharing, uploads, saved data, analytics, or remote services.",
+        "adultHelp": "None required for digital play; adult help may be useful later if printable craft templates are added.",
+        "notes": "Dress-up and posing are expressive, not ranked. There are no scores, timers, streaks, public posting, or body/beauty judgments."
+      },
+      "runtime": {
+        "type": "static",
+        "requiresServer": false,
+        "networkAccess": "none",
+        "storesData": false,
+        "externalDependencies": []
+      }
+    },
+    {
       "slug": "world-of-poo",
       "title": "World of Poo",
       "description": "Build goo structures toward the pipe, manage limited goo balls, switch modes, and solve each physics level.",
       "date": "2025-11-19",
       "dateSource": "earliest creation timestamp across project files",
+      "updatedAt": "2026-07-12T19:50:37-07:00",
+      "updatedAtSource": "latest project-content commit; excludes gallery previews, project metadata and documentation",
       "summary": "A goo-physics puzzle game with bridges, pipes, level goals, pickup mode, explosions, and extra mischief.",
       "href": "./projects/world-of-poo/",
       "screenshot": "./projects/world-of-poo/screenshot.jpg",
@@ -568,41 +635,6 @@
             "reason": "Physics engine for the goo-building puzzle prototype."
           }
         ]
-      }
-    },
-    {
-      "slug": "math-knitting",
-      "title": "Math Knitting",
-      "description": "Solve arithmetic problems to keep yarn flowing, grow the scarf, and complete the knitting project.",
-      "date": "2025-11-19",
-      "dateSource": "earliest creation timestamp across project files",
-      "summary": "A math practice game where correct answers add yarn and help finish a knitted project.",
-      "href": "./projects/math-knitting/",
-      "screenshot": "./projects/math-knitting/screenshot.jpg",
-      "entry": "index.html",
-      "cta": "Practice and knit",
-      "tags": [
-        "math",
-        "craft"
-      ],
-      "order": 30,
-      "shelf": true,
-      "ageRange": "7-10",
-      "interaction": [
-        "keyboard",
-        "pointer"
-      ],
-      "safety": {
-        "privacy": "Local-only play with no accounts, chat, sharing, or saved data.",
-        "adultHelp": "Adult help may be useful for younger players practicing arithmetic.",
-        "notes": "Wrong answers reduce yarn, so a gentler mode may be a future improvement."
-      },
-      "runtime": {
-        "type": "static",
-        "requiresServer": false,
-        "networkAccess": "none",
-        "storesData": false,
-        "externalDependencies": []
       }
     }
   ]

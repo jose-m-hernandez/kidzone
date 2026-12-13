@@ -34,5 +34,7 @@
         "reason": "Physics engine for the goo-building puzzle prototype."
       }
     ]
-  }
+  },
+  "updatedAt": "2026-07-12T19:50:37-07:00",
+  "updatedAtSource": "latest project-content commit; excludes gallery previews, project metadata and documentation"
 }
