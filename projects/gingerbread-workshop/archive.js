@@ -1,3 +1,4 @@
+import {viewerPage} from './viewer-page.js';
 // A small, uncompressed ZIP. Each file has a header next to its bytes and
 // a second entry in the directory at the end, pointing back to that header.
 const encoder = new TextEncoder();
@@ -45,12 +46,11 @@ function zip(files) {
 
 // Dependencies come before their importers. Only these published assets
 // travel with the house, never the live DOM, greeting or saved-house list.
-export const paths = [
-  'index.html', 'styles.css', 'KIDZONE-LICENSE.txt', 'vendor/THREE-LICENSE.txt',
-  'tools.js', 'model.js', 'candy.js', 'design.js', 'history.js', 'saves.js',
-  'starters.js', 'keepsakes.js', 'house-file.js', 'archive.js',
-  'vendor/three.core.js', 'vendor/three.module.js', 'winter.js', 'weather.js', 'windows.js', 'assembly.js', 'view.js', 'app.js'
+const modules = [
+  'model.js', 'candy.js', 'vendor/three.core.js', 'vendor/three.module.js',
+  'winter.js', 'weather.js', 'windows.js', 'assembly.js', 'view.js', 'viewer.js'
 ];
+export const paths = [...modules, 'KIDZONE-LICENSE.txt', 'vendor/THREE-LICENSE.txt'];
 
 async function loadAssets() {
   const entries = await Promise.all(paths.map(async path => {
@@ -63,15 +63,13 @@ async function loadAssets() {
 
 // A double-clicked file cannot reliably import neighboring ES modules.
 // Give each bundled source a local blob URL and link its imports to the
-// URLs already created. Keep original sources for another offline export.
-function openOffline(assets, house) {
-  globalThis.workshopAssets = assets;
-  globalThis.workshopHouse = house;
+// URLs already created. Only static module references are rewritten.
+async function openOffline(assets, house, settings) {
   const urls = new Map();
   for (const [path, text] of Object.entries(assets)) {
     if (!path.endsWith('.js')) continue;
     const folder = path.slice(0, path.lastIndexOf('/') + 1);
-    const linked = text.replace(/(from\s*|import\(\s*)(['"])\.\/([\w./-]+\.js)\2/g,
+    const linked = text.replace(/(from\s*)(['"])\.\/([\w./-]+\.js)\2/g,
       (_, prefix, quote, relative) => {
         const target = urls.get(folder + relative);
         if (!target) throw new Error('Missing module ' + relative);
@@ -79,21 +77,22 @@ function openOffline(assets, house) {
       });
     urls.set(path, URL.createObjectURL(new Blob([linked], {type: 'text/javascript'})));
   }
-  return import(urls.get('app.js'));
+  const {mount} = await import(urls.get('viewer.js'));
+  mount(house, settings);
 }
 
-export async function archive(house, assets = globalThis.workshopAssets) {
+export async function archive(house, {night = false, snow = true} = {}, assets) {
   assets ??= await loadAssets();
-  const script = '<script type="module" src="./app.js"></script>';
-  if (!assets['index.html'].includes(script)) throw new Error('Missing workshop entry');
+  const sources = Object.fromEntries(modules.map(path => [path, assets[path]]));
+  const data = JSON.stringify(JSON.parse(house));
+  const settings = JSON.stringify({night, snow});
+  const script = `(${openOffline.toString()})(${JSON.stringify(sources)},${data},${settings})
+    .catch(() => { document.getElementById('status').textContent =
+      'Could not open the house. Extract all files and try a browser with WebGL.'; });`;
   return zip({
-    'index.html': assets['index.html'].replace('<a href="../../">← Kidzone</a>', '')
-      .replace(script, '<script src="./workshop.js"></script>'),
-    'styles.css': assets['styles.css'],
-    'workshop.js': `(${openOffline.toString()})(${JSON.stringify(assets)},${JSON.stringify(house)});`,
-    'house.json': house,
+    'index.html': viewerPage,
+    'viewer.js': script,
     'KIDZONE-LICENSE.txt': assets['KIDZONE-LICENSE.txt'],
-    'THREE-LICENSE.txt': assets['vendor/THREE-LICENSE.txt'],
-    'README.txt': 'Extract all files together and open index.html in a browser. No internet required. Use Save house file to keep edits. Browser saves may be unavailable for local files.'
+    'THREE-LICENSE.txt': assets['vendor/THREE-LICENSE.txt']
   });
 }

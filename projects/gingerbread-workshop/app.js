@@ -1,6 +1,6 @@
 import {archive} from './archive.js';
 import {starter} from './starters.js';
-import {decodeHouse, encodeHouse, readHouse} from './house-file.js';
+import {encodeHouse, readHouse} from './house-file.js';
 import {download, postcard} from './keepsakes.js';
 import {SAVE_KEY,readCreations,writeCreations} from './saves.js';
 import {candyParts} from './candy.js';
@@ -394,7 +394,7 @@ async function finishCard() {
     };
   } catch {
     if (!show.open || presentation !== run) return;
-    $('picture-note').textContent = 'Picture unavailable. You can still save the workshop or house file.';
+    $('picture-note').textContent = 'Picture unavailable. You can still save the viewer or house file.';
     $('download-picture').disabled = true;
   }
   $('show-title').textContent = 'Your postcard';
@@ -555,13 +555,16 @@ $('cancel-open').onclick = () => $('open-dialog').close();
 $('zip').onclick = async () => {
   release();
   $('zip').disabled = true;
-  $('export-status').textContent = 'Packing your workshop…';
+  $('export-status').textContent = 'Packing your viewer…';
   try {
-    const file = await archive(encodeHouse(design, kit, room));
-    download(file, 'gingerbread-workshop.zip');
-    $('export-status').textContent = 'Unzip the folder and open index.html to decorate offline.';
+    const file = await archive(encodeHouse(design, kit, room), {
+      night: $('night').getAttribute('aria-pressed') === 'true',
+      snow: $('snow').getAttribute('aria-pressed') === 'true'
+    });
+    download(file, 'gingerbread-viewer.zip');
+    $('export-status').textContent = 'Unzip the folder and open index.html to view your house offline.';
   } catch {
-    $('export-status').textContent = 'Could not pack the workshop. Try saving a house file instead.';
+    $('export-status').textContent = 'Could not pack the viewer. Try saving a house file instead.';
   } finally {
     $('zip').disabled = false;
   }
@@ -646,19 +649,14 @@ for (const [key, colors] of Object.entries(roomPalettes)) {
 }
 
 render();
-if (globalThis.workshopHouse) {
-  const saved = decodeHouse(globalThis.workshopHouse, true);
-  startHouse(saved.kit, saved.design, false, saved.room);
-} else {
-  startHouse('cottage-7', createDesign(), true);
-}
+startHouse('cottage-7', createDesign(), true);
 try{
  const {createView}=await import('./view.js');
  view=createView($('scene'),({mode,lifted,text})=>{
    $('room-palette').hidden = mode !== 'inside' && !lifted;
    $('view-status').textContent=text;$('outside').setAttribute('aria-pressed',String(mode==='outside'));$('inside').setAttribute('aria-pressed',String(mode==='inside'));$('roof').setAttribute('aria-pressed',String(lifted));$('roof').textContent=lifted?'Put roof back':'Lift roof';$('zoom-in').disabled=$('zoom-out').disabled=mode==='inside';$('view-help').textContent=mode==='inside'?'Drag to look. Step with buttons or ↑ / ↓; turn with ← / →. Furniture and walls keep you inside.':'Drag to turn the house. Use + / − to look closer. Arrow keys also work.';});
  view.setModel(kit);
- // Offline houses load before the asynchronous 3D module is ready.
+ // The maker can open a house while the 3D module is loading.
  view.setRoom(room);
  $('reveal').disabled = false;
  $('snow').onclick = () => {

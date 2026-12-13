@@ -38,8 +38,7 @@ the reflected path. Cancel keeps both pieces unchanged. Confirming replaces
 the other slope and selects it so Undo restores its previous design.
 
 **Watch it come together** holds the final scene until you choose **Take a picture** for a 1600 × 1200 postcard or return to decorating.
-Save the PNG with your greeting, the entire offline workshop as an HTML5
-ZIP, or one editable JSON house file. Without WebGL the postcard shows
+Save the PNG with your greeting, a view-only HTML5 ZIP, or one editable JSON house file. Without WebGL the postcard shows
 the selected flat piece. Closing the card restores your original view.
 
 Use Save a copy to keep up to 20 named designs in this browser on this device.
@@ -112,7 +111,7 @@ Use **Save house file** to take one design to another device. **Open house file*
 
 The snow, shadows, hills, sky and evergreens in `winter.js` are original
 procedural art under the repository MIT license. The editor and postcard
-share one landscape. The HTML5 ZIP includes the scenery module, so the
+share one landscape. The offline viewer includes the scenery module, so the
 house file only needs to carry the kit and decorations.
 
 Choose **Night** to see moonlight and a lit room. The built-in side windows
