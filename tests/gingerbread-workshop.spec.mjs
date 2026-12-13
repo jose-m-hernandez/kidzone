@@ -189,11 +189,14 @@ test('opening a saved house asks before dropping unsaved decorations',async({pag
  await page.getByLabel('Creation name').fill('Snow cottage');await page.getByRole('button',{name:'Save a copy',exact:true}).click();await expect(page.locator('#save-status')).toContainText('Saved');
  await page.getByRole('button',{name:/Sugar star$/}).click();await page.locator('#editor').focus();await page.keyboard.press('Space');await expect(page.locator('#status')).toContainText('2 decorations here');
  await page.getByLabel('Saved houses').selectOption({label:'Snow cottage'});
- let message='';page.once('dialog',async d=>{message=d.message();await d.dismiss();});
- await page.getByRole('button',{name:'Open saved house',exact:true}).click();await expect(page.locator('#status')).toContainText('2 decorations here');
- expect(message).toBe('Open this saved house? Your changes that are not saved will be lost.');await expect(page.locator('#editor [data-candy="star"]')).toHaveCount(1);
- page.once('dialog',d=>d.accept());
- await page.getByRole('button',{name:'Open saved house',exact:true}).click();await expect(page.locator('#status')).toContainText('1 decoration here');
+ await page.locator('#load-creation').click();
+ await page.locator('#stay').click();
+ await expect(page.locator('#status')).toContainText('2 decorations here');
+ await expect(page.locator('#editor [data-candy="star"]')).toHaveCount(1);
+ await page.locator('#load-creation').click();
+ await page.locator('#keep-copy').click();
+ await expect(page.locator('#saved-creation option')).toHaveCount(2);
+ await expect(page.locator('#status')).toContainText('1 decoration here');
  await expect(page.locator('#editor [data-candy="star"]')).toHaveCount(0);await expect(page.locator('#editor [data-candy="gumdrop"]')).toHaveCount(1);
  expect(errors).toEqual([]);
 });
@@ -315,6 +318,7 @@ test('a portable house opens only after confirmation', async ({page}) => {
   await expect(page.locator('#status')).toContainText('2 decorations here');
   await page.locator('#house-file').setInputFiles(path);
   await page.locator('#confirm-open').click();
+  await page.locator('#discard').click();
   await expect(page.locator('#status')).toContainText('1 decoration here');
 });
 
@@ -410,8 +414,8 @@ test('quilt and rug palettes survive a browser save', async ({page}) => {
  await page.getByLabel('Quilt').selectOption('#739b91');
  await page.getByLabel('Rug').selectOption('#fff7e3');
  await page.getByLabel('Saved houses').selectOption({label:'Berry quilt cottage'});
- page.once('dialog',dialog=>dialog.accept());
  await page.getByRole('button',{name:'Open saved house',exact:true}).click();
+ await page.locator('#discard').click();
  await page.locator('#roof').click();
  await expect(page.getByLabel('Quilt')).toBeVisible();
  await expect(page.getByLabel('Quilt')).toHaveValue('#ce5262');

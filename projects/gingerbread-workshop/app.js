@@ -504,8 +504,7 @@ for (const [index, model] of models.entries()) {
     <circle cx="70" cy="93" r="2.5" fill="#ffd582"/>
   </svg>${model.name}`;
   button.onclick = () => {
-    if (snapshot() !== kept && !window.confirm('Start a new house and lose your unsaved changes?')) return;
-    startHouse(model.id, starter(model.id, $('starter').checked));
+    beforeReplacing(() => startHouse(model.id, starter(model.id, $('starter').checked)));
   };
   $('models').append(button);
 }
@@ -539,11 +538,8 @@ function offerHouse({design: candidate, kit: shape, room: chosenRoom}, title) {
   const count = panels.reduce((sum, p) => sum + candidate[p.id].length, 0);
   $('open-title').textContent = title;
   $('open-summary').textContent = `${models.find(m => m.id === shape).name} · ${featured.name} · ${count} decoration${count === 1 ? '' : 's'} on the house`;
-  const dirty = snapshot() !== kept;
-  $('open-note').textContent = dirty
-    ? 'Opening this house will replace your unsaved changes. Cancel to save them first.'
-    : 'This opens a fresh working copy. Your saved houses stay the same.';
-  $('confirm-open').textContent = dirty ? 'Replace my work' : 'Open house';
+  $('open-note').textContent = 'This opens a working copy. Your saved houses stay the same.';
+  $('confirm-open').textContent = 'Open house';
   const sample = $('open-preview');
   const paper = panelLayout(featured, shape);
   sample.setAttribute('viewBox', `0 0 ${featured.w} ${paper.height}`);
@@ -551,11 +547,13 @@ function offerHouse({design: candidate, kit: shape, room: chosenRoom}, title) {
   for (const item of candidate[featured.id]) drawDecoration(sample, item, paper);
   $('confirm-open').onclick = () => {
     dialog.close();
-    startHouse(shape, candidate, false, chosenRoom);
-    selectPanel(featured.id);
-    $('editor').focus();
-    $('editor').scrollIntoView({block: 'center'});
-    $('file-status').textContent = 'Opened a working copy. Save it to keep your changes.';
+    beforeReplacing(() => {
+      startHouse(shape, candidate, false, chosenRoom);
+      selectPanel(featured.id);
+      $('editor').focus();
+      $('editor').scrollIntoView({block: 'center'});
+      $('file-status').textContent = 'Opened a working copy. Save it to keep your changes.';
+    });
   };
   dialog.onclose = () => {
     sample.replaceChildren();
@@ -583,16 +581,19 @@ $('zip').onclick = async () => {
     $('zip').disabled = false;
   }
 };
-$('save-file').onclick = () => {
+function downloadHouse(status) {
   release();
   try {
     const json = encodeHouse(design, kit, room);
     download(new Blob([json], {type: 'application/json'}), 'gingerbread-house.json');
-    $('export-status').textContent = 'Use Open house file to decorate this JSON file again.';
+    status.textContent = 'Check your downloads for gingerbread-house.json before switching houses.';
   } catch {
-    $('export-status').textContent = 'This house could not fit in a file. Try Download PNG instead.';
+    status.textContent = 'Could not download this house. Your work is still here.';
   }
-};
+}
+$('save-file').onclick = () => downloadHouse($('export-status'));
+$('download-file').onclick = () => downloadHouse($('file-status'));
+$('recover-file').onclick = () => downloadHouse($('recovery-status'));
 $('open-file').onclick = () => $('house-file').click();
 $('house-file').onchange = async event => {
   const file = event.target.files[0];
@@ -627,21 +628,50 @@ window.addEventListener('storage',event=>{
   $('save-status').textContent='Saved-house list updated from another tab. Your current design is unchanged.';
  }catch{$('save-status').textContent='The saved-house list could not be refreshed. Your current design is unchanged.';}
 });
-$('save-creation').onclick=()=>{
+function saveCopy() {
  release();
  try{
   const latest=readCreations(storage);
-  if(latest.length>=20){creations=latest;showCreations();$('save-status').textContent='You have 20 saved houses. Delete an older copy to make room.';return;}
+  if(latest.length>=20){creations=latest;showCreations();$('save-status').textContent='You have 20 saved houses. Delete an older copy to make room.';return false;}
   const name=$('creation-name').value.trim()||`Candy cottage ${latest.length+1}`;
   const entry={id:crypto.randomUUID(),name,kit,room:{...room},design:structuredClone(design)};
   const next=[entry,...latest];writeCreations(storage,next);kept=snapshot();creations=next;showCreations(entry.id);$('save-status').textContent=`Saved “${name}” in this browser.`;
- }catch{$('save-status').textContent='Could not save this copy. Browser storage may be full, blocked, or unreadable. Your current design is still here.';}
-};
+  return true;
+ }catch{$('save-status').textContent='Could not save this copy. Browser storage may be full, blocked, or unreadable. Your current design is still here.';return false;}
+}
+$('save-creation').onclick = saveCopy;
+
+// Hold onto the chosen destination while saving changes the saved-house list.
+// A download alone cannot tell us whether the child kept the file.
+function beforeReplacing(open) {
+  release();
+  if (snapshot() === kept) return open();
+  welcome.close();
+  const dialog = $('unsaved');
+  $('recovery-status').textContent = '';
+  $('stay').onclick = () => dialog.close();
+  $('discard').onclick = () => {
+    dialog.close();
+    open();
+  };
+  $('keep-copy').onclick = () => {
+    if (!saveCopy()) {
+      $('recovery-status').textContent = $('save-status').textContent;
+      return;
+    }
+    dialog.close();
+    open();
+  };
+  dialog.showModal();
+}
 $('load-creation').onclick=()=>{
  const entry=creations.find(c=>c.id===$('saved-creation').value);if(!entry)return;
- if(snapshot()!==kept&&!window.confirm('Open this saved house? Your changes that are not saved will be lost.'))return;
- startHouse(entry.kit, structuredClone(entry.design), false, entry.room);
- $('creation-name').value=entry.name;render();$('save-status').textContent=`Opened “${entry.name}”. Changes are saved only when you save another copy.`;
+ beforeReplacing(() => {
+   startHouse(entry.kit, structuredClone(entry.design), false, entry.room);
+   $('saved-creation').value = entry.id;
+   $('creation-name').value = entry.name;
+   $('save-status').textContent = 'Opened “' + entry.name + '”. Save another copy to keep changes.';
+ });
 };
 $('delete-creation').onclick=()=>{
  const id=$('saved-creation').value;
