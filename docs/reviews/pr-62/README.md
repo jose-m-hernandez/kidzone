@@ -71,3 +71,16 @@ Retake returns to the framing controls without replaying the reveal:
 Screenshots were captured from Kidzone’s own pages using the browser. Underlying artwork and bundled dependencies retain their existing project credits and licenses. No new artwork, external image assets or tracking were introduced. These are visual review evidence, not a claim of testing every browser or physical device. Keyboard focus outlines are visible where used to navigate. Animation/weather timing can differ between captures.
 
 Retake is implemented and approved by Desiree. Its existing camera-path check verifies that an unchanged retake preserves the final card image and greeting, an adjusted retake changes the picture, and browser storage remains unchanged.
+
+
+## Final postcard cleanup: keep JSON in My houses
+
+The reviewed follow-up removes the duplicate editable JSON action from the card.
+Picture and 3D viewer downloads stay there; backup/import remain in My houses.
+Saving behavior is unchanged. The after image is a 390 × 844 phone capture;
+the earlier Retake image is the desktop comparison, so compare the actions
+rather than card dimensions.
+
+| Before: three file choices | After: picture and bonus 3D viewer |
+| --- | --- |
+| ![Retake card with picture, ZIP and JSON downloads](./retake-card.jpg) | ![Card with picture and 3D viewer only](./postcard-two-downloads.jpg) |

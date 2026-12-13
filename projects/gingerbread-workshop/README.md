@@ -43,11 +43,11 @@ the other slope and selects it so Undo restores its previous design.
 
 **Watch it come together** traces icing in the direction you drew it as
 the pieces land in puffs of powdered sugar. After assembly, drag to turn the finished house or use the turn, tilt and zoom buttons to frame it. Arrow keys turn and tilt; +/− zoom. Snow and smoke stay frozen. These photo adjustments leave the decorating view and saved house unchanged. Choose **Take a picture** for a 1600 × 1200 postcard or return to decorating.
-Save the PNG with your greeting, a view-only HTML5 ZIP, or one editable JSON house file. Without WebGL the postcard shows
+Download the PNG with your greeting or a view-only HTML5 ZIP from the postcard. Download an editable JSON house file from **My houses**. Without WebGL the postcard shows
 the selected flat piece. **Retake picture** returns to the same framing angle without replaying assembly. Adjust the view and take another picture; your greeting stays. Closing the card restores your original view.
 
 Before switching houses, save your changes, discard them or cancel.
-**Download editable house file** also works directly from the table if browser
+**Download editable house (.json)** in **My houses** also works if browser
 storage is full. Check the download before discarding your edits.
 
 Open **My houses** at the top left to use Save a copy, Open saved house, or Delete saved house. The popup appears after you start decorating (including changing room colors), or immediately if this browser already has saved houses. Done or Escape returns to the table. Saving is still manual.
@@ -116,7 +116,7 @@ including touch candy placement, icing, keyboard placement/navigation, undo/redo
 panel isolation, roof controls, interior steps, reduced motion, console errors,
 and absence of external requests. Real phones and Safari are not yet tested.
 
-Use **Save house file** to take one design to another device. **Open house file** previews it before replacing the working copy. Browser saves stay separate.
+Use **Download editable house (.json)** in **My houses** to take one design to another device. **Open house file** previews it before replacing the working copy. Browser saves stay separate.
 
 ## Scenery
 

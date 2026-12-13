@@ -459,7 +459,7 @@ async function finishCard() {
     };
   } catch {
     if (!show.open || presentation !== run) return;
-    $('picture-note').textContent = 'Picture unavailable. You can still save the viewer or house file.';
+    $('picture-note').textContent = 'Picture unavailable. You can still download the viewer, or return to My houses for a house file.';
     $('download-picture').disabled = true;
   }
   $('show-title').textContent = 'Your postcard';
@@ -637,7 +637,7 @@ $('zip').onclick = async () => {
     download(file, 'gingerbread-viewer.zip');
     $('export-status').textContent = 'Unzip the folder and open index.html to view your house offline.';
   } catch {
-    $('export-status').textContent = 'Could not pack the viewer. Try saving a house file instead.';
+    $('export-status').textContent = 'Could not pack the viewer. Return to My houses to download an editable house file.';
   } finally {
     $('zip').disabled = false;
   }
@@ -652,7 +652,6 @@ function downloadHouse(status) {
     status.textContent = 'Could not download this house. Your work is still here.';
   }
 }
-$('save-file').onclick = () => downloadHouse($('export-status'));
 $('download-file').onclick = () => downloadHouse($('file-status'));
 $('recover-file').onclick = () => downloadHouse($('recovery-status'));
 $('open-file').onclick = () => $('house-file').click();

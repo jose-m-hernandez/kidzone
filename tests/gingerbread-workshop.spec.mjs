@@ -314,14 +314,11 @@ test('postcard download leaves the lifted roof and working house untouched', asy
 test('a portable house opens only after confirmation', async ({page}) => {
   await page.goto('http://127.0.0.1:4173/projects/gingerbread-workshop/');
   await page.locator('#editor').press('Space');
-  await page.locator('#reveal').click();
-  // The 4.7-second reveal can finish and hide Skip before a slow click lands.
-  await page.locator('#skip').evaluate(button => button.click());
-  await page.locator('#snapshot').click();
+  await page.locator('#my-houses').click();
   const result = page.waitForEvent('download');
-  await page.locator('#save-file').click();
+  await page.locator('#download-file').click();
   const path = await (await result).path();
-  await page.locator('#finish-show').click();
+  await page.locator('#close-houses').click();
   await page.locator('#editor').press('Space');
   await page.locator('#house-file').setInputFiles(path);
   await page.locator('#cancel-open').click();
@@ -383,7 +380,7 @@ for (const reduced of [true, false]) test(`assembly restores the lifted roof wit
   await page.locator('#snapshot').click();
   await expect(page.locator('#show-title')).toHaveText('Your postcard');
   await expect(page.locator('#zip')).toBeVisible();
-  await expect(page.locator('#save-file')).toBeVisible();
+  await expect(page.locator('#postcard button')).toHaveCount(3);
   await page.locator('#finish-show').click();
   await expect(page.locator('#house canvas')).toBeVisible();
   await expect(page.locator('#roof')).toHaveAttribute('aria-pressed', 'true');
@@ -404,7 +401,7 @@ test('snow and the roof switch independently through a reveal', async ({page}) =
   await page.locator('#snapshot').click();
   await expect(page.locator('#show-title')).toHaveText('Your postcard');
   await expect(page.locator('#zip')).toBeVisible();
-  await expect(page.locator('#save-file')).toBeVisible();
+  await expect(page.locator('#postcard button')).toHaveCount(3);
   await page.locator('#finish-show').click();
   await expect(snow).toHaveAttribute('aria-pressed', 'false');
   await expect(page.locator('#roof')).toHaveAttribute('aria-pressed', 'true');
