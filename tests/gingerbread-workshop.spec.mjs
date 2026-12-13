@@ -269,11 +269,13 @@ test('postcard download leaves the lifted roof and working house untouched', asy
   await expect(page.locator('#scene canvas')).toBeVisible();
   await page.locator('#editor').press('Space');
   await page.locator('#roof').click();
-  await page.locator('#picture').click();
+  await page.locator('#reveal').click();
+  await page.locator('#skip').click();
+  await page.locator('#greeting').fill('Snow day');
   await expect(page.locator('#picture-preview canvas')).toHaveAttribute('width', '1600');
   const [file] = await Promise.all([page.waitForEvent('download'), page.locator('#download-picture').click()]);
   expect(file.suggestedFilename()).toBe('gingerbread-postcard.png');
-  await page.locator('#close-picture').click();
+  await page.locator('#finish-show').click();
   await expect(page.locator('#view-status')).toContainText('roof lifted');
   await expect(page.locator('#status')).toContainText('1 decoration here');
 });
@@ -281,9 +283,12 @@ test('postcard download leaves the lifted roof and working house untouched', asy
 test('a portable house opens only after confirmation', async ({page}) => {
   await page.goto('http://127.0.0.1:4173/projects/gingerbread-workshop/');await page.locator('[data-kit="cottage-7"]').click();
   await page.locator('#editor').press('Space');
+  await page.locator('#reveal').click();
+  await page.locator('#skip').click();
   const result = page.waitForEvent('download');
   await page.locator('#save-file').click();
   const path = await (await result).path();
+  await page.locator('#finish-show').click();
   await page.locator('#editor').press('Space');
   await page.locator('#house-file').setInputFiles(path);
   await page.locator('#cancel-open').click();
@@ -336,7 +341,9 @@ for (const reduced of [true, false]) test(`assembly restores the lifted roof wit
   const before = await page.locator('#status').textContent();
   await page.locator('#reveal').click();
   if (!reduced) await page.locator('#skip').click();
-  await expect(page.locator('#show-title')).toHaveText('Your gingerbread house');
+  await expect(page.locator('#show-title')).toHaveText('Your postcard');
+  await expect(page.locator('#zip')).toBeVisible();
+  await expect(page.locator('#save-file')).toBeVisible();
   await page.locator('#finish-show').click();
   await expect(page.locator('#house canvas')).toBeVisible();
   await expect(page.locator('#roof')).toHaveAttribute('aria-pressed', 'true');
@@ -352,7 +359,9 @@ test('snow and the roof switch independently through a reveal', async ({page}) =
   await snow.click();
   await page.locator('#roof').click();
   await page.locator('#reveal').click();
-  await expect(page.locator('#show-title')).toHaveText('Your gingerbread house');
+  await expect(page.locator('#show-title')).toHaveText('Your postcard');
+  await expect(page.locator('#zip')).toBeVisible();
+  await expect(page.locator('#save-file')).toBeVisible();
   await page.locator('#finish-show').click();
   await expect(snow).toHaveAttribute('aria-pressed', 'false');
   await expect(page.locator('#roof')).toHaveAttribute('aria-pressed', 'true');

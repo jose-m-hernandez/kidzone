@@ -361,34 +361,67 @@ $('editor').addEventListener('keydown', event => {
   render();
   if (key.startsWith('Arrow')) previewAt(cursor);
 });
-const pictureDialog = $('picture-dialog');
-$('picture').onclick = async () => {
-  release();
-  $('picture').disabled = true;
-  $('file-status').textContent = '';
+// One dialog carries the finished assembly straight into the card. Capture
+// before restoring the editor camera, even if the maker had lifted the roof.
+const show = $('show');
+const scene = $('scene');
+const slot = scene.parentElement;
+let presentation = 0;
+async function finishCard() {
+  const run = presentation;
+  if (!show.open) return;
   try {
     const {card, flat, caption} = await postcard(view, $('editor'));
+    if (!show.open || presentation !== run) return;
     const greeting = $('greeting');
     greeting.oninput = () => caption(greeting.value);
     caption(greeting.value);
     $('picture-preview').replaceChildren(card);
     $('picture-note').textContent = (flat ? 'This shows your selected piece. ' : '') +
-      'Your greeting appears on the picture. Leave out private details.';
+      'Only the PNG includes your greeting. Leave out private details.';
     $('download-picture').onclick = () => {
       card.toBlob(png => {
         if (png) download(png, 'gingerbread-postcard.png');
-        else $('picture-note').textContent = 'Could not make a picture. Please try again.';
+        else $('export-status').textContent = 'Could not make a picture. Please try again.';
       }, 'image/png');
     };
-    pictureDialog.showModal();
   } catch {
-    $('file-status').textContent = 'Could not make a picture. Your house is still here.';
-  } finally {
-    $('picture').disabled = false;
+    if (!show.open || presentation !== run) return;
+    $('picture-note').textContent = 'Picture unavailable. You can still save the workshop or house file.';
+    $('download-picture').disabled = true;
   }
+  $('show-title').textContent = 'Your postcard';
+  $('stage').hidden = true;
+  $('postcard').hidden = false;
+  $('skip').hidden = true;
+  $('finish-show').focus({preventScroll: true});
+  show.scrollTop = 0;
+}
+$('reveal').onclick = () => {
+  release();
+  presentation++;
+  $('show-title').textContent = 'Building your house…';
+  $('export-status').textContent = '';
+  $('download-picture').disabled = false;
+  $('postcard').hidden = true;
+  $('stage').hidden = !view;
+  $('skip').hidden = !view;
+  if (view) {
+    $('stage').append(scene);
+    scene.inert = true;
+  }
+  show.showModal();
+  if (view) view.beginShow(finishCard);
+  else finishCard();
 };
-$('close-picture').onclick = () => pictureDialog.close();
-pictureDialog.onclose = () => {
+$('skip').onclick = () => view.skipShow();
+$('finish-show').onclick = () => show.close();
+show.onclose = () => {
+  if (view) {
+    view.endShow();
+    scene.inert = false;
+    slot.insertBefore(scene, $('navigation'));
+  }
   $('greeting').oninput = null;
   $('picture-preview').replaceChildren();
   $('download-picture').onclick = null;
@@ -489,13 +522,13 @@ $('cancel-open').onclick = () => $('open-dialog').close();
 $('zip').onclick = async () => {
   release();
   $('zip').disabled = true;
-  $('file-status').textContent = 'Packing your workshop…';
+  $('export-status').textContent = 'Packing your workshop…';
   try {
     const file = await archive(encodeHouse(design, kit));
     download(file, 'gingerbread-workshop.zip');
-    $('file-status').textContent = 'Unzip the folder and open index.html to decorate offline.';
+    $('export-status').textContent = 'Unzip the folder and open index.html to decorate offline.';
   } catch {
-    $('file-status').textContent = 'Could not pack the workshop. Try saving a house file instead.';
+    $('export-status').textContent = 'Could not pack the workshop. Try saving a house file instead.';
   } finally {
     $('zip').disabled = false;
   }
@@ -505,9 +538,9 @@ $('save-file').onclick = () => {
   try {
     const json = encodeHouse(design, kit);
     download(new Blob([json], {type: 'application/json'}), 'gingerbread-house.json');
-    $('file-status').textContent = 'Use Open house file to decorate this JSON file again.';
+    $('export-status').textContent = 'Use Open house file to decorate this JSON file again.';
   } catch {
-    $('file-status').textContent = 'This house could not fit in a file. Try Save a copy or make a postcard.';
+    $('export-status').textContent = 'This house could not fit in a file. Try Download PNG instead.';
   }
 };
 $('open-file').onclick = () => $('house-file').click();
@@ -578,30 +611,7 @@ try{
  const {createView}=await import('./view.js');
  view=createView($('scene'),({mode,lifted,text})=>{$('view-status').textContent=text;$('outside').setAttribute('aria-pressed',String(mode==='outside'));$('inside').setAttribute('aria-pressed',String(mode==='inside'));$('roof').setAttribute('aria-pressed',String(lifted));$('roof').textContent=lifted?'Put roof back':'Lift roof';$('zoom-in').disabled=$('zoom-out').disabled=mode==='inside';$('view-help').textContent=mode==='inside'?'Drag to look. Step with buttons or ↑ / ↓; turn with ← / →. Furniture and walls keep you inside.':'Drag to turn the house. Use + / − to look closer. Arrow keys also work.';});
  view.setModel(kit);
- const show = $('show');
- const scene = $('scene');
- const slot = scene.parentElement;
  $('reveal').disabled = false;
- $('reveal').onclick = () => {
-   release();
-   $('stage').append(scene);
-   scene.inert = true;
-   $('show-title').textContent = 'Building your house…';
-   $('skip').hidden = false;
-   show.showModal();
-   view.beginShow(() => {
-     $('show-title').textContent = 'Your gingerbread house';
-     if (document.activeElement === $('skip')) $('finish-show').focus();
-     $('skip').hidden = true;
-   });
- };
- $('skip').onclick = () => view.skipShow();
- $('finish-show').onclick = () => show.close();
- show.onclose = () => {
-   view.endShow();
-   scene.inert = false;
-   slot.insertBefore(scene, $('navigation'));
- };
  $('snow').onclick = () => {
    const snow = $('snow').getAttribute('aria-pressed') !== 'true';
    $('snow').setAttribute('aria-pressed', String(snow));
@@ -614,4 +624,4 @@ try{
  };
  if (selected !== panels[0]) view.facePanel(selected.id);
  for(const id of ['outside','inside','roof','turn-left','turn-right','forward','backward','zoom-in','zoom-out'])$(id).onclick=()=>view.action(id);render();
-}catch(error){$('scene').replaceChildren(Object.assign(document.createElement('p'),{textContent:'The 3D view needs WebGL. You can still decorate the flat pieces here. Try another browser for the house preview.'}));for(const b of document.querySelectorAll('.view-tools button'))b.disabled=true;$('view-status').textContent='3D preview unavailable';}
+}catch(error){$('reveal').disabled=false;$('reveal').textContent='Make a postcard';$('scene').replaceChildren(Object.assign(document.createElement('p'),{textContent:'The 3D view needs WebGL. You can still decorate the flat pieces here. Try another browser for the house preview.'}));for(const b of document.querySelectorAll('.view-tools button'))b.disabled=true;$('view-status').textContent='3D preview unavailable';}

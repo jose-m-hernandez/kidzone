@@ -37,10 +37,10 @@ slope now and after copying. Candy canes turn around and icing follows
 the reflected path. Cancel keeps both pieces unchanged. Confirming replaces
 the other slope and selects it so Undo restores its previous design.
 
-Make a postcard previews a 1600 × 1200 PNG with the controls and save name
-left out. The picture uses your outside angle and roof visibility with its
-own framing. From inside, it uses a three-quarter view. Without WebGL it
-shows your selected flat piece. Download PNG keeps the picture locally.
+**Watch it come together** ends on an editable 1600 × 1200 postcard.
+Save the PNG with your greeting, the entire offline workshop as an HTML5
+ZIP, or one editable JSON house file. Without WebGL the postcard shows
+the selected flat piece. Closing the card restores your original view.
 
 Use Save a copy to keep up to 20 named designs in this browser on this device.
 Open saved house restores a copy; save again to keep edits as a new version.

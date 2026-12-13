@@ -248,18 +248,12 @@ export function createView(host,report){
    }
   }invalidate();
  }
- // Use the maker's direction, but a separate lens and distance so the
- // complete cottage fits even when the live view is zoomed in or indoors.
+ // Freeze the last reveal frame with the same lens, pose and weather.
  function capture(ctx, x, y, width, height) {
   if (renderer.getContext().isContextLost()) throw new Error('3D view unavailable');
-  const lens = new THREE.PerspectiveCamera(43, width / height, .05, 100);
-  const angle = mode === 'inside' ? .65 : yaw;
-  const tilt = mode === 'inside' ? .27 : pitch;
-  const distance = 10.15;
-  const focus = 1.82 + headroom;
-  lens.position.set(Math.sin(angle)*distance*Math.cos(tilt),
-    focus + distance*Math.sin(tilt), Math.cos(angle)*distance*Math.cos(tilt));
-  lens.lookAt(0, focus, 0);
+  const lens = camera.clone();
+  lens.aspect = width / height;
+  lens.updateProjectionMatrix();
   const size = renderer.getSize(new THREE.Vector2());
   const ratio = renderer.getPixelRatio();
   try {
@@ -329,8 +323,8 @@ export function createView(host,report){
    mesh.position.copy(origin).add(shifts[id]);
   }
   // Frame the exploded house first, then ease toward the finished cottage.
-  const distance = (15.8 - 6.1*travel) * Math.max(1, 1.24 / camera.aspect);
-  const focus = 3.1 - 1.65*travel + headroom;
+  const distance = (15.8 - 6.25*travel) * Math.max(1, 1.24 / camera.aspect);
+  const focus = 3.1 - 1.32*travel + headroom;
   const tilt = .46 - .19*travel;
   camera.position.set(Math.sin(.65)*distance*Math.cos(tilt),
    focus + distance*Math.sin(tilt), Math.cos(.65)*distance*Math.cos(tilt));

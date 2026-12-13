@@ -231,6 +231,13 @@ dialog .actions { margin-top: 14px }
 #starter { accent-color: var(--pine); width: 18px; height: 18px; vertical-align: middle }
 #night[aria-pressed=true] { background: #273457; border-color: #273457; color: #fff2bf }
 #show { width: min(96vw, 1100px); padding: clamp(10px, 2vw, 22px); text-align: center }
-#show #scene { height: min(64vh, 65vw); margin-top: 12px }
+#show #scene { height: auto; aspect-ratio: 1460 / 950; margin-top: 12px }
 #show .actions { justify-content: center }
 #finish-show { color: white; background: var(--pine) }
+
+#show { width: min(96vw, 1100px, 104vh) }
+#show:has(#postcard:not([hidden])) { width: min(95vw, 660px) }
+#picture-preview canvas { display: block; max-height: 45vh; margin: 8px auto }
+#postcard .actions button { flex: 1 1 auto; padding-inline: 8px }
+#export-status:empty { display: none }
+#show #finish-show:hover { color: var(--pine) }
