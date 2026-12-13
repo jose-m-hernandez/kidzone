@@ -428,3 +428,27 @@ test('the finished house waits for a camera click', async ({page}) => {
   await page.getByRole('button', {name: 'Take a picture'}).click();
   await expect(title).toHaveText('Your postcard');
 });
+
+test('changing scenes preserves the snow choice and finished house', async ({page}) => {
+  await page.emulateMedia({reducedMotion: 'reduce'});
+  await page.goto('/projects/gingerbread-workshop/');
+  const scenery = page.getByLabel('Scenery');
+  const snow = page.locator('#snow');
+  await page.locator('#editor').press('Space');
+  await snow.click();
+  for (const setting of ['meadow', 'beach']) {
+    await scenery.selectOption(setting);
+    await expect(snow).toBeHidden();
+  }
+  await page.locator('#reveal').click();
+  await expect(page.locator('#snapshot')).toBeVisible();
+  await expect(page.locator('#postcard')).toBeHidden();
+  await page.locator('#snapshot').click();
+  await expect(page.locator('#picture-preview canvas')).toBeVisible();
+  await page.locator('#finish-show').click();
+  await expect(scenery).toHaveValue('beach');
+  await scenery.selectOption('woods');
+  await expect(snow).toBeVisible();
+  await expect(snow).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.locator('#status')).toContainText('1 decoration here');
+});

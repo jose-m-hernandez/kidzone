@@ -25,7 +25,10 @@ export function createView(host,report){
  }
  function paint(lens, now = performance.now()) {
   scenery.frame(lens);
-  if (!weatherFrame || now - weatherFrame >= 33) {
+  // A still frame may be the last draw until the camera button is pressed.
+  // Use the final weather positions even between throttled updates.
+  const still = motion.matches || (show && show.elapsed >= revealDuration);
+  if (still || !weatherFrame || now - weatherFrame >= 33) {
    weatherFrame = now;
    weather.draw(weatherTime, lens, !lifted && (!show || show.elapsed >= 4150));
   }
@@ -373,7 +376,7 @@ export function createView(host,report){
   camera.position.set(Math.sin(.65)*distance*Math.cos(tilt),
    focus + distance*Math.sin(tilt), Math.cos(.65)*distance*Math.cos(tilt));
   camera.lookAt(0, focus, 0);
-  paint(camera);
+  paint(camera, now);
   if (t < revealDuration) invalidate();
   else if (show.done) {
    show.done();
