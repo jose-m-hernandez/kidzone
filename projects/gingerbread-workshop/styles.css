@@ -89,6 +89,7 @@ footer { margin: auto; padding-block: 15px }
 .edit-bar p { flex: 1 1 200px; margin: 0 }
 /* The tray belongs below both views when there is room for them side by side.
    Its source order keeps the tools directly after the editor on a phone. */
+#explore { display: none }
 .preview { grid-area: 1 / 2 }
 .supplies, .saved-creations { grid-column: 1 / -1; display: grid; gap: 16px }
 .supplies { grid-template-columns: minmax(0, 1fr) 270px }
@@ -183,6 +184,13 @@ footer { margin: auto; padding-block: 15px }
   header a { font-size: 14px }
   main { grid-template-columns: minmax(0, 1fr); gap: 14px }
   .preview { grid-area: auto }
+  main { gap: 10px }
+  #house, #decorate { padding: 10px }
+  #house #explore { display: block }
+  #house:not(.expanded) :is(#scenery, .view-tools, #room-palette, #view-help, #view-status) { display: none }
+  #house:not(.expanded) #scene { height: clamp(148px, 19vh, 200px) }
+  #active-tool { text-align: right }
+  #tools { scroll-margin-top: 10px }
   .heading { margin-bottom: 6px }
   .heading a { display: grid; align-items: center; min-height: 44px; color: var(--pine); font-size: 14px; font-weight: 700 }
   h2 { font-size: 23px }

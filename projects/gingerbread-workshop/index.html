@@ -17,10 +17,29 @@
   <button id="new-house">New house</button>
 </header>
 <main>
+<section id="house" class="preview" aria-labelledby="preview-title">
+  <div class="heading">
+    <h2 id="preview-title">Your little house</h2>
+    <select id="scenery" aria-label="Scenery">
+      <option value="woods">Snowy Woods</option>
+      <option value="beach">Peppermint Beach</option>
+      <option value="meadow">Candy Meadow</option>
+    </select>
+    <button id="explore" aria-expanded="false" aria-controls="scenery navigation room-palette house-tools">Explore</button>
+  </div>
+  <div class="view-tools" id="house-tools" role="group" aria-label="House view"><button id="outside" aria-pressed="true">Outside</button><button id="inside" aria-pressed="false">Step inside</button><button id="snow" aria-pressed="true">❄ Snow</button><button id="night" aria-pressed="false">☾ Night</button><button id="roof" aria-pressed="false">Lift roof</button></div>
+<div id="scene" tabindex="0" role="application" aria-label="3D house. Outside: drag or use arrows to rotate, plus and minus to zoom. Inside: arrows to step and turn."><p id="loading">Setting the little table…</p></div><div class="view-tools" id="navigation"><button id="turn-left" aria-label="Turn left">↶ Turn</button><button id="forward">Step forward</button><button id="backward">Step back</button><button id="turn-right" aria-label="Turn right">Turn ↷</button><button id="zoom-in" aria-label="Zoom in">＋</button><button id="zoom-out" aria-label="Zoom out">−</button></div><p class="hint" id="view-help">Drag to turn the house. Use + / − to look closer.</p><p id="view-status" role="status">Outside · roof on</p>
+  <div id="room-palette" class="room-palette" role="group" aria-label="Room colors" hidden>
+    <label>Quilt<select id="quilt-color"></select></label>
+    <label>Rug<select id="rug-color"></select></label>
+  </div>
+</section>
+
+
 <section id="decorate" class="studio" aria-labelledby="studio-title">
   <div class="heading">
     <h2 id="studio-title">Decorating table</h2>
-    <a href="#house">See house ↓</a>
+    <a href="#tools" id="active-tool"></a>
   </div>
   <div class="piece">
     <label for="panel">Your gingerbread piece</label>
@@ -46,7 +65,7 @@
 </section>
 
 <section class="supplies" aria-label="Decorating supplies">
-  <div class="tools" role="group" aria-label="Decoration tool"></div>
+  <div id="tools" class="tools" role="group" aria-label="Decoration tool"></div>
   <div class="settings">
     <div>
       <div class="label">Color <span id="color-name">Vanilla</span></div>
@@ -59,24 +78,6 @@
     <p class="hint" id="tool-hint" aria-live="polite"></p>
   </div>
 </section>
-<section id="house" class="preview" aria-labelledby="preview-title">
-  <div class="heading">
-    <h2 id="preview-title">Your little house</h2>
-    <select id="scenery" aria-label="Scenery">
-      <option value="woods">Snowy Woods</option>
-      <option value="beach">Peppermint Beach</option>
-      <option value="meadow">Candy Meadow</option>
-    </select>
-    <a href="#decorate">Decorate ↑</a>
-  </div>
-  <div class="view-tools" role="group" aria-label="House view"><button id="outside" aria-pressed="true">Outside</button><button id="inside" aria-pressed="false">Step inside</button><button id="snow" aria-pressed="true">❄ Snow</button><button id="night" aria-pressed="false">☾ Night</button><button id="roof" aria-pressed="false">Lift roof</button></div>
-<div id="scene" tabindex="0" role="application" aria-label="3D house. Outside: drag or use arrows to rotate, plus and minus to zoom. Inside: arrows to step and turn."><p id="loading">Setting the little table…</p></div><div class="view-tools" id="navigation"><button id="turn-left" aria-label="Turn left">↶ Turn</button><button id="forward">Step forward</button><button id="backward">Step back</button><button id="turn-right" aria-label="Turn right">Turn ↷</button><button id="zoom-in" aria-label="Zoom in">＋</button><button id="zoom-out" aria-label="Zoom out">−</button></div><p class="hint" id="view-help">Drag to turn the house. Use + / − to look closer.</p><p id="view-status" role="status">Outside · roof on</p>
-  <div id="room-palette" class="room-palette" role="group" aria-label="Room colors" hidden>
-    <label>Quilt<select id="quilt-color"></select></label>
-    <label>Rug<select id="rug-color"></select></label>
-  </div>
-</section>
-
 <section class="keepsakes" aria-labelledby="keep-title">
   <h2 id="keep-title">Take it home</h2>
   <div class="actions">

@@ -211,6 +211,7 @@ function render(){
  const count = design[p.id].length;
  const noun = count === 1 ? 'decoration' : 'decorations';
  $('first-action').hidden = !firstAction || p.id !== 'front';
+ $('active-tool').textContent = toolLabel + ' ↓';
  $('status').textContent = `${p.name} · ${count} ${noun} here · ${total} on your house · ${toolLabel}`;
  if(view)view.update(stroke?{...design,[p.id]:[...design[p.id],stroke]}:design,panels);
 }
@@ -218,6 +219,17 @@ let pending=0;
 function scheduleRender(){if(!pending)pending=requestAnimationFrame(()=>{pending=0;render();});}
 function finishStroke(){if(!stroke)return;place(stroke);stroke=null;render();}
 $('decoration-size').oninput=()=>{release();decorationSize=Number($('decoration-size').value)/100;render();};
+function expandHouse(expanded) {
+  $('house').classList.toggle('expanded', expanded);
+  $('explore').setAttribute('aria-expanded', String(expanded));
+  $('explore').textContent = expanded ? 'Decorate' : 'Explore';
+}
+$('explore').onclick = () => {
+  const expand = !$('house').classList.contains('expanded');
+  expandHouse(expand);
+  if (!expand) view?.facePanel(selected.id);
+  $('house').scrollIntoView({block:'start'});
+};
 function selectPanel(id) {
   release();
   selected = panels.find(panel => panel.id === id);
@@ -656,7 +668,13 @@ try{
  const {createView}=await import('./view.js');
  view=createView($('scene'),({mode,lifted,text})=>{
    $('room-palette').hidden = mode !== 'inside' && !lifted;
-   $('view-status').textContent=text;$('outside').setAttribute('aria-pressed',String(mode==='outside'));$('inside').setAttribute('aria-pressed',String(mode==='inside'));$('roof').setAttribute('aria-pressed',String(lifted));$('roof').textContent=lifted?'Put roof back':'Lift roof';$('zoom-in').disabled=$('zoom-out').disabled=mode==='inside';$('view-help').textContent=mode==='inside'?'Drag to look. Step with buttons or ↑ / ↓; turn with ← / →. Furniture and walls keep you inside.':'Tap a piece to decorate it. Drag or use arrows to turn. Lift the roof to find the floor.';}, selectPanel);
+   $('view-status').textContent=text;$('outside').setAttribute('aria-pressed',String(mode==='outside'));$('inside').setAttribute('aria-pressed',String(mode==='inside'));$('roof').setAttribute('aria-pressed',String(lifted));$('roof').textContent=lifted?'Put roof back':'Lift roof';$('zoom-in').disabled=$('zoom-out').disabled=mode==='inside';$('view-help').textContent=mode==='inside'?'Drag to look. Step with buttons or ↑ / ↓; turn with ← / →. Furniture and walls keep you inside.':'Tap a piece to decorate it. Drag or use arrows to turn. Lift the roof to find the floor.';}, id => {
+   selectPanel(id);
+   if ($('explore').offsetWidth) {
+     expandHouse(false);
+     $('house').scrollIntoView({block:'start'});
+   }
+ });
  view.setModel(kit);
  // The maker can open a house while the 3D module is loading.
  view.setRoom(room);
