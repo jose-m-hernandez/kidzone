@@ -1,0 +1,13 @@
+{
+  "front": [
+    {"tool":"icing","color":"#fff3d5","points":[[160,190],[200,165],[240,190]],"size":1,"layer":1}
+  ],
+  "back": [],
+  "left": [],
+  "right": [],
+  "roof-left": [
+    {"tool":"star","color":"#ce5262","points":[[100,80]],"size":1.25,"layer":2}
+  ],
+  "roof-right": [],
+  "floor": []
+}

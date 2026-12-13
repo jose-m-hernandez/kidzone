@@ -1,0 +1,74 @@
+import {addDecoration, nextLayer, panels, partner, reflect} from './model.js';
+
+// The editor owns one history per open house. Each piece has its own timeline,
+// but all pieces share layer numbers so a redo cannot collide with a new stamp.
+export function createHistory(design) {
+  const timelines = new Map(panels.map(({id}) => [id, {past: [], future: []}]));
+  let layer = nextLayer(design);
+
+  function record(id, edit) {
+    const {past, future} = timelines.get(id);
+    past.push(edit);
+    // Branching on either piece invalidates a shared redo on both.
+    for (const old of future) {
+      if (old.pair) timelines.get(partner(id)).future.length = 0;
+    }
+    future.length = 0;
+  }
+
+  // A single stamp or stroke only needs one saved item. For a whole-piece
+  // change, keep the displaced list so Undo can put it back in one step.
+  function add(id, item, mirror = false) {
+    if (!addDecoration(design, id, item, layer)) return false;
+    const placed = design[id].at(-1);
+    layer++;
+    const other = mirror && partner(id);
+    if (other) {
+      const copy = reflect(panels.find(p => p.id === id), placed);
+      copy.layer = layer++;
+      design[other].push(copy);
+      const edit = {kind: 'add', pair: {[id]: placed, [other]: copy}};
+      record(id, edit);
+      record(other, edit);
+    } else record(id, {kind: 'add', item: placed});
+    return true;
+  }
+
+  function replace(id, items) {
+    if (!items.length && !design[id].length) return;
+    const before = design[id];
+    const after = structuredClone(items);
+    for (const item of after) item.layer = layer++;
+    design[id] = after;
+    record(id, {kind: 'replace', before, after});
+  }
+
+  // A mirrored stroke is one edit shared by two timelines. Never pop a
+  // newer, independent decoration off the opposite wall by mistake.
+  function available(id, from) {
+    const edit = timelines.get(id)[from].at(-1);
+    return !!edit && (!edit.pair || timelines.get(partner(id))[from].at(-1) === edit);
+  }
+
+  function move(id, from, to) {
+    if (!available(id, from)) return;
+    const edit = timelines.get(id)[from].at(-1);
+    for (const key of edit.pair ? Object.keys(edit.pair) : [id]) {
+      const timeline = timelines.get(key);
+      timeline[to].push(timeline[from].pop());
+      const undoing = from === 'past';
+      if (edit.kind === 'replace') design[key] = undoing ? edit.before : edit.after;
+      else if (undoing) design[key].pop();
+      else design[key].push(edit.pair?.[key] ?? edit.item);
+    }
+  }
+
+  return {
+    add, replace,
+    undo: id => move(id, 'past', 'future'),
+    redo: id => move(id, 'future', 'past'),
+    canUndo: id => available(id, 'past'),
+    canRedo: id => available(id, 'future'),
+    nextLayer: () => layer
+  };
+}

@@ -17,12 +17,13 @@
   "interaction": [
     "pointer",
     "touch",
-    "keyboard"
+    "keyboard",
+    "file-upload"
   ],
   "safety": {
-    "privacy": "Named creations are saved only in this browser on this device when Save a copy is pressed. No accounts, uploads, sharing, or network requests. Saved houses can be deleted.",
+    "privacy": "Named copies stay in this browser. Selected JSON house files are read locally. No accounts, uploads to a server, analytics or sharing.",
     "adultHelp": "An adult can help with 3D navigation and translating the sketch to a physical craft.",
-    "notes": "No timers, losing, sound, or automatic camera motion. Not a cutting template or baking guide."
+    "notes": "ZIP export reads only this workshop’s static files from the same site. HTML5 ZIP, PNG and JSON downloads omit save names. Only PNG includes the typed greeting. Snow and smoke pause offscreen. Reduced motion freezes weather and skips the optional assembly animation. No countdowns, losing or sound. Not a baking template."
   },
   "runtime": {
     "type": "static",

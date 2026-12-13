@@ -1,18 +1,201 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Gingerbread Workshop · Kidzone</title><link rel="stylesheet" href="./styles.css"></head>
-<body><header><a href="../../">← Kidzone</a><span>A LITTLE HOUSE, MADE BY YOU</span><h1>Gingerbread Workshop<span class="spark">✳</span></h1><p>Ice a wall. Add a little candy. Step into your creation.</p></header>
-<main><section class="studio" aria-labelledby="studio-title"><div class="section-heading"><div><span class="eyebrow">01 / THE DECORATING TABLE</span><h2 id="studio-title">Make it sweet</h2></div><span class="badge">2D</span></div>
-<label class="panel-label" for="panel">Your gingerbread piece</label><select id="panel"></select>
-<div class="tools" role="group" aria-label="Decoration tool"><button data-tool="icing" aria-pressed="true">〰 Icing</button><button data-tool="gumdrop" aria-pressed="false">● Gumdrop</button><button data-tool="mint" aria-pressed="false">◎ Peppermint</button></div>
-<div id="decoration-sizing"><label for="decoration-size">Decoration size <output id="decoration-size-value" for="decoration-size">100%</output></label><input id="decoration-size" type="range" min="50" max="200" step="25" value="100"><p class="hint">Choose a size before decorating. For icing, this changes the line thickness. Placed items keep their size.</p></div>
-<div class="palette" role="group" aria-label="Decoration color"></div>
-<div class="paper"><svg id="editor" tabindex="0" role="application" aria-label="Panel decorator. Arrow keys move the marker; Space places candy or icing. Drag to draw icing." viewBox="-20 -20 440 420"><defs><clipPath id="panel-clip"><path id="clip-shape"/></clipPath></defs><g id="art" clip-path="url(#panel-clip)"></g><g id="marker" pointer-events="none"><circle r="12" fill="none" stroke="#292b36" stroke-width="2" stroke-dasharray="3 3"/><path d="M-5 0H5M0-5V5" stroke="#292b36"/></g></svg></div>
-<p class="hint" id="edit-help">Choose Icing, then hold and drag on the gingerbread to draw. Use a finger on touchscreens. Tap to place candy. Keyboard: arrows + Space.</p><div class="actions"><button id="undo">↶ Undo</button><button id="clear">Clear this piece</button></div><p id="status" role="status" aria-live="polite"></p></section>
-<section class="preview" aria-labelledby="preview-title"><div class="section-heading"><div><span class="eyebrow">02 / YOUR LITTLE WORLD</span><h2 id="preview-title">Look around</h2></div><span class="badge">3D</span></div><div class="view-tools" role="group" aria-label="House view"><button id="outside" aria-pressed="true">Outside</button><button id="inside" aria-pressed="false">Step inside</button><button id="roof" aria-pressed="false">Lift roof</button></div>
-<div id="scene" tabindex="0" role="application" aria-label="3D house. Outside: drag or use arrows to rotate, plus and minus to zoom. Inside: arrows to step and turn."><p id="loading">Setting the little table…</p></div><div class="view-tools" id="navigation"><button id="turn-left" aria-label="Turn left">↶ Turn</button><button id="forward">Step forward</button><button id="backward">Step back</button><button id="turn-right" aria-label="Turn right">Turn ↷</button><button id="zoom-in" aria-label="Zoom in">＋</button><button id="zoom-out" aria-label="Zoom out">−</button></div><p class="hint" id="view-help">Drag to turn the house. Use + / − to look closer.</p><p id="view-status" role="status">Outside · roof on</p><div class="room-note"><span>ALREADY FEELS LIKE HOME</span><p>A cozy bed, a bedside table, and a little glowing lamp.</p></div><div class="saved-creations" aria-labelledby="saved-title"><h3 id="saved-title">Your saved creations</h3>
-<label for="creation-name">Creation name</label><input id="creation-name" type="text" maxlength="60" placeholder="My candy cottage" autocomplete="off">
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gingerbread Workshop · Kidzone</title>
+  <meta name="description" content="Pipe icing, add candy and watch your gingerbread house come together in 3D. Step inside or turn it into a postcard.">
+  <link rel="canonical" href="https://jose-m-hernandez.github.io/kidzone/projects/gingerbread-workshop/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Kidzone">
+  <meta property="og:title" content="Gingerbread Workshop">
+  <meta property="og:description" content="Pipe icing, add candy and watch your gingerbread house come together in 3D. Step inside or turn it into a postcard.">
+  <meta property="og:url" content="https://jose-m-hernandez.github.io/kidzone/projects/gingerbread-workshop/">
+  <meta property="og:image" content="https://jose-m-hernandez.github.io/kidzone/projects/gingerbread-workshop/preview.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A gingerbread cottage with pink gumdrops, peppermint roof tiles and white icing among snowy evergreens.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Gingerbread Workshop">
+  <meta name="twitter:description" content="Pipe icing, add candy and watch your gingerbread house come together in 3D. Step inside or turn it into a postcard.">
+  <meta name="twitter:image" content="https://jose-m-hernandez.github.io/kidzone/projects/gingerbread-workshop/preview.jpg">
+  <meta name="twitter:image:alt" content="A gingerbread cottage with pink gumdrops, peppermint roof tiles and white icing among snowy evergreens.">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<header>
+  <a href="../../">← Kidzone</a>
+  <h1>
+    <svg class="cookie" viewBox="0 0 48 48" aria-hidden="true">
+      <path d="M6 21 24 5l18 16v20H6Z" fill="#b56a36" stroke="#824226" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M3 21 24 3l21 18" fill="none" stroke="#a43742" stroke-linecap="round" stroke-width="5"/>
+      <path d="M7 23 24 9l17 14M17 40V30a7 7 0 0 1 14 0v10M7 36h9m16 0h9" stroke="#fff5d8" stroke-width="3" fill="none"/>
+      <circle cx="24" cy="17" r="3" fill="#ffe3a1"/>
+      <circle cx="12" cy="28" r="3" fill="#a0d5bf"/>
+      <circle cx="36" cy="28" r="3" fill="#a0d5bf"/>
+    </svg>
+    Gingerbread Workshop
+  </h1>
+  <button id="new-house">New house</button>
+</header>
+<main>
+<section id="house" class="preview" aria-labelledby="preview-title">
+  <div class="heading">
+    <h2 id="preview-title">Your little house</h2>
+    <select id="scenery" aria-label="Scenery">
+      <option value="woods">Snowy Woods</option>
+      <option value="beach">Peppermint Beach</option>
+      <option value="meadow">Candy Meadow</option>
+    </select>
+    <button id="explore" aria-expanded="false" aria-controls="scenery navigation room-palette house-tools">Explore</button>
+  </div>
+  <div class="view-tools" id="house-tools" role="group" aria-label="House view"><button id="outside" aria-pressed="true">Outside</button><button id="inside" aria-pressed="false">Step inside</button><button id="snow" aria-pressed="true">❄ Snow</button><button id="night" aria-pressed="false">☾ Night</button><button id="roof" aria-pressed="false">Lift roof</button></div>
+<div id="scene" tabindex="0" role="application" aria-label="3D house. Outside: drag or use arrows to rotate, plus and minus to zoom. Inside: arrows to step and turn."><p id="loading">Setting the little table…</p></div><div class="view-tools" id="navigation"><button id="turn-left" aria-label="Turn left">↶ Turn</button><button id="turn-right" aria-label="Turn right">Turn ↷</button><button id="forward">Step forward</button><button id="backward">Step back</button><button id="zoom-in" aria-label="Zoom in">＋</button><button id="zoom-out" aria-label="Zoom out">−</button></div><p class="hint" id="view-help">Drag to turn the house. Use + / − to look closer.</p><p id="view-status" role="status">Outside · roof on</p>
+  <div id="room-palette" class="room-palette" role="group" aria-label="Room colors" hidden>
+    <label>Quilt<select id="quilt-color"></select></label>
+    <label>Rug<select id="rug-color"></select></label>
+  </div>
+</section>
+
+
+<section id="decorate" class="studio" aria-labelledby="studio-title">
+  <div class="heading">
+    <h2 id="studio-title">Decorating table</h2>
+    <a href="#tools" id="active-tool"></a>
+  </div>
+  <div class="piece">
+    <label for="panel">Your gingerbread piece</label>
+    <select id="panel"></select>
+  </div>
+  <p id="first-action" class="first-action" role="status">Put a gumdrop over the door.</p>
+  <label id="link-pair" hidden><input type="checkbox" id="paired"> <span id="pair-label"></span></label>
+  <div class="paper"><svg id="editor" tabindex="0" role="application" aria-label="Panel decorator. Arrow keys move the marker; Space places candy or icing. Drag to draw icing." viewBox="-20 -20 440 420"><defs>
+    <radialGradient id="baked" cx="46%" cy="40%" r="70%">
+      <stop stop-color="#d89651"/><stop offset="1" stop-color="#9b5025"/>
+    </radialGradient>
+    <pattern id="crumbs" width="51" height="47" patternUnits="userSpaceOnUse">
+      <path d="M3 7h1m23 11h.5M11 34h1m30 5h.4" stroke="#753313" opacity=".26" stroke-width="2" stroke-linecap="round"/>
+      <path d="M19 4h1m24 13h1M3 24h.5m26 18h1" stroke="#ffdb9f" opacity=".42" stroke-width="2.5" stroke-linecap="round"/>
+    </pattern>
+    <clipPath id="panel-clip"><path id="clip-shape"/></clipPath></defs><g id="art" clip-path="url(#panel-clip)"></g><g id="stamp-preview" aria-hidden="true" pointer-events="none" opacity=".56" clip-path="url(#panel-clip)"></g><g id="marker" pointer-events="none"><circle r="12" fill="none" stroke="#292b36" stroke-width="2" stroke-dasharray="3 3"/><path d="M-5 0H5M0-5V5" stroke="#292b36"/></g></svg></div>
+  <div class="edit-bar">
+    <div class="actions"><button id="undo">↶ Undo</button><button id="redo" disabled>↷ Redo</button><button id="clear">Clear this piece</button>
+      <button id="mirror" hidden>Mirror to other roof</button></div>
+    <p class="hint" id="edit-help">Drag for icing or tap for candy. On a keyboard, use arrows and Space.</p>
+  </div>
+  <p id="status" role="status" aria-live="polite"></p>
+</section>
+
+<section class="supplies" aria-label="Decorating supplies">
+  <div id="tools" class="tools" role="group" aria-label="Decoration tool"></div>
+  <div class="settings">
+    <div>
+      <div class="label">Color <span id="color-name">Vanilla</span></div>
+      <div class="palette" role="group" aria-label="Decoration color"></div>
+    </div>
+    <div id="decoration-sizing">
+      <label for="decoration-size">Decoration size <output id="decoration-size-value" for="decoration-size">100%</output></label>
+      <input id="decoration-size" type="range" min="50" max="200" step="25" value="100">
+    </div>
+    <p class="hint" id="tool-hint" aria-live="polite"></p>
+  </div>
+</section>
+<section class="keepsakes" aria-labelledby="keep-title">
+  <h2 id="keep-title">Take it home</h2>
+  <div class="actions">
+    <button id="reveal" disabled>Watch it come together</button>
+    <button id="download-file">Download editable house file</button>
+    <button id="open-file">Open house file</button>
+    <input type="file" id="house-file" accept=".json,application/json" hidden>
+  </div>
+  <p class="hint">Watch your house assemble, then save a PNG postcard, a view-only HTML5 ZIP or an editable JSON house file.</p>
+  <p id="file-status" role="status"></p>
+</section>
+<section class="saved-creations" aria-labelledby="saved-title">
+  <h2 id="saved-title">Your saved creations</h2>
+  <div class="save-row">
+    <div>
+<label for="creation-name">Creation name</label><input id="creation-name" type="text" maxlength="60" placeholder="My candy cottage" autocomplete="off"></div>
 <button id="save-creation">Save a copy</button>
-<label for="saved-creation">Saved houses</label><select id="saved-creation"></select>
+  </div>
+  <div class="save-row">
+    <div><label for="saved-creation">Saved houses</label><select id="saved-creation"></select></div>
 <div class="actions"><button id="load-creation">Open saved house</button><button id="delete-creation">Delete saved house</button></div>
-<p class="hint">Saved only in this browser on this device. Save a copy before opening another house to keep your current changes. Clearing browser data removes saved houses.</p><p id="save-status" role="status" aria-live="polite"></p></div></section>
-</main><footer>Made for imagining, then making. Save a copy to keep your design in this browser. Unsaved changes reset on reload. <strong>Decorations are a sketch, not a cutting or baking template.</strong></footer><script type="module" src="./app.js"></script></body></html>
+  </div>
+  <p class="hint">Save a copy before reloading. Houses stay in this browser on this device. Clearing browser data removes them.</p><p id="save-status" role="status" aria-live="polite"></p>
+</section>
+</main>
+<dialog id="unsaved" aria-labelledby="unsaved-title">
+  <h2 id="unsaved-title">Keep your changes?</h2>
+  <p>Save a copy in this browser before switching houses.</p>
+  <div class="actions">
+    <button id="keep-copy">Save a copy</button>
+    <button id="discard">Discard</button>
+    <button id="stay" autofocus>Cancel</button>
+  </div>
+  <p id="recovery-status" role="status"></p>
+  <button id="recover-file">Download editable house file</button>
+</dialog>
+<dialog id="welcome" aria-labelledby="welcome-title">
+  <h2 id="welcome-title">Choose your house</h2>
+  <p>Choose a shape. Start from scratch or add icing and candy.</p>
+  <div id="models"></div>
+  <label><input type="checkbox" id="starter"> Start with icing and candy</label>
+  <div class="actions">
+    <select id="browse-saves" aria-label="Open a saved house"></select>
+    <button id="browse-file">Open a file</button>
+    <button id="back-to-house" hidden>Cancel</button>
+  </div>
+  <p role="status" id="welcome-note"></p>
+</dialog>
+<dialog id="open-dialog" aria-labelledby="open-title" aria-describedby="open-note">
+  <h2 id="open-title">Open house</h2>
+  <p id="open-summary"></p>
+  <svg id="open-preview" aria-hidden="true"></svg>
+  <p id="open-note"></p>
+  <div class="actions">
+    <button id="cancel-open" autofocus>Cancel</button>
+    <button id="confirm-open">Open house</button>
+  </div>
+</dialog>
+<dialog id="show" aria-labelledby="show-title">
+  <h2 id="show-title" role="status">Building your house…</h2>
+  <div id="stage"></div>
+  <div id="postcard" hidden>
+    <div id="picture-preview"></div>
+    <label for="greeting">Your greeting</label>
+    <input id="greeting" maxlength="48" value="My gingerbread house" autocomplete="off">
+    <p class="hint" id="picture-note"></p>
+    <div class="actions">
+      <button id="download-picture">Download PNG</button>
+      <button id="zip">HTML5 viewer ZIP</button>
+      <button id="save-file">Save house file</button>
+    </div>
+    <p id="export-status" role="status"></p>
+  </div>
+  <div class="actions">
+    <button id="skip">Skip to the end</button>
+    <button id="snapshot" hidden>
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <path d="M3 7h4l2-3h6l2 3h4a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1Z"/>
+        <circle cx="12" cy="13" r="4"/>
+      </svg>
+      Take a picture
+    </button>
+    <button id="finish-show" autofocus>Back to decorating</button>
+  </div>
+</dialog>
+<dialog id="mirror-dialog" aria-labelledby="mirror-title" aria-describedby="mirror-note">
+  <h2 id="mirror-title">Mirror to other roof</h2>
+  <p id="mirror-note"></p>
+  <div class="roof-samples">
+    <figure><figcaption>Now</figcaption><svg id="roof-before" aria-hidden="true"></svg></figure>
+    <figure><figcaption>After</figcaption><svg id="roof-after" aria-hidden="true"></svg></figure>
+  </div>
+  <div class="actions">
+    <button id="cancel-mirror" autofocus>Cancel</button>
+    <button id="apply-mirror">Copy decorations</button>
+  </div>
+</dialog>
+<footer>Decorations are a sketch, not a cutting or baking template.</footer><script type="module" src="./app.js"></script></body></html>

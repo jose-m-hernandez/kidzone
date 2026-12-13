@@ -11,23 +11,44 @@ an assembled 3D house. The room includes a bed, bedside table, and lamp.
 Serve the repository with `node server.mjs` and open
 `/projects/gingerbread-workshop/`. No build step or runtime network access.
 
-Pick a panel, tool, and color. Gumdrops have a still, sparkly sugar coating in the flat and 3D views.
+Fresh visits start directly on a blank Cottage front wall with a gumdrop selected and “Put a gumdrop over the door.” shown. The prompt disappears after the first decoration. Use **New house** for another shape or starter. Pick a panel, tool, and color. Switching pieces turns the house toward
+that piece. Selecting the floor lifts the roof and looks down into the room.
+Selecting a wall or roof puts the roof back. Drawing leaves the camera alone. Gumdrops have a still, sparkly sugar coating in the flat and 3D views.
 Lollipops have six rainbow spiral ribbons with thin vanilla seams. Candy canes, chocolates, candy corn, and
 sugar stars have their own fixed colors; the palette colors gingerbread people, icing, gumdrops,
 peppermints, and frosting-window frames.
 
 Hold and drag to draw icing with a mouse, pen, or finger; tap to place candy.
+Hover with a mouse or move the keyboard marker to preview a stamp at its
+chosen size. Click or press Space to place it. Touch places it in one tap.
 Icing appears on the 3D house as you draw. You can start a drag on the paper
 and move onto the piece; leaving and re-entering starts a new icing segment.
 Use Decoration size (50–200%) before placing any candy or window. For icing,
 it adjusts line thickness. Each placed decoration keeps its own size in 2D and 3D. New decorations
 layer over earlier decorations, including over thicker candy. Undo reveals
 the previous layer. Walls still hide decorations on the far side of the house.
-Undo and clear apply only to the current panel. With the panel focused,
-arrows move a marker and Space/Enter place a decoration. Outside, drag or use
+Undo and clear apply only to the current panel. Redo restores the latest undone decoration or clear for that panel; a new edit in the panel clears redo. Use the visible buttons or keep the piece focused for Space/Enter placement. Outside, drag or use
 arrows to orbit; +/− zoom. Inside, drag to look, use left/right to turn and
 up/down to step. All navigation also has visible buttons. Walls and furniture
 block walking. Lift the roof to inspect the room from above.
+
+Tap a visible wall, roof or decoration in the outside view to select its piece.
+On a phone, choose **Explore** for the larger view and room controls.
+Tap the active tool name to reach the tray.
+
+On a decorated roof, choose Mirror to other roof to compare the other
+slope now and after copying. Candy canes turn around and icing follows
+the reflected path. Cancel keeps both pieces unchanged. Confirming replaces
+the other slope and selects it so Undo restores its previous design.
+
+**Watch it come together** traces icing in the direction you drew it as
+the pieces land in puffs of powdered sugar. The camera holds the final scene until you choose **Take a picture** for a 1600 × 1200 postcard or return to decorating.
+Save the PNG with your greeting, a view-only HTML5 ZIP, or one editable JSON house file. Without WebGL the postcard shows
+the selected flat piece. Closing the card restores your original view.
+
+Before switching houses, save your changes, discard them or cancel.
+**Download editable house file** also works directly from the table if browser
+storage is full. Check the download before discarding your edits.
 
 Use Save a copy to keep up to 20 named designs in this browser on this device.
 Open saved house restores a copy; save again to keep edits as a new version.
@@ -35,16 +56,27 @@ Delete saved house removes that saved copy without changing the current design.
 Saved-house lists stay in sync between tabs; saving or deleting rereads the
 latest stored list so it does not overwrite another tab’s copies.
 Unsaved changes reset on reload. Browser data clearing or private browsing can
-remove saves; there is no sync, export, printing, audio, upload, analytics, or sharing. The house is a visual
+remove saves; there is no sync, printing, audio, upload, analytics, or sharing. The house is a visual
 sketch, not a measured cutting template. Windows and doors are painted
 features; use Step inside to enter. Panels have no modeled material thickness.
-Camera changes are immediate, with no auto-motion or inertia; only invalidated
-frames render, and rendering pauses while hidden, including reduced-motion use.
+Use **Snow** to turn falling snow on or off. The snow-covered cookie path
+stays in place. The chimney travels with the right roof and smoke rises once
+it lands. Weather freezes with reduced motion and pauses when the scene or
+tab is hidden. The procedural weather and chimney are original MIT artwork.
+Cookie surfaces use a shared procedural grayscale bump texture for subtle crumbs and baked depth; no external texture assets are loaded.
 
 ## Implementation
 
-- `saves.js`: versioned browser storage, schema validation, and safe error handling.
-- `model.js`: panel shapes, decorations, undo, and bounded interior steps.
+Start with the [house format and taxonomy](../../plans/gingerbread-house-format.md).
+Follow a tool ID from its button into a panel array, then into a saved copy.
+
+- `tools.js`: tool IDs, labels, stroke or stamp kinds, and color behavior.
+- `design.js`: checks a single house using panel geometry and the tool catalog.
+  It needs no browser, storage key or library version.
+- `saves.js`: checks copy names and IDs, then asks `design.js` to check each
+  house before reading or replacing the browser library.
+- `model.js`: panel shapes, decorations and bounded interior steps.
+- `history.js`: one undo and redo timeline per piece, with shared layer numbers.
 - `candy.js`: original candy artwork shared by the editor and 3D geometry.
 - `app.js`: SVG editing, input ownership, and DOM status.
 - `view.js`: Three.js rendering and camera navigation. One pending render frame;
@@ -78,6 +110,37 @@ node node_modules/@playwright/test/cli.js test tests/gingerbread-workshop.spec.m
 ```
 
 Browser coverage: desktop Chromium and a 390px Chromium phone emulation,
-including touch candy placement, icing, keyboard placement/navigation, undo,
+including touch candy placement, icing, keyboard placement/navigation, undo/redo,
 panel isolation, roof controls, interior steps, reduced motion, console errors,
 and absence of external requests. Real phones and Safari are not yet tested.
+
+Use **Save house file** to take one design to another device. **Open house file** previews it before replacing the working copy. Browser saves stay separate.
+
+## Scenery
+
+Choose Snowy Woods, Peppermint Beach or Candy Meadow above the preview.
+The beach and meadow in `landscapes.js` are original procedural MIT artwork.
+The postcard and HTML5 viewer keep the chosen scene. Snowfall is available
+in Snowy Woods. The editable JSON file stores the house and furnishings.
+
+The snow, shadows, hills, sky and evergreens in `scenery.js` are original
+procedural art under the repository MIT license. The editor and postcard
+share one landscape. The offline viewer includes the scenery module, so the
+house file only needs to carry the kit and decorations.
+
+Choose **Night** to see moonlight and a lit room. The built-in side windows
+and frosting windows placed on walls let you see through the cookie from
+either side. Roof and floor stamps remain decorative. Lighting is part of
+the preview and postcard, and does not change the saved house.
+
+**Watch it come together** plays a short assembly of your seven decorated
+pieces. Skip to the end, or return to the same view at any time. With
+reduced motion enabled, the finished house appears immediately.
+
+The **New house** chooser offers Peppermint Cottage, Starry Cabin, and Maple Lodge. Each can start blank or with editable icing and candy. Step inside or lift the roof to change the quilt and rug colors.
+
+Use the Quilt and Rug selectors to match the room colors. Choices remain temporary in the camera view, but are included with browser copies and portable house files.
+
+## Link preview
+
+`preview.jpg` is an original 1200 × 630 render of the decorated Peppermint Cottage starter in Snowy Woods, captured at the end of assembly with the workshop renderer. It uses the project license in [KIDZONE-LICENSE.txt](KIDZONE-LICENSE.txt). The static image contains no saved artwork or greeting.
