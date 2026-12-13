@@ -111,3 +111,8 @@ The snow, shadows, hills, sky and evergreens in `winter.js` are original
 procedural art under the repository MIT license. The editor and postcard
 share one landscape. The HTML5 ZIP includes the scenery module, so the
 house file only needs to carry the kit and decorations.
+
+Choose **Night** to see moonlight and a lit room. The built-in side windows
+and frosting windows placed on walls let you see through the cookie from
+either side. Roof and floor stamps remain decorative. Lighting is part of
+the preview and postcard, and does not change the saved house.

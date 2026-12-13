@@ -312,3 +312,17 @@ test('A-frame links walls and roof independently and keeps existing art', async 
   await page.locator('#back-to-house').click();
   await expect(page.locator('#status')).toContainText('4 on your house');
 });
+
+test('night lighting stays active while exploring a decorated house', async ({page}) => {
+  await page.goto('/projects/gingerbread-workshop/');
+  await page.locator('#starter').check();
+  await page.locator('[data-kit="cottage-7"]').click();
+  const night = page.locator('#night');
+  await night.click();
+  await page.locator('#inside').click();
+  await expect(page.locator('#view-status')).toContainText('Inside');
+  await expect(night).toHaveAttribute('aria-pressed', 'true');
+  await page.locator('#outside').click();
+  await night.click();
+  await expect(night).toHaveAttribute('aria-pressed', 'false');
+});

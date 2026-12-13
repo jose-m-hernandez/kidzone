@@ -578,6 +578,11 @@ try{
  const {createView}=await import('./view.js');
  view=createView($('scene'),({mode,lifted,text})=>{$('view-status').textContent=text;$('outside').setAttribute('aria-pressed',String(mode==='outside'));$('inside').setAttribute('aria-pressed',String(mode==='inside'));$('roof').setAttribute('aria-pressed',String(lifted));$('roof').textContent=lifted?'Put roof back':'Lift roof';$('zoom-in').disabled=$('zoom-out').disabled=mode==='inside';$('view-help').textContent=mode==='inside'?'Drag to look. Step with buttons or ↑ / ↓; turn with ← / →. Furniture and walls keep you inside.':'Drag to turn the house. Use + / − to look closer. Arrow keys also work.';});
  view.setModel(kit);
+ $('night').onclick = () => {
+   const night = $('night').getAttribute('aria-pressed') !== 'true';
+   $('night').setAttribute('aria-pressed', String(night));
+   view.setNight(night);
+ };
  if (selected !== panels[0]) view.facePanel(selected.id);
  for(const id of ['outside','inside','roof','turn-left','turn-right','forward','backward','zoom-in','zoom-out'])$(id).onclick=()=>view.action(id);render();
 }catch(error){$('scene').replaceChildren(Object.assign(document.createElement('p'),{textContent:'The 3D view needs WebGL. You can still decorate the flat pieces here. Try another browser for the house preview.'}));for(const b of document.querySelectorAll('.view-tools button'))b.disabled=true;$('view-status').textContent='3D preview unavailable';}

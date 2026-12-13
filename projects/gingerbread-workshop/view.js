@@ -1,10 +1,11 @@
+import {windowLayer} from './windows.js';
 import {createWinter} from './winter.js';
 import {candyParts} from './candy.js';
 import * as THREE from './vendor/three.module.js';
 import {panelLayout,panels,models,moveInside,decorationScale} from './model.js';
 export function createView(host,report){
  const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setClearColor('#e8ede6');renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1;host.replaceChildren(renderer.domElement);
- const scene=new THREE.Scene(), camera=new THREE.PerspectiveCamera(48,1,.05,100);scene.add(new THREE.HemisphereLight(0xfff4d9,0x8e9d95,2.4));const sun=new THREE.DirectionalLight(0xffe5c5,3);sun.position.set(3,7,5);scene.add(sun);
+ const scene=new THREE.Scene(), camera=new THREE.PerspectiveCamera(48,1,.05,100);const skyLight=new THREE.HemisphereLight(0xfff4d9,0x8e9d95,2.4);scene.add(skyLight);const sun=new THREE.DirectionalLight(0xffe5c5,3);sun.position.set(3,7,5);scene.add(sun);
  const winter = createWinter(scene);
  function paint(lens) {
   winter.frame(lens);
@@ -78,9 +79,28 @@ export function createView(host,report){
  box(house,1.15,.34,1.9,'#784b3c',-.1,.3,.2);box(house,1.15,.22,1.85,'#fff1cf',-.1,.57,.2);box(house,1.18,.12,1.05,'#739b91',-.1,.72,.55);box(house,.8,.17,.4,'#fff7e3',-.1,.76,-.4);box(house,1.25,.85,.12,'#935e48',-.1,.6,-.78);
  box(house,.65,.12,.65,'#af744b',-1.3,.72,-.5);for(const x of [-1.55,-1.05])for(const z of [-.75,-.25])box(house,.07,.68,.07,'#935e48',x,.34,z);
  const stem=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,.43,12),cream);stem.position.set(-1.3,1,-.5);house.add(stem);const shade=new THREE.Mesh(new THREE.ConeGeometry(.27,.35,24,1,true),material('#ffe2a1'));shade.position.set(-1.3,1.33,-.5);house.add(shade);const glow=new THREE.PointLight('#ffd68c',2,3);glow.position.set(-1.3,1.2,-.5);house.add(glow);
+ let night = false;
+ const room = new THREE.PointLight('#ffb456', 0, 6);
+ room.position.set(.15, 1.45, .25);
+ house.add(room);
+ function setNight(value) {
+  night = value;
+  winter.light(night);
+  skyLight.color.set(night ? '#91adff' : '#fff4d9');
+  skyLight.groundColor.set(night ? '#615785' : '#8e9d95');
+  skyLight.intensity = night ? .85 : 2.4;
+  sun.color.set(night ? '#b9ceff' : '#ffe5c5');
+  sun.intensity = night ? 1.15 : 3;
+  room.intensity = night ? 13 : 0;
+  glow.intensity = night ? 4 : 2;
+  shade.material.emissive.set(night ? '#ffad42' : '#000000');
+  for (const surface of Object.values(specs)) surface.windows?.light(night);
+  invalidate();
+ }
  function setModel(profile) {
  const {wall, rise} = models.find(model => model.id === profile);
  const peak = wall + rise;
+ for (const surface of Object.values(specs ?? {})) surface.windows?.dispose();
  // Only the cookie shell changes. Keep the camera, furniture and event
  // listeners alive, and release the old panel textures before rebuilding.
  for (const group of [shell, roof]) {
@@ -127,6 +147,10 @@ export function createView(host,report){
   for(let i=0;i<pos.count;i++){let x=pos.getX(i),y=pos.getY(i);const p=s.point(x,1-y);pos.setXYZ(i,p.x,p.y,p.z);uv.setXY(i,x,y);}geometry.computeVertexNormals();
   const canvas=document.createElement('canvas');canvas.width=512;canvas.height=512;bakePanel(id, outline, canvas);const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;
   const m=new THREE.Mesh(geometry,new THREE.MeshStandardMaterial({map:texture,side:THREE.DoubleSide,roughness:1}));(s.roof?roof:shell).add(m);
+  if (!s.roof && id !== 'floor') {
+   s.windows = windowLayer(m, panels.find(panel => panel.id === id), profile);
+   s.windows.light(night);
+  }
   if (s.roof) {
    // The two sloping ends and the eave lift with this half of the roof.
    for (const x of [0, 1]) pipe(roof, s.point(x, 0), s.point(x, 1));
@@ -150,6 +174,7 @@ export function createView(host,report){
   for(const old of [...decorations.children]){decorations.remove(old);old.traverse(child=>{child.geometry?.dispose();child.material?.dispose();});}
   for(const p of panels){
    const s = specs[p.id];
+   s.windows?.update(design[p.id]);
    for(const item of design[p.id]){
     // Decoration visibility follows its panel when the roof is lifted.
     let mesh;const size=decorationScale(item);
@@ -242,5 +267,5 @@ export function createView(host,report){
  host.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;if(mode==='outside'){yaw-=dx*.008;pitch=THREE.MathUtils.clamp(pitch+dy*.005,.12,1.2);}else{insideYaw-=dx*.006;insidePitch=THREE.MathUtils.clamp(insidePitch-dy*.005,-.7,.7);}invalidate();});
  const release=()=>{drag=null;};for(const event of ['pointerup','pointercancel','lostpointercapture','blur'])host.addEventListener(event,release);window.addEventListener('blur',release);
  host.addEventListener('keydown',e=>{const map={ArrowLeft:'turn-left',ArrowRight:'turn-right',ArrowUp:'forward',ArrowDown:'backward','+':'zoom-in','=':'zoom-in','-':'zoom-out'};if(map[e.key]){e.preventDefault();action(map[e.key]);}});
- const observer=new ResizeObserver(invalidate);observer.observe(host);document.addEventListener('visibilitychange',()=>{release();if(document.hidden){cancelAnimationFrame(frame);frame=0;}else invalidate();});status();return {home,setModel,update,action,facePanel,capture};
+ const observer=new ResizeObserver(invalidate);observer.observe(host);document.addEventListener('visibilitychange',()=>{release();if(document.hidden){cancelAnimationFrame(frame);frame=0;}else invalidate();});status();return {setNight,home,setModel,update,action,facePanel,capture};
 }

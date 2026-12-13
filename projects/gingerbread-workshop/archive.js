@@ -49,7 +49,7 @@ export const paths = [
   'index.html', 'styles.css', 'KIDZONE-LICENSE.txt', 'vendor/THREE-LICENSE.txt',
   'tools.js', 'model.js', 'candy.js', 'design.js', 'history.js', 'saves.js',
   'starters.js', 'keepsakes.js', 'house-file.js', 'archive.js',
-  'vendor/three.core.js', 'vendor/three.module.js', 'winter.js', 'view.js', 'app.js'
+  'vendor/three.core.js', 'vendor/three.module.js', 'winter.js', 'windows.js', 'view.js', 'app.js'
 ];
 
 async function loadAssets() {
