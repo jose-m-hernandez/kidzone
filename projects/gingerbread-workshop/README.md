@@ -19,6 +19,8 @@ sugar stars have their own fixed colors; the palette colors gingerbread people, 
 peppermints, and frosting-window frames.
 
 Hold and drag to draw icing with a mouse, pen, or finger; tap to place candy.
+Hover with a mouse or move the keyboard marker to preview a stamp at its
+chosen size. Click or press Space to place it. Touch places it in one tap.
 Icing appears on the 3D house as you draw. You can start a drag on the paper
 and move onto the piece; leaving and re-entering starts a new icing segment.
 Use Decoration size (50–200%) before placing any candy or window. For icing,

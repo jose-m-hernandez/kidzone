@@ -209,3 +209,17 @@ test('changing pieces reveals the floor and restores the roof without fighting m
   await page.locator('#editor').press('Space');
   await expect(view).toHaveText('Outside · roof lifted');
 });
+
+test('a keyboard stamp preview stays out of the house until placement', async ({page}) => {
+  await page.goto('/projects/gingerbread-workshop/');
+  await page.getByRole('button', {name: /Sugar star$/}).click();
+  const editor = page.locator('#editor');
+  const ghost = editor.locator('#stamp-preview polygon');
+  await editor.press('ArrowRight');
+  await expect(ghost).toBeVisible();
+  await expect(page.locator('#undo')).toBeDisabled();
+  await expect(editor.locator('[data-candy]')).toHaveCount(0);
+  await editor.press('Space');
+  await expect(ghost).toHaveCount(0);
+  await expect(editor.locator('[data-candy="star"]')).toHaveCount(1);
+});

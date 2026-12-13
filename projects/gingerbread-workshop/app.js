@@ -62,6 +62,7 @@ for (const [name, value] of colors) {
   swatch.style.setProperty('--swatch', value);
   swatch.onclick = () => {
     release();
+    hidePreview();
     color = value;
     $('color-name').textContent = name;
     for (const button of palette.children) {
@@ -90,7 +91,42 @@ function showToolHint() {
 showToolHint();
 
 function element(tag,attributes){const el=document.createElementNS(svgNS,tag);for(const [key,value]of Object.entries(attributes))el.setAttribute(key,value);return el;}
+function drawStamp(parent, item) {
+  const parts = candyParts(item.tool, item.color);
+  if(parts.length){const [x,y]=item.points[0],group=element('g',{transform:`translate(${x} ${y}) scale(${decorationScale(item)})`,'data-candy':item.tool});for(const part of parts)group.append(element('polygon',{points:part.points.map(pt=>pt.join(',')).join(' '),fill:part.color}));parent.append(group);}
+  else {const [x,y]=item.points[0];const stamp=element('g',{transform:`translate(${x} ${y}) scale(${decorationScale(item)}) translate(${-x} ${-y})`,'data-candy':item.tool});parent.append(stamp);stamp.append(element('circle',{cx:x,cy:y,r:11,fill:item.color,stroke:'#fff6dc','stroke-width':item.tool==='mint'?4:1}));if(item.tool==='mint')stamp.append(element('path',{d:`M${x-6} ${y}h12M${x} ${y-6}v12`,stroke:'#fff3d5','stroke-width':3}));else {
+   stamp.append(element('circle',{cx:x-3,cy:y-4,r:3,fill:'#ffffff70'}));
+   const sugar=element('g',{'data-sparkles':'gumdrop','pointer-events':'none'});
+   for(const [dx,dy] of [[-6,2],[2,5],[6,-2],[-1,-7]])sugar.append(element('circle',{cx:x+dx,cy:y+dy,r:.8,fill:'#fffdf1'}));
+   for(const [dx,dy,r] of [[-4,-4,3],[5,3,2.5]])sugar.append(element('path',{d:`M${x+dx-r} ${y+dy}l${r*.7} ${-r*.3}l${r*.3} ${-r*.7}l${r*.3} ${r*.7}l${r*.7} ${r*.3}l${-r*.7} ${r*.3}l${-r*.3} ${r*.7}l${-r*.3} ${-r*.7}Z`,fill:'#ffffff'}));
+   stamp.append(sugar);
+  }}
+}
+
+// A preview lives outside the saved artwork. Moving it changes one SVG
+// transform and never asks the 3D renderer to rebuild the house.
+const preview = $('stamp-preview');
+function hidePreview() {
+  preview.replaceChildren();
+}
+function previewAt([x, y]) {
+  if (tool === 'icing' || !contains(selected, x, y)) {
+    hidePreview();
+    return;
+  }
+  if (!preview.firstChild) {
+    const ghost = element('g', {});
+    drawStamp(ghost, {tool, color, size: decorationSize, points: [[0, 0]]});
+    // Only placed stamps count as decorations in the editor.
+    ghost.firstChild.removeAttribute('data-candy');
+    ghost.querySelector('[data-sparkles]')?.removeAttribute('data-sparkles');
+    preview.append(ghost);
+  }
+  preview.firstChild.setAttribute('transform', `translate(${x} ${y})`);
+}
+
 function render(){
+ hidePreview();
  $('decoration-size-value').textContent=`${Math.round(decorationSize*100)}%`;
  const p=selected;const path=p.gable?`M0 120L200 0L400 120V380H0Z`:`M0 0H${p.w}V${p.h}H0Z`;$('clip-shape').setAttribute('d',path);$('editor').setAttribute('viewBox',`-20 -20 ${p.w+40} ${p.h+40}`);$('art').replaceChildren(
    element('path',{d:path,fill:'url(#baked)',stroke:'#824020','stroke-width':12,'stroke-opacity':.45}),
@@ -100,14 +136,7 @@ function render(){
  if(p.id==='left'||p.id==='right'){$('art').append(element('rect',{x:141,y:61,width:118,height:86,fill:'#a8c7ba',stroke:'#fff3d5','stroke-width':7}),element('path',{d:'M200 61V147M141 104H259',stroke:'#fff3d5','stroke-width':6}));}
  for(const item of [...design[p.id],...(stroke?[stroke]:[])]){
   if(item.tool==='icing'){$('art').append(element('polyline',{points:item.points.map(pt=>pt.join(',')).join(' '),fill:'none',stroke:item.color,'stroke-width':7*decorationScale(item),'stroke-linecap':'round','stroke-linejoin':'round'}));if(item.points.length===1)$('art').append(element('circle',{cx:item.points[0][0],cy:item.points[0][1],r:3.5*decorationScale(item),fill:item.color}));}
-  else if(candyParts(item.tool,item.color).length){const [x,y]=item.points[0],group=element('g',{transform:`translate(${x} ${y}) scale(${decorationScale(item)})`,'data-candy':item.tool});for(const part of candyParts(item.tool,item.color))group.append(element('polygon',{points:part.points.map(pt=>pt.join(',')).join(' '),fill:part.color}));$('art').append(group);}
-  else {const [x,y]=item.points[0];const stamp=element('g',{transform:`translate(${x} ${y}) scale(${decorationScale(item)}) translate(${-x} ${-y})`,'data-candy':item.tool});$('art').append(stamp);stamp.append(element('circle',{cx:x,cy:y,r:11,fill:item.color,stroke:'#fff6dc','stroke-width':item.tool==='mint'?4:1}));if(item.tool==='mint')stamp.append(element('path',{d:`M${x-6} ${y}h12M${x} ${y-6}v12`,stroke:'#fff3d5','stroke-width':3}));else {
-   stamp.append(element('circle',{cx:x-3,cy:y-4,r:3,fill:'#ffffff70'}));
-   const sugar=element('g',{'data-sparkles':'gumdrop','pointer-events':'none'});
-   for(const [dx,dy] of [[-6,2],[2,5],[6,-2],[-1,-7]])sugar.append(element('circle',{cx:x+dx,cy:y+dy,r:.8,fill:'#fffdf1'}));
-   for(const [dx,dy,r] of [[-4,-4,3],[5,3,2.5]])sugar.append(element('path',{d:`M${x+dx-r} ${y+dy}l${r*.7} ${-r*.3}l${r*.3} ${-r*.7}l${r*.3} ${r*.7}l${r*.7} ${r*.3}l${-r*.7} ${r*.3}l${-r*.3} ${r*.7}l${-r*.3} ${-r*.7}Z`,fill:'#ffffff'}));
-   stamp.append(sugar);
-  }}
+  else drawStamp($('art'), item);
  }
  $('marker').setAttribute('transform',`translate(${cursor.join(' ')})`);
  $('undo').disabled=!undoStack[p.id]?.length;
@@ -169,6 +198,7 @@ function drawAt(pt){
 $('editor').addEventListener('pointerdown',e=>{
  if(e.button!==0||pointer!==null)return;
  e.preventDefault();
+ hidePreview();
  finishStroke();
  $('editor').focus({preventScroll:true});
  pointer=e.pointerId;
@@ -182,12 +212,18 @@ $('editor').addEventListener('pointerdown',e=>{
  }
 });
 $('editor').addEventListener('pointermove',e=>{
+ if (pointer === null && e.pointerType !== 'touch' && !e.buttons && tool !== 'icing') {
+  previewAt(point(e));
+  return;
+ }
  if(pointer!==e.pointerId||tool!=='icing')return;
  e.preventDefault();
  const samples=e.getCoalescedEvents?.()??[];
  for(const sample of samples.length?samples:[e])drawAt(point(sample));
 });
+$('editor').addEventListener('pointerleave', hidePreview);
 function release(){
+ hidePreview();
  const id=pointer;
  pointer=null;
  finishStroke();
@@ -202,7 +238,7 @@ for(const event of ['pointercancel','lostpointercapture'])$('editor').addEventLi
 $('editor').addEventListener('blur',release);
 window.addEventListener('blur',release);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)release();});
-$('editor').addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown',' ','Enter'].includes(e.key)){e.preventDefault();finishStroke();if(e.key===' '||e.key==='Enter'){if(addDecoration(design,selected.id,{tool,color,size:decorationSize,points:[[...cursor]]}))pushHistory(selected.id,{kind:'add',item:structuredClone(design[selected.id].at(-1))});}else{const next=[cursor[0]+(e.key==='ArrowLeft'?-10:e.key==='ArrowRight'?10:0),cursor[1]+(e.key==='ArrowUp'?-10:e.key==='ArrowDown'?10:0)];if(contains(selected,...next))cursor=next;}render();}});
+$('editor').addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown',' ','Enter'].includes(e.key)){e.preventDefault();finishStroke();if(e.key===' '||e.key==='Enter'){if(addDecoration(design,selected.id,{tool,color,size:decorationSize,points:[[...cursor]]}))pushHistory(selected.id,{kind:'add',item:structuredClone(design[selected.id].at(-1))});}else{const next=[cursor[0]+(e.key==='ArrowLeft'?-10:e.key==='ArrowRight'?10:0),cursor[1]+(e.key==='ArrowUp'?-10:e.key==='ArrowDown'?10:0)];if(contains(selected,...next))cursor=next;}render();if(e.key.startsWith('Arrow'))previewAt(cursor);}});
 let creations=[],storage=null,kept=JSON.stringify(design);
 function showCreations(preferred){
  $('saved-creation').replaceChildren(...(creations.length?creations.map(entry=>{const option=document.createElement('option');option.value=entry.id;option.textContent=entry.name;return option;}):[Object.assign(document.createElement('option'),{textContent:'No saved houses yet',value:''})]));
