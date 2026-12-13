@@ -89,3 +89,27 @@ export function partner(id) {
   if (id === 'right') return 'left';
   return oppositeRoof(id);
 }
+
+// Files keep the original panel coordinates. On screen, 100 drawing units
+// equal one 3D unit in BOTH directions, so a circle stays round. A gable
+// needs two scales because the wall and the triangle meet at the eaves.
+export function panelLayout(panel, kit) {
+  const {wall, rise} = models.find(model => model.id === kit);
+  const eave = rise * 100;
+  const height = panel.gable ? eave + wall * 100
+    : oppositeRoof(panel.id) ? Math.hypot(220, 110 * rise)
+    : panel.id === 'floor' ? panel.h : wall * 100;
+
+  function project(y) {
+    if (!panel.gable) return y * height / panel.h;
+    return y <= 120 ? y * eave / 120 : eave + (y - 120) * wall * 100 / 260;
+  }
+  function unproject(y) {
+    if (!panel.gable) return y * panel.h / height;
+    return y <= eave ? y * 120 / eave : 120 + (y - eave) * 260 / (wall * 100);
+  }
+  const path = panel.gable
+    ? `M0 ${eave}L200 0L400 ${eave}V${height}H0Z`
+    : `M0 0H${panel.w}V${height}H0Z`;
+  return {height, project, unproject, path};
+}

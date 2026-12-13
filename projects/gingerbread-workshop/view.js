@@ -1,7 +1,7 @@
 import {createWinter} from './winter.js';
 import {candyParts} from './candy.js';
 import * as THREE from './vendor/three.module.js';
-import {models,moveInside,decorationScale} from './model.js';
+import {panelLayout,panels,models,moveInside,decorationScale} from './model.js';
 export function createView(host,report){
  const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setClearColor('#e8ede6');renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1;host.replaceChildren(renderer.domElement);
  const scene=new THREE.Scene(), camera=new THREE.PerspectiveCamera(48,1,.05,100);scene.add(new THREE.HemisphereLight(0xfff4d9,0x8e9d95,2.4));const sun=new THREE.DirectionalLight(0xffe5c5,3);sun.position.set(3,7,5);scene.add(sun);
@@ -78,8 +78,8 @@ export function createView(host,report){
  box(house,1.15,.34,1.9,'#784b3c',-.1,.3,.2);box(house,1.15,.22,1.85,'#fff1cf',-.1,.57,.2);box(house,1.18,.12,1.05,'#739b91',-.1,.72,.55);box(house,.8,.17,.4,'#fff7e3',-.1,.76,-.4);box(house,1.25,.85,.12,'#935e48',-.1,.6,-.78);
  box(house,.65,.12,.65,'#af744b',-1.3,.72,-.5);for(const x of [-1.55,-1.05])for(const z of [-.75,-.25])box(house,.07,.68,.07,'#935e48',x,.34,z);
  const stem=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,.43,12),cream);stem.position.set(-1.3,1,-.5);house.add(stem);const shade=new THREE.Mesh(new THREE.ConeGeometry(.27,.35,24,1,true),material('#ffe2a1'));shade.position.set(-1.3,1.33,-.5);house.add(shade);const glow=new THREE.PointLight('#ffd68c',2,3);glow.position.set(-1.3,1.2,-.5);house.add(glow);
- function setModel(id) {
- const {wall, rise} = models.find(model => model.id === id);
+ function setModel(profile) {
+ const {wall, rise} = models.find(model => model.id === profile);
  const peak = wall + rise;
  // Only the cookie shell changes. Keep the camera, furniture and event
  // listeners alive, and release the old panel textures before rebuilding.
@@ -107,9 +107,10 @@ export function createView(host,report){
   // Keep the door and every decoration attached as the eaves move.
   // The triangle and rectangle have separate vertical scales.
   if (s.g) {
-   const split = 120 / 380;
+   const panel = panels.find(p => p.id === id);
+   const paper = panelLayout(panel, profile);
    s.point = (x, y, offset = 0) => {
-    const height = y < split ? peak - rise*y/split : wall*(1-y)/(1-split);
+    const height = peak - paper.project(y * panel.h) / 100;
     return vec(s.tl).addScaledVector(vec(s.u), x).setY(height).addScaledVector(s.normal, offset);
    };
   }

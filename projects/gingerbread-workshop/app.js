@@ -5,13 +5,14 @@ import {download, postcard} from './keepsakes.js';
 import {SAVE_KEY,readCreations,writeCreations} from './saves.js';
 import {candyParts} from './candy.js';
 import {tools} from './tools.js';
-import {partner,models,panels,createDesign,contains,decorationScale,oppositeRoof,mirrorRoof} from './model.js';
+import {panelLayout,partner,models,panels,createDesign,contains,decorationScale,oppositeRoof,mirrorRoof} from './model.js';
 import {createHistory} from './history.js';
 const $=id=>document.getElementById(id),svgNS='http://www.w3.org/2000/svg';
 const design=createDesign();let selected=panels[0],tool='icing',color='#fff3d5',cursor=[200,190],stroke=null,view=null,decorationSize=1;
 let edits = createHistory(design);
 
 let kit = models[0].id;
+let layout = panelLayout(selected, kit);
 let linked = {walls: false, roof: false};
 const pairType = () => oppositeRoof(selected.id) ? 'roof' : 'walls';
 function chooseModel(id = models[0].id) {
@@ -147,10 +148,12 @@ function previewAt([x, y]) {
     ghost.querySelector('[data-sparkles]')?.removeAttribute('data-sparkles');
     preview.append(ghost);
   }
-  preview.firstChild.setAttribute('transform', `translate(${x} ${y})`);
+  preview.firstChild.setAttribute('transform', `translate(${x} ${layout.project(y)})`);
 }
 
-function drawDecoration(parent, item) {
+function drawDecoration(parent, saved, paper = layout) {
+  // Move anchors onto the actual cookie without stretching the candy itself.
+  const item = {...saved, points: saved.points.map(([x, y]) => [x, paper.project(y)])};
   if (item.tool !== 'icing') return drawStamp(parent, item);
   const width = 7 * decorationScale(item);
   if (item.points.length === 1) {
@@ -166,12 +169,26 @@ function drawDecoration(parent, item) {
 function render(){
  hidePreview();
  $('decoration-size-value').textContent=`${Math.round(decorationSize*100)}%`;
- const p=selected;const path=p.gable?`M0 120L200 0L400 120V380H0Z`:`M0 0H${p.w}V${p.h}H0Z`;$('clip-shape').setAttribute('d',path);$('editor').setAttribute('viewBox',`-20 -20 ${p.w+40} ${p.h+40}`);$('art').replaceChildren(
+ const p = selected;
+ const {path, height, project} = layout;
+ $('clip-shape').setAttribute('d', path);
+ $('editor').setAttribute('viewBox', `-20 -20 ${p.w+40} ${height+40}`);
+ $('art').replaceChildren(
    element('path',{d:path,fill:'url(#baked)',stroke:'#824020','stroke-width':12,'stroke-opacity':.45}),
    element('path',{d:path,fill:'url(#crumbs)',stroke:'#743718','stroke-width':3})
  );
- if(p.id==='front'||p.id==='back'){$('art').append(element('rect',{x:160,y:246,width:80,height:134,fill:'#77472f',stroke:'#fff3d5','stroke-width':6}),element('circle',{cx:221,cy:324,r:5,fill:'#edbd59'}));}
- if(p.id==='left'||p.id==='right'){$('art').append(element('rect',{x:141,y:61,width:118,height:86,fill:'#a8c7ba',stroke:'#fff3d5','stroke-width':7}),element('path',{d:'M200 61V147M141 104H259',stroke:'#fff3d5','stroke-width':6}));}
+ if (p.gable) {
+   $('art').append(
+     element('rect',{x:160,y:project(246),width:80,height:height-project(246),fill:'#77472f',stroke:'#fff3d5','stroke-width':6}),
+     element('circle',{cx:221,cy:project(324),r:5,fill:'#edbd59'})
+   );
+ }
+ if (p.id === 'left' || p.id === 'right') {
+   $('art').append(
+     element('rect',{x:141,y:project(61),width:118,height:project(147)-project(61),fill:'#a8c7ba',stroke:'#fff3d5','stroke-width':7}),
+     element('path',{d:`M200 ${project(61)}V${project(147)}M141 ${project(104)}H259`,stroke:'#fff3d5','stroke-width':6})
+   );
+ }
  for (const item of design[p.id]) drawDecoration($('art'), item);
  if (stroke) drawDecoration($('art'), stroke);
  $('link-pair').hidden = !partner(p.id);
@@ -179,14 +196,14 @@ function render(){
  $('pair-label').textContent = oppositeRoof(p.id) ? 'Mirror new decorations on both roof pieces' : 'Mirror new decorations on both side walls';
  $('mirror').hidden = !oppositeRoof(p.id) || linked.roof;
  $('mirror').disabled = !design[p.id].length;
- $('marker').setAttribute('transform',`translate(${cursor.join(' ')})`);
+ $('marker').setAttribute('transform',`translate(${cursor[0]} ${project(cursor[1])})`);
  $('undo').disabled=!edits.canUndo(p.id);
  $('redo').disabled=!edits.canRedo(p.id);
  $('clear').disabled=!design[p.id].length;
  const total=Object.values(design).reduce((n,list)=>n+list.length,0),toolLabel=tools.find(entry=>entry.id===tool).label;
  const count = design[p.id].length;
  const noun = count === 1 ? 'decoration' : 'decorations';
- $('status').textContent = `${p.name} · ${count} ${noun} here · ${total} on your house · ${toolLabel} marker at ${cursor[0]}, ${cursor[1]}`;
+ $('status').textContent = `${p.name} · ${count} ${noun} here · ${total} on your house · ${toolLabel} marker at ${cursor[0]}, ${Math.round(project(cursor[1])*10)/10}`;
  if(view)view.update(stroke?{...design,[p.id]:[...design[p.id],stroke]}:design,panels);
 }
 let pending=0;
@@ -196,8 +213,9 @@ $('decoration-size').oninput=()=>{release();decorationSize=Number($('decoration-
 function selectPanel(id) {
   release();
   selected = panels.find(panel => panel.id === id);
+  layout = panelLayout(selected, kit);
   $('panel').value = id;
-  cursor = [selected.w / 2, selected.h / 2];
+  cursor = [selected.w / 2, layout.unproject(layout.height / 2)];
   view?.facePanel(id);
   render();
 }
@@ -217,10 +235,11 @@ $('mirror').onclick = () => {
     ? 'This replaces the decorations shown under Now. Your starting piece stays the same.'
     : 'Your starting piece stays the same. You can undo the copy on the other roof.';
   $('apply-mirror').textContent = current.length ? 'Replace decorations' : 'Copy decorations';
+  const paper = panelLayout(target, kit);
   for (const [svg, items] of [[$('roof-before'), current], [$('roof-after'), proposal]]) {
-    svg.setAttribute('viewBox', `0 0 ${target.w} ${target.h}`);
+    svg.setAttribute('viewBox', `0 0 ${target.w} ${paper.height}`);
     svg.replaceChildren();
-    for (const item of items) drawDecoration(svg, item);
+    for (const item of items) drawDecoration(svg, item, paper);
   }
   $('apply-mirror').onclick = () => {
     edits.replace(target.id, proposal);
@@ -261,7 +280,11 @@ function editPiece(action) {
 $('undo').onclick = () => editPiece(edits.undo);
 $('redo').onclick = () => editPiece(edits.redo);
 $('clear').onclick = () => editPiece(id => edits.replace(id, []));
-function point(event){const pt=new DOMPoint(event.clientX,event.clientY).matrixTransform($('editor').getScreenCTM().inverse());return [Math.round(pt.x),Math.round(pt.y)];}
+function point(event) {
+  const screen = new DOMPoint(event.clientX, event.clientY);
+  const pt = screen.matrixTransform($('editor').getScreenCTM().inverse());
+  return [Math.round(pt.x), Math.round(layout.unproject(pt.y) * 100) / 100];
+}
 let pointer=null;
 function drawAt(pt){
  if(!contains(selected,...pt)){
@@ -272,7 +295,7 @@ function drawAt(pt){
  if(!stroke)stroke={tool:'icing',color,size:decorationSize,layer:edits.nextLayer(),points:[pt]};
  else{
   const prev=stroke.points.at(-1);
-  if(Math.hypot(pt[0]-prev[0],pt[1]-prev[1])<2)return;
+  if(Math.hypot(pt[0]-prev[0],layout.project(pt[1])-layout.project(prev[1]))<2)return;
   stroke.points.push(pt);
  }
  cursor=pt;
@@ -321,7 +344,23 @@ for(const event of ['pointercancel','lostpointercapture'])$('editor').addEventLi
 $('editor').addEventListener('blur',release);
 window.addEventListener('blur',release);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)release();});
-$('editor').addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown',' ','Enter'].includes(e.key)){e.preventDefault();finishStroke();if(e.key===' '||e.key==='Enter'){place({tool,color,size:decorationSize,points:[[...cursor]]});}else{const next=[cursor[0]+(e.key==='ArrowLeft'?-10:e.key==='ArrowRight'?10:0),cursor[1]+(e.key==='ArrowUp'?-10:e.key==='ArrowDown'?10:0)];if(contains(selected,...next))cursor=next;}render();if(e.key.startsWith('Arrow'))previewAt(cursor);}});
+$('editor').addEventListener('keydown', event => {
+  const key = event.key;
+  if (!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown',' ','Enter'].includes(key)) return;
+  event.preventDefault();
+  finishStroke();
+  if (key === ' ' || key === 'Enter') {
+    place({tool, color, size: decorationSize, points: [[...cursor]]});
+  } else {
+    // Move ten visible units even when crossing from the gable to the wall.
+    const dx = key === 'ArrowLeft' ? -10 : key === 'ArrowRight' ? 10 : 0;
+    const dy = key === 'ArrowUp' ? -10 : key === 'ArrowDown' ? 10 : 0;
+    const next = [cursor[0] + dx, layout.unproject(layout.project(cursor[1]) + dy)];
+    if (contains(selected, ...next)) cursor = next;
+  }
+  render();
+  if (key.startsWith('Arrow')) previewAt(cursor);
+});
 const pictureDialog = $('picture-dialog');
 $('picture').onclick = async () => {
   release();
@@ -427,9 +466,10 @@ function offerHouse({design: candidate, kit: shape}, title) {
     : 'This opens a fresh working copy. Your saved houses stay the same.';
   $('confirm-open').textContent = dirty ? 'Replace my work' : 'Open house';
   const sample = $('open-preview');
-  sample.setAttribute('viewBox', `0 0 ${featured.w} ${featured.h}`);
+  const paper = panelLayout(featured, shape);
+  sample.setAttribute('viewBox', `0 0 ${featured.w} ${paper.height}`);
   sample.replaceChildren();
-  for (const item of candidate[featured.id]) drawDecoration(sample, item);
+  for (const item of candidate[featured.id]) drawDecoration(sample, item, paper);
   $('confirm-open').onclick = () => {
     dialog.close();
     startHouse(shape, candidate);
