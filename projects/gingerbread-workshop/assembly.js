@@ -37,3 +37,39 @@ export function offset(id, elapsed) {
   const remaining = 1 - progress(elapsed - start, duration);
   return [x * remaining, y * remaining, z * remaining];
 }
+
+// Stamp shapes grow around a local anchor. Icing points are already in
+// world coordinates, so scaling them would pull the stroke off the wall.
+// Save the original material flags for both early exit and postcard capture.
+export function decorationFlight(mesh, start) {
+  const scale = mesh.scale.clone();
+  const fades = [];
+  if (mesh.userData.icing) {
+    mesh.traverse(part => {
+      if (!part.isMesh) return;
+      const {material} = part;
+      fades.push({material, opacity: material.opacity, transparent: material.transparent});
+    });
+  }
+
+  function restore() {
+    mesh.visible = true;
+    mesh.scale.copy(scale);
+    for (const {material, opacity, transparent} of fades) {
+      material.opacity = opacity;
+      material.transparent = transparent;
+    }
+  }
+
+  function draw(elapsed) {
+    const amount = progress(elapsed - start, 260);
+    if (amount === 1) return restore();
+    mesh.visible = amount > 0;
+    if (!mesh.userData.icing) mesh.scale.copy(scale).multiplyScalar(amount);
+    for (const {material, opacity} of fades) {
+      material.transparent = true;
+      material.opacity = opacity * amount;
+    }
+  }
+  return {draw, restore};
+}

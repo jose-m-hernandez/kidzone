@@ -32,3 +32,31 @@ test('decorations reveal by layer and stable legacy order', () => {
  const order=decorationRevealOrder(design,panels);
  assert.deepEqual(order.map(entry=>entry.item),[first,middle,late,legacy]);
 });
+
+import {decorationFlight} from '../assembly.js';
+import {Mesh} from '../vendor/three.module.js';
+
+test('stamps grow and strokes fade without losing artwork at capture or cancellation', () => {
+  for (const icing of [false, true]) {
+    const mesh = new Mesh();
+    mesh.userData.icing = icing;
+    mesh.scale.setScalar(1.5);
+    const flight = decorationFlight(mesh, 200);
+    flight.draw(0);
+    assert.equal(mesh.visible, false);
+    flight.draw(330);
+    assert.equal(mesh.scale.x, icing ? 1.5 : .75);
+    assert.equal(mesh.material.opacity, icing ? .5 : 1);
+    const complete = () => {
+      assert.equal(mesh.visible, true);
+      assert.equal(mesh.scale.x, 1.5);
+      assert.equal(mesh.material.opacity, 1);
+      assert.equal(mesh.material.transparent, false);
+    };
+    flight.restore();
+    complete();
+    flight.draw(210);
+    flight.draw(revealDuration);
+    complete();
+  }
+});
