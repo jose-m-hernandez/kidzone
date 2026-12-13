@@ -21,7 +21,7 @@
     "file-upload"
   ],
   "safety": {
-    "privacy": "Named copies stay in this browser. Selected JSON house files are read locally. No accounts, uploads to a server, analytics or sharing.",
+    "privacy": "House copies and their recorded save times stay in this browser. Selected JSON house files are read locally. No accounts, uploads to a server, analytics or sharing.",
     "adultHelp": "An adult can help with 3D navigation and translating the sketch to a physical craft.",
     "notes": "ZIP export reads only this workshop’s static files from the same site. HTML5 ZIP, PNG and JSON downloads omit save names. Only PNG includes the typed greeting. Snow and smoke pause offscreen. Reduced motion freezes weather and skips the optional assembly animation. No countdowns, losing or sound. Not a baking template."
   },
@@ -32,6 +32,6 @@
     "storesData": true,
     "externalDependencies": []
   },
-  "updatedAt": "2026-12-13T21:17:25+00:00",
-  "updatedAtSource": "Card wording and conditional My houses popup"
+  "updatedAt": "2026-12-13T21:34:00+00:00",
+  "updatedAtSource": "Model-and-date house rows, relocated file controls, scenery emojis and download icons"
 }

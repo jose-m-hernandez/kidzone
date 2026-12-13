@@ -327,3 +327,11 @@ label:has(input[type=checkbox]) { cursor: pointer }
 @media (max-width: 760px) {
   #scenery { order: 3; width: 100% }
 }
+
+.house-list { display: grid; gap: 8px; max-height: 40vh; overflow-y: auto; padding: 4px }
+.house-row { display: flex; align-items: center; gap: 12px; text-align: left; width: 100%; min-width: 0 }
+.house-row svg { width: 60px; height: 56px; flex: none }
+.house-row > span { display: grid; gap: 4px; min-width: 0 }
+.house-row strong { font-size: 1rem }
+.house-row span span { font-size: .8rem; font-weight: 400 }
+.house-row[aria-pressed=true] { background: #e5f2e9; color: #234f40; border-color: var(--pine); box-shadow: inset 3px 0 var(--pine) }

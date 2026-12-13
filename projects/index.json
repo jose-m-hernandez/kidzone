@@ -6,8 +6,8 @@
       "description": "Decorate seven flat pieces and explore a 3D house with a bed, bedside table, and lamp. A creative sketch for a future real-world build.",
       "date": "2026-12-09",
       "dateSource": "project metadata",
-      "updatedAt": "2026-12-13T21:17:25+00:00",
-      "updatedAtSource": "Card wording and conditional My houses popup",
+      "updatedAt": "2026-12-13T21:34:00+00:00",
+      "updatedAtSource": "Model-and-date house rows, relocated file controls, scenery emojis and download icons",
       "summary": "Paint gingerbread panels with icing and candy, then step inside your little house.",
       "href": "./projects/gingerbread-workshop/",
       "screenshot": "./projects/gingerbread-workshop/screenshot.jpg",
@@ -28,7 +28,7 @@
         "file-upload"
       ],
       "safety": {
-        "privacy": "Named copies stay in this browser. Selected JSON house files are read locally. No accounts, uploads to a server, analytics or sharing.",
+        "privacy": "House copies and their recorded save times stay in this browser. Selected JSON house files are read locally. No accounts, uploads to a server, analytics or sharing.",
         "adultHelp": "An adult can help with 3D navigation and translating the sketch to a physical craft.",
         "notes": "ZIP export reads only this workshop’s static files from the same site. HTML5 ZIP, PNG and JSON downloads omit save names. Only PNG includes the typed greeting. Snow and smoke pause offscreen. Reduced motion freezes weather and skips the optional assembly animation. No countdowns, losing or sound. Not a baking template."
       },

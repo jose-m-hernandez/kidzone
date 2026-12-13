@@ -493,7 +493,7 @@ show.onclose = () => {
   $('download-picture').onclick = null;
 };
 
-let creations=[],storage=null,kept=snapshot();
+let creations=[],storage=null,kept=snapshot(),selectedCreationId='';
 const welcome = $('welcome');
 function startHouse(shape, candidate, showFirstAction = false, nextRoom = defaultRoom) {
   release();
@@ -504,7 +504,6 @@ function startHouse(shape, candidate, showFirstAction = false, nextRoom = defaul
   $('rug-color').value = room.rug;
   edits = createHistory(design);
   kept = snapshot();
-  $('creation-name').value = '';
   $('file-status').textContent = '';
   welcome.close();
   $('saved-houses').close();
@@ -549,7 +548,7 @@ function showWelcome(first) {
   $('back-to-house').hidden = first;
   const saves = $('browse-saves');
   saves.hidden = !creations.length;
-  saves.replaceChildren(new Option('My saved houses', ''), ...creations.map(c => new Option(c.name, c.id)));
+
   $('welcome-note').textContent = '';
   welcome.showModal();
 }
@@ -559,11 +558,9 @@ welcome.oncancel = event => {
 $('new-house').onclick = () => showWelcome(false);
 $('back-to-house').onclick = () => welcome.close();
 $('browse-file').onclick = () => $('house-file').click();
-$('browse-saves').onchange = event => {
-  if (!event.target.value) return;
-  $('saved-creation').value = event.target.value;
-  $('load-creation').click();
-  event.target.value = '';
+$('browse-saves').onclick = () => {
+  welcome.close();
+  $('my-houses').click();
 };
 // Opening a file or starter changes the working copy only after confirmation.
 // Show the most decorated piece so a roof-only design never looks empty.
@@ -647,11 +644,43 @@ $('house-file').onchange = async event => {
   }
 };
 
+function savedHouseLabel(entry) {
+ const model = models.find(model => model.id === entry.kit) ?? models[0];
+ const date = entry.updatedAt ? new Date(entry.updatedAt) : null;
+ const when = date && Number.isFinite(date.getTime())
+   ? 'Last saved ' + new Intl.DateTimeFormat(undefined, {dateStyle:'medium', timeStyle:'short'}).format(date)
+   : 'Date not recorded';
+ return {model, when};
+}
 function showCreations(preferred){
  hasSavedHouses = creations.length > 0;
  updateHouseLink();
- $('saved-creation').replaceChildren(...(creations.length?creations.map(entry=>{const option=document.createElement('option');option.value=entry.id;option.textContent=entry.name;return option;}):[Object.assign(document.createElement('option'),{textContent:'No saved houses yet',value:''})]));
- if(preferred)$('saved-creation').value=preferred;
+ selectedCreationId = creations.some(c => c.id === preferred) ? preferred
+   : creations.some(c => c.id === selectedCreationId) ? selectedCreationId : creations[0]?.id ?? '';
+ const list = $('house-list');
+ list.replaceChildren();
+ if (!creations.length) list.textContent = 'No saved houses yet.';
+ for (const entry of creations) {
+   const {model, when} = savedHouseLabel(entry);
+   const row = document.createElement('button');
+   row.className = 'house-row';
+   row.dataset.houseId = entry.id;
+   row.setAttribute('aria-pressed', String(entry.id === selectedCreationId));
+   // Reuse the original chooser artwork so the silhouette matches the model.
+   const icon = document.querySelector(`[data-kit="${model.id}"] svg`).cloneNode(true);
+   const text = document.createElement('span');
+   const title = document.createElement('strong');
+   title.textContent = model.name;
+   const stamp = document.createElement('span');
+   stamp.textContent = when;
+   text.append(title, stamp);
+   row.append(icon, text);
+   row.onclick = () => {
+     selectedCreationId = entry.id;
+     for (const button of list.children) button.setAttribute('aria-pressed', String(button === row));
+   };
+   list.append(row);
+ }
  $('load-creation').disabled=$('delete-creation').disabled=!creations.length;
 }
 try{storage=window.localStorage;creations=readCreations(storage);}
@@ -661,7 +690,7 @@ showCreations();$('save-creation').disabled=!storage;
 window.addEventListener('storage',event=>{
  if(!storage||(event.key!==SAVE_KEY&&event.key!==null))return;
  try{
-  const selectedId=$('saved-creation').value;
+  const selectedId=selectedCreationId;
   creations=readCreations(storage);showCreations(creations.some(c=>c.id===selectedId)?selectedId:undefined);
   $('save-status').textContent='Saved-house list updated from another tab. Your current design is unchanged.';
  }catch{$('save-status').textContent='The saved-house list could not be refreshed. Your current design is unchanged.';}
@@ -671,9 +700,9 @@ function saveCopy() {
  try{
   const latest=readCreations(storage);
   if(latest.length>=20){creations=latest;showCreations();$('save-status').textContent='You have 20 saved houses. Delete an older copy to make room.';return false;}
-  const name=$('creation-name').value.trim()||`Candy cottage ${latest.length+1}`;
-  const entry={id:crypto.randomUUID(),name,kit,room:{...room},design:structuredClone(design)};
-  const next=[entry,...latest];writeCreations(storage,next);kept=snapshot();creations=next;showCreations(entry.id);$('save-status').textContent=`Saved “${name}” in this browser.`;
+  const name=models.find(model => model.id === kit).name;
+  const entry={id:crypto.randomUUID(),name,kit,updatedAt:new Date().toISOString(),room:{...room},design:structuredClone(design)};
+  const next=[entry,...latest];writeCreations(storage,next);kept=snapshot();creations=next;showCreations(entry.id);$('save-status').textContent='Saved a copy in this browser.';
   return true;
  }catch{$('save-status').textContent='Could not save this copy. Browser storage may be full, blocked, or unreadable. Your current design is still here.';return false;}
 }
@@ -703,20 +732,19 @@ function beforeReplacing(open) {
   dialog.showModal();
 }
 $('load-creation').onclick=()=>{
- const entry=creations.find(c=>c.id===$('saved-creation').value);if(!entry)return;
+ const entry=creations.find(c=>c.id===selectedCreationId);if(!entry)return;
  beforeReplacing(() => {
    startHouse(entry.kit, structuredClone(entry.design), false, entry.room);
-   $('saved-creation').value = entry.id;
-   $('creation-name').value = entry.name;
-   $('save-status').textContent = 'Opened “' + entry.name + '”. Save another copy to keep changes.';
+   selectedCreationId = entry.id;
+   $('save-status').textContent = 'Opened this house. Save another copy to keep changes.';
  });
 };
 $('delete-creation').onclick=()=>{
- const id=$('saved-creation').value;
+ const id=selectedCreationId;
  try{
   const latest=readCreations(storage),entry=latest.find(c=>c.id===id);
   if(!entry){creations=latest;showCreations();$('save-status').textContent='This saved copy was already removed in another tab.';return;}
-  const next=latest.filter(c=>c.id!==id);writeCreations(storage,next);creations=next;showCreations();$('save-status').textContent=`Deleted saved copy “${entry.name}”. Your current design is unchanged.`;
+  const next=latest.filter(c=>c.id!==id);writeCreations(storage,next);creations=next;showCreations();$('save-status').textContent='Deleted the selected copy. Your current design is unchanged.';
  }catch{$('save-status').textContent='Could not delete this saved copy. Existing saved houses were left unchanged.';}
 };
 
