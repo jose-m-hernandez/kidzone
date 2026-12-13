@@ -38,25 +38,65 @@ section {
   box-shadow: 0 4px 0 #eadfce;
   min-width: 0;
 }
-button, select, #creation-name {
+/* Shared controls keep native menus, semantics and keyboard behavior. */
+button, select, input:where([type=text], #greeting) {
   font: inherit;
   color: inherit;
-  border: 1px solid #cfb9a3;
-  border-radius: 10px;
-  background: #fffaf2;
-  min-height: 44px;
+  border: 1px solid #b99f87;
+  border-radius: 11px;
+  background-color: #fffaf2;
+  min-block-size: 44px;
   padding: 8px 12px;
+  line-height: 1.25;
 }
+select, input:where([type=text], #greeting) {
+  inline-size: 100%;
+  min-inline-size: 0;
+  font-size: 1rem;
+  font-weight: 500;
+  background-color: #fffefa;
+  box-shadow: inset 0 1px 3px #57361d0d;
+}
+select {
+  appearance: none;
+  cursor: pointer;
+  text-overflow: ellipsis;
+  padding-inline-end: 44px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M4 7l6 6 6-6' fill='none' stroke='%23236352' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-size: 20px 20px;
+  background-position: right 12px center;
+}
+select:dir(rtl) { background-position: left 12px center }
 button { font-size: 14px; font-weight: 600; cursor: pointer }
-button:enabled:not([aria-pressed=true]):hover { border-color: var(--berry); background: #fbe9dd }
-button[aria-pressed=true], #save-creation {
-  background: var(--accent, var(--berry));
+button[aria-pressed=true] {
+  background-color: var(--accent, var(--berry));
   border-color: transparent;
   color: white;
 }
-button:disabled { opacity: .5; cursor: default }
+:is(#save-creation, #reveal, #keep-copy, #download-picture, #apply-mirror, #confirm-open, #snapshot) {
+  background-color: var(--pine);
+  border-color: var(--pine);
+  color: white;
+}
+:is(button, select):disabled { opacity: .55; cursor: default }
 :focus-visible { outline: 3px solid #136694; outline-offset: 3px }
-select, #creation-name { width: 100%; min-width: 0 }
+:is(select, input):focus-visible { border-color: #136694 }
+@media (hover: hover) {
+  :where(button:enabled:not([aria-pressed=true])):hover {
+    border-color: var(--accent, var(--berry));
+    background-color: #fbe9dd;
+  }
+  :is(select, input[type=text], #greeting):enabled:hover { border-color: var(--pine) }
+  :is(#save-creation, #reveal, #keep-copy, #download-picture, #apply-mirror, #confirm-open, #snapshot):enabled:hover {
+    background-color: #184738;
+  }
+}
+@media (forced-colors: active) {
+  select { appearance: auto; background-image: none; padding-inline-end: 8px }
+  button[aria-pressed=true] { border: 3px solid Highlight }
+  :is(button, select):disabled { opacity: 1; color: GrayText }
+}
 label, .label { font-size: 14px; font-weight: 700 }
 .hint, [role=status], footer { color: #694f41; font-size: 13px; line-height: 1.5; margin-block: 10px 0 }
 [role=status] { font-weight: 600 }
@@ -67,10 +107,17 @@ footer { margin: auto; padding-block: 15px }
 .piece, .view-tools, .actions, .edit-bar { display: flex; align-items: center; gap: 8px }
 .piece, .view-tools { margin-bottom: 12px }
 .piece { display: grid; grid-template-columns: auto minmax(0, 1fr) }
-.piece select { height: 44px }
 .view-tools, .actions { flex-wrap: wrap }
 .view-tools button { flex: 1 1 auto }
-.preview { --accent: var(--pine) }
+.preview { --accent: var(--pine); container-type: inline-size }
+/* These controls follow the available card width, including on tablets
+   where the preview shares a row with the drawing surface. */
+@container (max-width: 30rem) {
+  #house-tools { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)) }
+  #house-tools button { grid-column: span 3; padding-inline: 4px }
+  #house-tools:has(#snow:not([hidden])) button:nth-child(-n+3) { grid-column: span 2 }
+  #navigation { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) }
+}
 .paper, #scene { border-radius: 14px; overflow: hidden }
 .paper {
   background-color: #f5e9d3;
@@ -147,9 +194,7 @@ footer { margin: auto; padding-block: 15px }
 .save-row { display: flex; align-items: end; flex-wrap: wrap; gap: 8px; min-width: 0 }
 .save-row > div:first-child { flex: 1 1 180px; min-width: 0 }
 .save-row label { display: block; margin-bottom: 6px }
-.save-row input, .save-row select { height: 46px }
-.save-row button { min-height: 46px }
-#save-creation:hover { background: #184738 }
+.save-row :is(input, select, button) { min-block-size: 46px }
 #delete-creation { color: #922e3b }
 #save-status { overflow-wrap: anywhere }
 #save-status:empty { display: none }
@@ -204,7 +249,7 @@ footer { margin: auto; padding-block: 15px }
   .edit-bar { gap: 8px }
   .piece { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) }
   .view-tools button { font-size: 13px }
-  .save-row button { flex: auto }
+  .save-row button, .keepsakes button { flex: auto }
 }
 @media (max-width: 560px) {
   h1 { font-size: clamp(21px, 6.7vw, 29px) }
@@ -231,20 +276,18 @@ dialog::backdrop { background: #30190eb3 }
 .roof-samples svg { display: block; width: 100%; background: radial-gradient(#d89651, #9b5025); border-radius: 6px; overflow: hidden }
 dialog .actions { justify-content: end }
 #mirror:enabled { color: var(--pine); border-color: var(--pine) }
-#apply-mirror { background: var(--pine); color: white }
 
 .keepsakes { grid-column: 1 / -1 }
-.keepsakes button, #download-picture { background: var(--pine); color: white }
-.keepsakes button:enabled:hover, #download-picture:enabled:hover { background: #184738 }
 #picture-preview canvas { width: 100%; max-height: 55vh; object-fit: contain }
 dialog .actions { margin-top: 14px }
 #file-status:empty { display: none }
 
 #open-preview { display: block; width: 100%; max-height: 40vh; background: radial-gradient(#d89651, #9b5025); border-radius: 8px }
-#confirm-open { background: var(--pine); color: white }
-#greeting { display: block; width: 100%; margin: 6px 0 12px; padding: 10px; border: 1px solid #b89372; border-radius: 10px; font: inherit }
+#greeting { display: block; margin: 6px 0 12px }
 #link-pair:not([hidden]) { display: flex; align-items: center; gap: 6px; min-height: 44px; color: var(--pine); font-weight: 600 }
-#paired { width: 20px; height: 20px; accent-color: var(--pine) }
+label:has(input[type=checkbox]) { cursor: pointer }
+:is(#paired, #starter) { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--pine); vertical-align: middle; cursor: pointer }
+#welcome label:has(#starter) { display: inline-flex; gap: 8px; align-items: center; min-height: 44px }
 #new-house { margin-left: auto }
 #welcome { width: min(640px, 94vw); text-align: center }
 #welcome .actions { justify-content: center }
@@ -253,26 +296,27 @@ dialog .actions { margin-top: 14px }
 #models button { padding: 6px 2px 14px; background: #fff5e2; color: #66391f; font: bold clamp(15px, 3vw, 21px) Georgia, serif; border-radius: 18px }
 #models button:is(:hover,:focus-visible) { border-color: var(--pine); background: #e5f2e9 }
 #models svg { display: block; width: 100%; margin-bottom: 6px }
-#starter { accent-color: var(--pine); width: 18px; height: 18px; vertical-align: middle }
 #night[aria-pressed=true] { background: #273457; border-color: #273457; color: #fff2bf }
 #show { width: min(96vw, 1100px); padding: clamp(10px, 2vw, 22px); text-align: center }
 #show #scene { height: auto; aspect-ratio: 1460 / 950; margin-top: 12px }
 #show .actions { justify-content: center }
-#snapshot:not([hidden]) { display: inline-flex; align-items: center; gap: 8px; color: white; background: var(--pine) }
+#snapshot:not([hidden]) { display: inline-flex; align-items: center; gap: 8px }
 
 #show { width: min(96vw, 1100px, 104vh) }
 #show:has(#postcard:not([hidden])) { width: min(95vw, 660px) }
 #picture-preview canvas { display: block; max-height: 45vh; margin: 8px auto }
 #postcard .actions button { flex: 1 1 auto; padding-inline: 8px }
 #export-status:empty { display: none }
-#show #snapshot:hover { background: #184738 }
 
 .room-palette:not([hidden]) { display:flex; gap:10px; margin-top:8px; }
-.room-palette label { display:grid; grid-template-columns:auto minmax(90px,1fr); align-items:center; gap:6px; flex:1; }
-.room-palette select { min-width:0; }
-@media (max-width:560px) { .room-palette { flex-direction:column; } }
+.room-palette label { display:grid; grid-template-columns:auto minmax(115px,1fr); align-items:center; gap:6px; flex:1; }
+.room-palette select { padding-inline-start: 10px }
+@container (max-width: 23rem) {
+  .room-palette { flex-direction: column }
+  .room-palette label { grid-template-columns: 3rem minmax(0, 1fr) }
+}
 #house .heading { flex-wrap: wrap }
-#scenery { width: auto; min-height: 40px; color: var(--pine); font-weight: 600 }
+#scenery { width: auto; max-width: 100%; color: var(--pine); font-weight: 600 }
 @media (max-width: 760px) {
   #scenery { order: 3; width: 100% }
 }
