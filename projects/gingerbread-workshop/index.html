@@ -3,7 +3,17 @@
 <body>
 <header>
   <a href="../../">← Kidzone</a>
-  <h1>Gingerbread Workshop<span class="spark" aria-hidden="true">✳</span></h1>
+  <h1>
+    <svg class="cookie" viewBox="0 0 48 48" aria-hidden="true">
+      <path d="M6 21 24 5l18 16v20H6Z" fill="#b56a36" stroke="#824226" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M3 21 24 3l21 18" fill="none" stroke="#a43742" stroke-linecap="round" stroke-width="5"/>
+      <path d="M7 23 24 9l17 14M17 40V30a7 7 0 0 1 14 0v10M7 36h9m16 0h9" stroke="#fff5d8" stroke-width="3" fill="none"/>
+      <circle cx="24" cy="17" r="3" fill="#ffe3a1"/>
+      <circle cx="12" cy="28" r="3" fill="#a0d5bf"/>
+      <circle cx="36" cy="28" r="3" fill="#a0d5bf"/>
+    </svg>
+    Gingerbread Workshop
+  </h1>
   <p>Ice a wall. Add candy. Step inside.</p>
 </header>
 <main>
@@ -28,14 +38,14 @@
   <div class="tools" role="group" aria-label="Decoration tool"></div>
   <div class="settings">
     <div>
-      <span class="label">Color</span>
+      <div class="label">Color <span id="color-name">Vanilla</span></div>
       <div class="palette" role="group" aria-label="Decoration color"></div>
     </div>
     <div id="decoration-sizing">
       <label for="decoration-size">Decoration size <output id="decoration-size-value" for="decoration-size">100%</output></label>
       <input id="decoration-size" type="range" min="50" max="200" step="25" value="100">
     </div>
-    <p class="hint">Size changes the next candy or icing line. Some candies have their own colors.</p>
+    <p class="hint" id="tool-hint" aria-live="polite"></p>
   </div>
 </section>
 <section id="house" class="preview" aria-labelledby="preview-title">

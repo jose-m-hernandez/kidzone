@@ -9,14 +9,21 @@
   --surface: clamp(300px, 37vh, 430px);
 }
 * { box-sizing: border-box }
-body { margin: 0; border-top: 5px solid var(--berry) }
+body { margin: 0 }
+body::before {
+  content: "";
+  display: block;
+  height: 6px;
+  background: repeating-linear-gradient(125deg, var(--berry) 0 12px, var(--paper) 12px 22px);
+}
 header, main, footer { max-width: 1360px; margin: auto; padding-inline: clamp(12px, 3vw, 36px) }
 header { display: flex; align-items: center; gap: 20px; padding-block: 15px }
 header a { color: var(--berry); font-weight: 700; text-decoration: none }
 header a:hover { text-decoration: underline }
 h1, h2 { font-family: Georgia, serif; font-weight: 500; margin: 0 }
 h1 { font-size: clamp(27px, 3vw, 40px); letter-spacing: -.035em }
-.spark { color: var(--berry); margin-left: .3em }
+h1 { display: flex; align-items: center; gap: 10px }
+.cookie { width: 1.1em; flex: none }
 header p { margin: 0 0 0 auto; font-size: 15px; color: #71503f }
 h2 { font-size: 27px; margin-bottom: 12px }
 .heading { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 10px }
@@ -103,7 +110,24 @@ footer { margin: auto; padding-block: 15px }
   filter: drop-shadow(0 1px 1px #55321f88);
 }
 .settings { align-self: center; min-width: 0 }
-.settings .hint { margin: 0 }
+.settings .hint { margin: 0; min-height: 3em }
+.label { display: flex; justify-content: space-between }
+#color-name, #decoration-size-value { color: var(--berry) }
+.palette button[aria-pressed=true]::after {
+  content: "";
+  display: block;
+  margin: -3px auto 0;
+  width: 8px;
+  height: 15px;
+  transform: rotate(45deg);
+  border: solid white;
+  border-width: 0 3px 3px 0;
+  filter: drop-shadow(0 1px 1px #432c23);
+}
+.palette button[aria-label="Vanilla"]::after, .palette button[aria-label="Honey"]::after {
+  border-color: #432c23;
+  filter: none;
+}
 .palette { display: flex; justify-content: space-between; gap: 4px; margin: 7px 3px 12px }
 .palette button {
   width: 44px;
@@ -158,6 +182,7 @@ footer { margin: auto; padding-block: 15px }
   .save-row button { flex: auto }
 }
 @media (max-width: 560px) {
+  h1 { font-size: clamp(21px, 6.7vw, 29px) }
   .settings { grid-template-columns: minmax(0, 1fr) }
   .tools { grid-template-columns: repeat(3, minmax(0, 1fr)) }
   .tools svg { width: 26px; height: 26px }

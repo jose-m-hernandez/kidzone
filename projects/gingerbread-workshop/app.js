@@ -10,19 +10,23 @@ function clearHistory(){for(const id of Object.keys(undoStack))delete undoStack[
 // Fit each candy's own outline into the same small square. This keeps a
 // narrow cane and a wide window recognizable without stretching either one.
 function toolPicture(id) {
+  // Only the active tool previews the chosen swatch. Keep the others
+  // recognizable even when vanilla icing is selected on the cream tray.
+  const sample = {icing: '#fff3d5', gumdrop: '#65a596', mint: '#ce5262'};
+  const tint = id === tool ? color : (sample[id] ?? '#995737');
   const svg = element('svg', {viewBox: '-16 -16 32 32', 'aria-hidden': 'true'});
   if (id === 'icing') {
     svg.append(element('path', {d: 'M-12 5 Q-5 -15 0 0 T12 -5', fill: 'none',
-      stroke: '#fff3d5', 'stroke-width': 5, 'stroke-linecap': 'round'}));
+      stroke: tint, 'stroke-width': 5, 'stroke-linecap': 'round'}));
   } else if (id === 'mint' || id === 'gumdrop') {
     const mint = id === 'mint';
-    svg.append(element('circle', {r: 11, fill: mint ? '#ce5262' : '#65a596',
+    svg.append(element('circle', {r: 11, fill: tint,
       stroke: '#fff3d5', 'stroke-width': mint ? 4 : 1}));
     svg.append(mint
       ? element('path', {d: 'M-9 0H9 M0 -9V9', stroke: '#fff3d5', 'stroke-width': 3})
       : element('circle', {cx: -3, cy: -4, r: 3, fill: '#ffffffab'}));
   } else {
-    const parts = candyParts(id, '#995737');
+    const parts = candyParts(id, tint);
     const points = parts.flatMap(part => part.points);
     const xs = points.map(([x]) => x);
     const ys = points.map(([, y]) => y);
@@ -48,7 +52,43 @@ for (const {id, icon, label} of tools) {
 }
 const colors=[['Vanilla','#fff3d5'],['Berry','#ce5262'],['Mint','#65a596'],['Honey','#edbd59'],['Cocoa','#684333']];
 $('panel').replaceChildren(...panels.map(p=>{const option=document.createElement('option');option.value=p.id;option.textContent=p.name;return option;}));
-for(const [name,value] of colors){const b=document.createElement('button');b.type='button';b.setAttribute('aria-label',name);b.setAttribute('aria-pressed',String(value===color));b.style.setProperty('--swatch',value);b.onclick=()=>{release();color=value;for(const button of document.querySelector('.palette').children)button.setAttribute('aria-pressed',String(button===b));};document.querySelector('.palette').append(b);}
+const palette = document.querySelector('.palette');
+for (const [name, value] of colors) {
+  const swatch = document.createElement('button');
+  swatch.type = 'button';
+  swatch.title = name;
+  swatch.setAttribute('aria-label', name);
+  swatch.setAttribute('aria-pressed', String(value === color));
+  swatch.style.setProperty('--swatch', value);
+  swatch.onclick = () => {
+    release();
+    color = value;
+    $('color-name').textContent = name;
+    for (const button of palette.children) {
+      button.setAttribute('aria-pressed', String(button === swatch));
+    }
+    updateToolPicture(tool);
+  };
+  palette.append(swatch);
+}
+
+function updateToolPicture(id) {
+  const entry = tools.find(item => item.id === id);
+  if (entry.colorMode === 'palette') {
+    tray.querySelector(`[data-tool="${id}"] svg`).replaceWith(toolPicture(id));
+  }
+}
+
+function showToolHint() {
+  const current = tools.find(entry => entry.id === tool);
+  $('tool-hint').textContent = current.kind === 'stroke'
+    ? 'Slide to make your next icing line thinner or thicker.'
+    : current.colorMode === 'fixed'
+      ? 'This decoration keeps its own colors. You can change its size.'
+      : 'Choose a color and size for your next decoration.';
+}
+showToolHint();
+
 function element(tag,attributes){const el=document.createElementNS(svgNS,tag);for(const [key,value]of Object.entries(attributes))el.setAttribute(key,value);return el;}
 function render(){
  $('decoration-size-value').textContent=`${Math.round(decorationSize*100)}%`;
@@ -71,7 +111,9 @@ function render(){
  $('redo').disabled=!redoStack[p.id]?.length;
  $('clear').disabled=!design[p.id].length;
  const total=Object.values(design).reduce((n,list)=>n+list.length,0),toolLabel=tools.find(entry=>entry.id===tool).label;
- $('status').textContent=`${p.name} · ${design[p.id].length} decorations here · ${total} on your house · ${toolLabel} marker at ${cursor[0]}, ${cursor[1]}`;
+ const count = design[p.id].length;
+ const noun = count === 1 ? 'decoration' : 'decorations';
+ $('status').textContent = `${p.name} · ${count} ${noun} here · ${total} on your house · ${toolLabel} marker at ${cursor[0]}, ${cursor[1]}`;
  if(view)view.update(stroke?{...design,[p.id]:[...design[p.id],stroke]}:design,panels);
 }
 let pending=0;
@@ -79,7 +121,22 @@ function scheduleRender(){if(!pending)pending=requestAnimationFrame(()=>{pending
 function finishStroke(){if(!stroke)return;if(addDecoration(design,selected.id,stroke))pushHistory(selected.id,{kind:'add',item:structuredClone(design[selected.id].at(-1))});stroke=null;render();}
 $('decoration-size').oninput=()=>{release();decorationSize=Number($('decoration-size').value)/100;render();};
 $('panel').onchange=()=>{release();selected=panels.find(p=>p.id===$('panel').value);cursor=[selected.w/2,selected.h/2];render();};
-for(const button of document.querySelectorAll('[data-tool]'))button.onclick=()=>{release();tool=button.dataset.tool;render();for(const b of document.querySelectorAll('[data-tool]'))b.setAttribute('aria-pressed',String(b===button));};
+for (const button of tray.children) {
+  button.onclick = () => {
+    release();
+    const previous = tool;
+    tool = button.dataset.tool;
+    if (previous !== tool) {
+      updateToolPicture(previous);
+      updateToolPicture(tool);
+      showToolHint();
+    }
+    for (const option of tray.children) {
+      option.setAttribute('aria-pressed', String(option === button));
+    }
+    render();
+  };
+}
 $('undo').onclick=()=>{release();const stack=undoStack[selected.id];if(!stack?.length)return;const action=stack.pop();if(action.kind==='clear')design[selected.id]=structuredClone(action.before);else undo(design,selected.id);(redoStack[selected.id]??=[]).push(action);render();};
 $('redo').onclick=()=>{release();const stack=redoStack[selected.id];if(!stack?.length)return;const action=stack.pop();if(action.kind==='clear')design[selected.id]=[];else design[selected.id].push(structuredClone(action.item));(undoStack[selected.id]??=[]).push(action);render();};
 $('clear').onclick=()=>{release();if(!design[selected.id].length)return;pushHistory(selected.id,{kind:'clear',before:structuredClone(design[selected.id])});design[selected.id]=[];render();};
