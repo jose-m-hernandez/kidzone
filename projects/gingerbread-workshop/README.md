@@ -32,6 +32,11 @@ arrows to orbit; +/− zoom. Inside, drag to look, use left/right to turn and
 up/down to step. All navigation also has visible buttons. Walls and furniture
 block walking. Lift the roof to inspect the room from above.
 
+On a decorated roof, choose Mirror to other roof to compare the other
+slope now and after copying. Candy canes turn around and icing follows
+the reflected path. Cancel keeps both pieces unchanged. Confirming replaces
+the other slope and selects it so Undo restores its previous design.
+
 Use Save a copy to keep up to 20 named designs in this browser on this device.
 Open saved house restores a copy; save again to keep edits as a new version.
 Delete saved house removes that saved copy without changing the current design.

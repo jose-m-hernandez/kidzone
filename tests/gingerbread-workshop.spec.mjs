@@ -239,3 +239,27 @@ test('fixed artwork disables color but keeps size and remembers the last swatch'
   await page.locator('#editor').press('Space');
   await expect(page.locator('[data-candy="gumdrop"] > circle').first()).toHaveAttribute('fill', '#ce5262');
 });
+
+test('a roof replacement needs confirmation and can be undone on the destination', async ({page}) => {
+  await page.goto('/projects/gingerbread-workshop/');
+  const panel = page.getByLabel('Your gingerbread piece');
+  const editor = page.locator('#editor');
+  const mirror = page.getByRole('button', {name: 'Mirror to other roof'});
+  await expect(mirror).toBeHidden();
+  await panel.selectOption('roof-right');
+  await expect(mirror).toBeDisabled();
+  await page.getByRole('button', {name: /Sugar star$/}).click();
+  await editor.press('Space');
+  await panel.selectOption('roof-left');
+  await page.getByRole('button', {name: '⌁ Candy cane', exact: true}).click();
+  await editor.press('Space');
+  await mirror.click();
+  await page.getByRole('button', {name: 'Cancel'}).click();
+  await expect(panel).toHaveValue('roof-left');
+  await mirror.click();
+  await page.getByRole('button', {name: 'Replace decorations'}).click();
+  await expect(panel).toHaveValue('roof-right');
+  await expect(editor.locator('[data-candy]')).toHaveAttribute('data-candy', 'candy-cane-flipped');
+  await page.locator('#undo').click();
+  await expect(editor.locator('[data-candy]')).toHaveAttribute('data-candy', 'star');
+});

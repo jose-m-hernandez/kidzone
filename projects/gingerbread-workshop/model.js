@@ -53,3 +53,21 @@ export function moveInside(position,yaw,distance){const x=position.x-Math.sin(ya
 export function decorationScale(item){return Math.max(.5,Math.min(2,Number(item.size)||1));}
 
 export function nextLayer(design){return 1+Math.max(0,...Object.values(design).flat().map(item=>item.layer||0));}
+
+// Each slope is drawn looking at it from outside. Their horizontal axes
+// point in opposite directions, while both run downhill from the ridge.
+export function oppositeRoof(id) {
+  if (id === 'roof-left') return 'roof-right';
+  if (id === 'roof-right') return 'roof-left';
+  return null;
+}
+
+export function mirrorRoof(panel, items) {
+  if (!oppositeRoof(panel.id)) throw new Error('Choose a roof piece.');
+  return items.map(item => ({
+    ...item,
+    tool: item.tool === 'candy-cane' ? 'candy-cane-flipped'
+      : item.tool === 'candy-cane-flipped' ? 'candy-cane' : item.tool,
+    points: item.points.map(([x, y]) => [panel.w - x, y])
+  }));
+}

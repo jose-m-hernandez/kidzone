@@ -36,7 +36,8 @@
     </pattern>
     <clipPath id="panel-clip"><path id="clip-shape"/></clipPath></defs><g id="art" clip-path="url(#panel-clip)"></g><g id="stamp-preview" aria-hidden="true" pointer-events="none" opacity=".56" clip-path="url(#panel-clip)"></g><g id="marker" pointer-events="none"><circle r="12" fill="none" stroke="#292b36" stroke-width="2" stroke-dasharray="3 3"/><path d="M-5 0H5M0-5V5" stroke="#292b36"/></g></svg></div>
   <div class="edit-bar">
-    <div class="actions"><button id="undo">↶ Undo</button><button id="redo" disabled>↷ Redo</button><button id="clear">Clear this piece</button></div>
+    <div class="actions"><button id="undo">↶ Undo</button><button id="redo" disabled>↷ Redo</button><button id="clear">Clear this piece</button>
+      <button id="mirror" hidden>Mirror to other roof</button></div>
     <p class="hint" id="edit-help">Drag for icing or tap for candy. On a keyboard, use arrows and Space.</p>
   </div>
   <p id="status" role="status" aria-live="polite"></p>
@@ -78,4 +79,17 @@
   </div>
   <p class="hint">Save a copy before reloading. Houses stay in this browser on this device. Clearing browser data removes them.</p><p id="save-status" role="status" aria-live="polite"></p>
 </section>
-</main><footer>Decorations are a sketch, not a cutting or baking template.</footer><script type="module" src="./app.js"></script></body></html>
+</main>
+<dialog id="mirror-dialog" aria-labelledby="mirror-title" aria-describedby="mirror-note">
+  <h2 id="mirror-title">Mirror to other roof</h2>
+  <p id="mirror-note"></p>
+  <div class="roof-samples">
+    <figure><figcaption>Now</figcaption><svg id="roof-before" aria-hidden="true"></svg></figure>
+    <figure><figcaption>After</figcaption><svg id="roof-after" aria-hidden="true"></svg></figure>
+  </div>
+  <div class="actions">
+    <button id="cancel-mirror" autofocus>Cancel</button>
+    <button id="apply-mirror">Copy decorations</button>
+  </div>
+</dialog>
+<footer>Decorations are a sketch, not a cutting or baking template.</footer><script type="module" src="./app.js"></script></body></html>

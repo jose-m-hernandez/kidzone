@@ -1,7 +1,7 @@
 import {SAVE_KEY,readCreations,writeCreations} from './saves.js';
 import {candyParts} from './candy.js';
 import {tools} from './tools.js';
-import {panels,createDesign,contains,decorationScale} from './model.js';
+import {panels,createDesign,contains,decorationScale,oppositeRoof,mirrorRoof} from './model.js';
 import {createHistory} from './history.js';
 const $=id=>document.getElementById(id),svgNS='http://www.w3.org/2000/svg';
 const design=createDesign();let selected=panels[0],tool='icing',color='#fff3d5',cursor=[200,190],stroke=null,view=null,decorationSize=1;
@@ -128,6 +128,19 @@ function previewAt([x, y]) {
   preview.firstChild.setAttribute('transform', `translate(${x} ${y})`);
 }
 
+function drawDecoration(parent, item) {
+  if (item.tool !== 'icing') return drawStamp(parent, item);
+  const width = 7 * decorationScale(item);
+  if (item.points.length === 1) {
+    const [cx, cy] = item.points[0];
+    parent.append(element('circle', {cx, cy, r: width / 2, fill: item.color}));
+  }
+  parent.append(element('polyline', {
+    points: item.points.join(' '), fill: 'none', stroke: item.color,
+    'stroke-width': width, 'stroke-linecap': 'round', 'stroke-linejoin': 'round'
+  }));
+}
+
 function render(){
  hidePreview();
  $('decoration-size-value').textContent=`${Math.round(decorationSize*100)}%`;
@@ -137,10 +150,10 @@ function render(){
  );
  if(p.id==='front'||p.id==='back'){$('art').append(element('rect',{x:160,y:246,width:80,height:134,fill:'#77472f',stroke:'#fff3d5','stroke-width':6}),element('circle',{cx:221,cy:324,r:5,fill:'#edbd59'}));}
  if(p.id==='left'||p.id==='right'){$('art').append(element('rect',{x:141,y:61,width:118,height:86,fill:'#a8c7ba',stroke:'#fff3d5','stroke-width':7}),element('path',{d:'M200 61V147M141 104H259',stroke:'#fff3d5','stroke-width':6}));}
- for(const item of [...design[p.id],...(stroke?[stroke]:[])]){
-  if(item.tool==='icing'){$('art').append(element('polyline',{points:item.points.map(pt=>pt.join(',')).join(' '),fill:'none',stroke:item.color,'stroke-width':7*decorationScale(item),'stroke-linecap':'round','stroke-linejoin':'round'}));if(item.points.length===1)$('art').append(element('circle',{cx:item.points[0][0],cy:item.points[0][1],r:3.5*decorationScale(item),fill:item.color}));}
-  else drawStamp($('art'), item);
- }
+ for (const item of design[p.id]) drawDecoration($('art'), item);
+ if (stroke) drawDecoration($('art'), stroke);
+ $('mirror').hidden = !oppositeRoof(p.id);
+ $('mirror').disabled = !design[p.id].length;
  $('marker').setAttribute('transform',`translate(${cursor.join(' ')})`);
  $('undo').disabled=!edits.canUndo(p.id);
  $('redo').disabled=!edits.canRedo(p.id);
@@ -155,13 +168,50 @@ let pending=0;
 function scheduleRender(){if(!pending)pending=requestAnimationFrame(()=>{pending=0;render();});}
 function finishStroke(){if(!stroke)return;edits.add(selected.id, stroke);stroke=null;render();}
 $('decoration-size').oninput=()=>{release();decorationSize=Number($('decoration-size').value)/100;render();};
-$('panel').onchange = () => {
+function selectPanel(id) {
   release();
-  selected = panels.find(panel => panel.id === $('panel').value);
+  selected = panels.find(panel => panel.id === id);
+  $('panel').value = id;
   cursor = [selected.w / 2, selected.h / 2];
-  view?.facePanel(selected.id);
+  view?.facePanel(id);
   render();
+}
+$('panel').onchange = () => selectPanel($('panel').value);
+
+// The modal holds a proposed copy only. Cancel and Escape leave both
+// panels and their histories untouched.
+const mirrorDialog = $('mirror-dialog');
+$('mirror').onclick = () => {
+  release();
+  const target = panels.find(panel => panel.id === oppositeRoof(selected.id));
+  if (!target || !design[selected.id].length) return;
+  const current = design[target.id];
+  const proposal = mirrorRoof(selected, design[selected.id]);
+  $('mirror-title').textContent = `Mirror onto the ${target.name.toLowerCase()}?`;
+  $('mirror-note').textContent = current.length
+    ? 'This replaces the decorations shown under Now. Your starting piece stays the same.'
+    : 'Your starting piece stays the same. You can undo the copy on the other roof.';
+  $('apply-mirror').textContent = current.length ? 'Replace decorations' : 'Copy decorations';
+  for (const [svg, items] of [[$('roof-before'), current], [$('roof-after'), proposal]]) {
+    svg.setAttribute('viewBox', `0 0 ${target.w} ${target.h}`);
+    svg.replaceChildren();
+    for (const item of items) drawDecoration(svg, item);
+  }
+  $('apply-mirror').onclick = () => {
+    edits.replace(target.id, proposal);
+    mirrorDialog.close();
+    selectPanel(target.id);
+    $('undo').focus({preventScroll: true});
+  };
+  mirrorDialog.showModal();
 };
+$('cancel-mirror').onclick = () => mirrorDialog.close();
+mirrorDialog.onclose = () => {
+  $('apply-mirror').onclick = null;
+  $('roof-before').replaceChildren();
+  $('roof-after').replaceChildren();
+};
+
 for (const button of tray.children) {
   button.onclick = () => {
     release();
