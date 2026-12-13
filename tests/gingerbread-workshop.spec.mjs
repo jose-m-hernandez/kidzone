@@ -223,3 +223,19 @@ test('a keyboard stamp preview stays out of the house until placement', async ({
   await expect(ghost).toHaveCount(0);
   await expect(editor.locator('[data-candy="star"]')).toHaveCount(1);
 });
+
+test('fixed artwork disables color but keeps size and remembers the last swatch', async ({page}) => {
+  await page.goto('/projects/gingerbread-workshop/');
+  const palette = page.getByRole('group', {name: 'Decoration color'});
+  const berry = palette.getByRole('button', {name: 'Berry'});
+  await berry.click();
+  await page.getByRole('button', {name: /Sugar star$/}).click();
+  await expect(palette.locator('button:disabled')).toHaveCount(5);
+  await expect(palette.locator('[aria-pressed="true"]')).toHaveCount(0);
+  await expect(page.getByLabel('Decoration size')).toBeEnabled();
+  await page.getByRole('button', {name: /Gumdrop$/}).click();
+  await expect(palette.locator('button:enabled')).toHaveCount(5);
+  await expect(berry).toHaveAttribute('aria-pressed', 'true');
+  await page.locator('#editor').press('Space');
+  await expect(page.locator('[data-candy="gumdrop"] > circle').first()).toHaveAttribute('fill', '#ce5262');
+});

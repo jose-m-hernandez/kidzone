@@ -58,16 +58,13 @@ for (const [name, value] of colors) {
   swatch.type = 'button';
   swatch.title = name;
   swatch.setAttribute('aria-label', name);
-  swatch.setAttribute('aria-pressed', String(value === color));
+  swatch.value = value;
   swatch.style.setProperty('--swatch', value);
   swatch.onclick = () => {
     release();
     hidePreview();
     color = value;
-    $('color-name').textContent = name;
-    for (const button of palette.children) {
-      button.setAttribute('aria-pressed', String(button === swatch));
-    }
+    updateToolControls();
     updateToolPicture(tool);
   };
   palette.append(swatch);
@@ -80,15 +77,22 @@ function updateToolPicture(id) {
   }
 }
 
-function showToolHint() {
+function updateToolControls() {
   const current = tools.find(entry => entry.id === tool);
+  // Keep the last swatch in memory, but show no selection for fixed artwork.
+  const canTint = current.colorMode === 'palette';
+  for (const swatch of palette.children) {
+    swatch.disabled = !canTint;
+    swatch.setAttribute('aria-pressed', String(canTint && swatch.value === color));
+  }
+  $('color-name').textContent = canTint ? colors.find(([, value]) => value === color)[0] : 'Fixed';
   $('tool-hint').textContent = current.kind === 'stroke'
     ? 'Slide to make your next icing line thinner or thicker.'
-    : current.colorMode === 'fixed'
+    : !canTint
       ? 'This decoration keeps its own colors. You can change its size.'
       : 'Choose a color and size for your next decoration.';
 }
-showToolHint();
+updateToolControls();
 
 function element(tag,attributes){const el=document.createElementNS(svgNS,tag);for(const [key,value]of Object.entries(attributes))el.setAttribute(key,value);return el;}
 function drawStamp(parent, item) {
@@ -167,7 +171,7 @@ for (const button of tray.children) {
     if (previous !== tool) {
       updateToolPicture(previous);
       updateToolPicture(tool);
-      showToolHint();
+      updateToolControls();
     }
     for (const option of tray.children) {
       option.setAttribute('aria-pressed', String(option === button));
