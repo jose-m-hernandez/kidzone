@@ -145,3 +145,10 @@ larger previews, shorter summaries and less dominant metadata. Keep age,
 input and privacy badges visible, all project links and relative asset paths.
 Show it to Desiree before extending the redesign. This companion does not
 implement the Gingerbread plan above.
+
+## Review feedback from Jose (2026-12-13)
+
+- Polish the workshop where it sits. Adapting it to a Claude artifact comes later and is not part of this work; don't build anything that would prevent it.
+- Keep the card maker separable: it takes a house picture and a greeting and doesn't depend on saved houses or a server. Keep all browser storage access in one place.
+- Moving or removing one candy stays on the roadmap; much of the editing support is already built underneath.
+- Autosave migration has to be right. Before building it, back up the one existing house with "Save house file". Test with a copy of that save: nothing lost or overwritten after migrating and reloading.
