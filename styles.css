@@ -157,13 +157,12 @@ main {
 
 .project-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr));
   gap: 1rem;
 }
 
 .project-card {
   display: grid;
-  min-height: 19rem;
   border: 3px solid var(--line);
   border-radius: 8px;
   background: var(--cloud);
@@ -171,9 +170,14 @@ main {
   overflow: hidden;
 }
 
+.project-card > a:focus-visible {
+  outline: 4px solid var(--lake);
+  outline-offset: -4px;
+}
+
 .project-card > a {
   display: grid;
-  align-content: space-between;
+  grid-template-rows: auto 1fr auto;
   gap: 1rem;
   padding: 1rem;
   color: inherit;
@@ -207,28 +211,28 @@ main {
 }
 
 .project-card h3 {
-  max-width: 14ch;
-  font-size: 2rem;
+  font-size: 1.7rem;
   line-height: 1.08;
 }
 
 .project-card p {
   font-size: 1rem;
-  font-weight: 650;
-  line-height: 1.5;
+  font-weight: 500;
+  line-height: 1.45;
 }
 
 .project-card-top {
   display: grid;
-  gap: 0.8rem;
+  align-content: start;
+  gap: 0.65rem;
 }
 
 .project-meta {
   display: flex;
-  align-items: start;
+  align-items: center;
+  flex-wrap: wrap;
   justify-content: space-between;
-  gap: 0.6rem;
-  min-height: 2rem;
+  gap: 0.5rem;
 }
 
 .project-tags {
@@ -246,21 +250,35 @@ main {
 .project-tag,
 .project-meta time,
 .project-safety-badge {
-  padding: 0.25rem 0.5rem;
-  border: 2px solid var(--line);
-  border-radius: 8px;
-  background: rgb(255 250 240 / 82%);
-  font-size: 0.85rem;
+  font-size: 0.75rem;
+  font-weight: 650;
+  color: #36536a;
+}
+
+/* Categories read like shelf labels; practical details keep their badges. */
+.project-tag {
+  color: var(--ink);
+  font-size: 0.7rem;
   font-weight: 850;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.project-tag + .project-tag::before {
+  content: "/";
+  margin-right: 0.45rem;
+  color: #36536a;
 }
 
 .project-meta time {
   flex: 0 0 auto;
-  background: var(--cloud);
 }
 
 .project-safety-badge {
-  border-color: #36536a;
+  padding: 0.2rem 0.4rem;
+  border: 2px solid #36536a;
+  border-radius: 8px;
+  font-weight: 850;
   color: #172332;
   background: rgb(255 255 255 / 72%);
   font-size: 0.78rem;
@@ -355,12 +373,8 @@ footer {
     font-size: 1.8rem;
   }
 
-  .project-card {
-    min-height: 16rem;
-  }
-
   .project-card h3 {
-    font-size: 1.7rem;
+    font-size: 1.5rem;
   }
 
   .footer-content {

@@ -38,5 +38,7 @@
         "reason": "Physics simulation for the falling fruit and their pieces."
       }
     ]
-  }
+  },
+  "updatedAt": "2026-09-14T14:24:37-07:00",
+  "updatedAtSource": "latest project-content commit; excludes gallery previews, project metadata and documentation"
 }

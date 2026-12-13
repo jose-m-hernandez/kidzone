@@ -25,6 +25,8 @@ the entry must stay inside the project folder.
   "description": "A playful experiment about changing wings and watching what happens.",
   "date": "2026-05-23",
   "dateSource": "project metadata",
+  "updatedAt": "2026-05-23T12:00:00Z",
+  "updatedAtSource": "initial release",
   "entry": "index.html",
   "cta": "Start experimenting",
   "tags": ["science", "craft"],
@@ -46,8 +48,21 @@ the entry must stay inside the project folder.
 }
 ```
 
-The landing page shelf lists projects **newest first by `date`**; `order` only
-breaks ties between projects with the same date. Set `"shelf": false` to keep a
+The shelf shows **Created** using `date`, the original creation date. Preserve
+that date and its `dateSource` when updating a project, including projects that
+predate this repository. Do not substitute a migration or screenshot date.
+
+The shelf sorts **most recently updated first by `updatedAt`**, an ISO timestamp
+with a timezone. Bump it when shipping changes to a project's playable content,
+controls, artwork or behavior, and briefly explain the source in `updatedAtSource`.
+Gallery-only previews, documentation and metadata housekeeping do not count as
+a new playable update. The initial timestamps were seeded from the latest
+project-content commits, excluding those housekeeping files. They describe
+repository content updates, not original authorship or deployment times.
+Older metadata without `updatedAt` falls back to `date`; `order` then title break
+ties. Run `node scripts/update-project-index.mjs` after metadata updates.
+
+Set `"shelf": false` to keep a
 project published and in `projects/index.json` but off the shelf (the
 `make-a-game` starter uses this; the hero links to it instead).
 

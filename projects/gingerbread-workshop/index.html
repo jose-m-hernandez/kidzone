@@ -25,7 +25,10 @@
 </head>
 <body>
 <header>
-  <a href="../../">← Kidzone</a>
+  <div id="house-access" hidden>
+    <button id="my-houses" aria-haspopup="dialog" aria-controls="saved-houses" hidden>My houses</button>
+    <p id="manual-save-status" role="status" aria-live="polite"></p>
+  </div>
   <h1>
     <svg class="cookie" viewBox="0 0 48 48" aria-hidden="true">
       <path d="M6 21 24 5l18 16v20H6Z" fill="#b56a36" stroke="#824226" stroke-width="3" stroke-linejoin="round"/>
@@ -44,9 +47,9 @@
   <div class="heading">
     <h2 id="preview-title">Your little house</h2>
     <select id="scenery" aria-label="Scenery">
-      <option value="woods">Snowy Woods</option>
-      <option value="beach">Peppermint Beach</option>
-      <option value="meadow">Candy Meadow</option>
+      <option value="woods">🌲 Snowy Woods</option>
+      <option value="beach">🏖️ Peppermint Beach</option>
+      <option value="meadow">🌼 Candy Meadow</option>
     </select>
     <button id="explore" aria-expanded="false" aria-controls="scenery navigation room-palette house-tools">Explore</button>
   </div>
@@ -102,30 +105,29 @@
   </div>
 </section>
 <section class="keepsakes" aria-labelledby="keep-title">
-  <h2 id="keep-title">Take it home</h2>
+  <h2 id="keep-title">Make a card</h2>
   <div class="actions">
-    <button id="reveal" disabled>Watch it come together</button>
-    <button id="download-file">Download editable house file</button>
+    <button id="reveal" disabled><span aria-hidden="true">▶</span> See it come together</button>
+  </div>
+  <p class="hint">Watch your house come together, then take a picture and add a greeting.</p>
+</section>
+
+</main>
+<dialog id="saved-houses" aria-labelledby="saved-title">
+<div class="saved-creations">
+  <div class="heading"><h2 id="saved-title">My houses</h2><button id="close-houses" autofocus>Done</button></div>
+  <button id="save-creation">Save a copy</button>
+  <div id="house-list" class="house-list" role="group" aria-label="Saved houses"></div>
+  <div class="actions"><button id="load-creation">Open saved house</button><button id="delete-creation">Delete saved house</button></div>
+  <div class="actions">
+    <button id="download-file"><span aria-hidden="true">📄</span> Download editable house (.json)</button>
     <button id="open-file">Open house file</button>
     <input type="file" id="house-file" accept=".json,application/json" hidden>
   </div>
-  <p class="hint">Watch your house assemble, then save a PNG postcard, a view-only HTML5 ZIP or an editable JSON house file.</p>
   <p id="file-status" role="status"></p>
-</section>
-<section class="saved-creations" aria-labelledby="saved-title">
-  <h2 id="saved-title">Your saved creations</h2>
-  <div class="save-row">
-    <div>
-<label for="creation-name">Creation name</label><input id="creation-name" type="text" maxlength="60" placeholder="My candy cottage" autocomplete="off"></div>
-<button id="save-creation">Save a copy</button>
-  </div>
-  <div class="save-row">
-    <div><label for="saved-creation">Saved houses</label><select id="saved-creation"></select></div>
-<div class="actions"><button id="load-creation">Open saved house</button><button id="delete-creation">Delete saved house</button></div>
-  </div>
   <p class="hint">Save a copy before reloading. Houses stay in this browser on this device. Clearing browser data removes them.</p><p id="save-status" role="status" aria-live="polite"></p>
-</section>
-</main>
+</div>
+</dialog>
 <dialog id="unsaved" aria-labelledby="unsaved-title">
   <h2 id="unsaved-title">Keep your changes?</h2>
   <p>Save a copy in this browser before switching houses.</p>
@@ -135,7 +137,7 @@
     <button id="stay" autofocus>Cancel</button>
   </div>
   <p id="recovery-status" role="status"></p>
-  <button id="recover-file">Download editable house file</button>
+  <button id="recover-file"><span aria-hidden="true">📄</span> Download editable house (.json)</button>
 </dialog>
 <dialog id="welcome" aria-labelledby="welcome-title">
   <h2 id="welcome-title">Choose your house</h2>
@@ -143,7 +145,7 @@
   <div id="models"></div>
   <label><input type="checkbox" id="starter"> Start with icing and candy</label>
   <div class="actions">
-    <select id="browse-saves" aria-label="Open a saved house"></select>
+    <button id="browse-saves">My houses</button>
     <button id="browse-file">Open a file</button>
     <button id="back-to-house" hidden>Cancel</button>
   </div>
@@ -162,15 +164,26 @@
 <dialog id="show" aria-labelledby="show-title">
   <h2 id="show-title" role="status">Building your house…</h2>
   <div id="stage"></div>
+  <div id="photo-framing" hidden>
+    <p class="hint" id="photo-help">Drag to turn your house. Use the buttons or arrow keys to turn and tilt; + / − to zoom.</p>
+    <div class="actions" role="group" aria-label="Frame your picture">
+      <button data-photo-action="turn-left">↶ Turn left</button>
+      <button data-photo-action="turn-right">Turn right ↷</button>
+      <button data-photo-action="forward">Tilt up</button>
+      <button data-photo-action="backward">Tilt down</button>
+      <button data-photo-action="zoom-in">＋ Zoom in</button>
+      <button data-photo-action="zoom-out">− Zoom out</button>
+    </div>
+  </div>
   <div id="postcard" hidden>
     <div id="picture-preview"></div>
     <label for="greeting">Your greeting</label>
     <input id="greeting" maxlength="48" value="My gingerbread house" autocomplete="off">
     <p class="hint" id="picture-note"></p>
+    <button id="retake" hidden>↶ Retake picture</button>
     <div class="actions">
-      <button id="download-picture">Download PNG</button>
-      <button id="zip">HTML5 viewer ZIP</button>
-      <button id="save-file">Save house file</button>
+      <button id="download-picture"><span aria-hidden="true">🖼️</span> Download picture (.png)</button>
+      <button id="zip"><span aria-hidden="true">📦</span> Download 3D viewer (.zip)</button>
     </div>
     <p id="export-status" role="status"></p>
   </div>
@@ -198,4 +211,4 @@
     <button id="apply-mirror">Copy decorations</button>
   </div>
 </dialog>
-<footer>Decorations are a sketch, not a cutting or baking template.</footer><script type="module" src="./app.js"></script></body></html>
+<footer><a href="../../">← Kidzone</a><p>Decorations are a sketch, not a cutting or baking template.</p></footer><script type="module" src="./app.js"></script></body></html>

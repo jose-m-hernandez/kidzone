@@ -89,13 +89,13 @@ function projectCard(project) {
 
   link.href = project.href;
   title.textContent = project.title;
-  description.textContent = project.description ?? project.summary;
+  description.textContent = project.summary ?? project.description;
   cta.textContent = project.cta ?? "Open project";
 
   if (project.date) {
     date.dateTime = project.date;
-    date.textContent = formatProjectDate(project.date);
-    date.title = project.dateSource ?? "";
+    date.textContent = `Created ${formatProjectDate(project.date)}`;
+    date.title = `Originally created · ${project.dateSource ?? "project metadata"}`;
   }
 
   for (const tag of project.tags ?? []) {

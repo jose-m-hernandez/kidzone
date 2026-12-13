@@ -42,15 +42,17 @@ the reflected path. Cancel keeps both pieces unchanged. Confirming replaces
 the other slope and selects it so Undo restores its previous design.
 
 **Watch it come together** traces icing in the direction you drew it as
-the pieces land in puffs of powdered sugar. The camera holds the final scene until you choose **Take a picture** for a 1600 × 1200 postcard or return to decorating.
-Save the PNG with your greeting, a view-only HTML5 ZIP, or one editable JSON house file. Without WebGL the postcard shows
-the selected flat piece. Closing the card restores your original view.
+the pieces land in puffs of powdered sugar. After assembly, drag to turn the finished house or use the turn, tilt and zoom buttons to frame it. Arrow keys turn and tilt; +/− zoom. Snow and smoke stay frozen. These photo adjustments leave the decorating view and saved house unchanged. Choose **Take a picture** for a 1600 × 1200 postcard or return to decorating.
+Download the PNG with your greeting or a view-only HTML5 ZIP from the postcard. Download an editable JSON house file from **My houses**. Without WebGL the postcard shows
+the selected flat piece. **Retake picture** returns to the same framing angle without replaying assembly. Adjust the view and take another picture; your greeting stays. Closing the card restores your original view.
 
 Before switching houses, save your changes, discard them or cancel.
-**Download editable house file** also works directly from the table if browser
+**Download editable house (.json)** in **My houses** also works if browser
 storage is full. Check the download before discarding your edits.
 
-Use Save a copy to keep up to 20 named designs in this browser on this device.
+Open **My houses** at the top left to use Save a copy, Open saved house, or Delete saved house. The popup appears after you start decorating (including changing room colors), or immediately if this browser already has saved houses. Done or Escape returns to the table. Saving is still manual. A status beside My houses says Not saved yet until you save a browser copy or open one, and returns to Not saved yet after edits. A JSON download does not mark the house as saved in this browser.
+
+Use Save a copy to keep up to 20 designs in this browser on this device. My houses lists each copy by model icon and model name, with the last saved time for new copies. Older copies without a recorded timestamp say Date not recorded and show a stable short copy code to distinguish them; their stored names and artwork are preserved, without a migration. Saving is still manual and creates a new copy.
 Open saved house restores a copy; save again to keep edits as a new version.
 Delete saved house removes that saved copy without changing the current design.
 Saved-house lists stay in sync between tabs; saving or deleting rereads the
@@ -114,7 +116,7 @@ including touch candy placement, icing, keyboard placement/navigation, undo/redo
 panel isolation, roof controls, interior steps, reduced motion, console errors,
 and absence of external requests. Real phones and Safari are not yet tested.
 
-Use **Save house file** to take one design to another device. **Open house file** previews it before replacing the working copy. Browser saves stay separate.
+Use **Download editable house (.json)** in **My houses** to take one design to another device. **Open house file** previews it before replacing the working copy. Browser saves stay separate.
 
 ## Scenery
 
