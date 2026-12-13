@@ -1,6 +1,7 @@
+import {models} from './model.js';
 import {validateDesign} from './design.js';
 
-/** @typedef {{id: string, name: string, design: import('./model.js').Design}} Creation */
+/** @typedef {{id: string, name: string, kit?: string, design: import('./model.js').Design}} Creation */
 /** @typedef {{version: 1, creations: Creation[]}} Library */
 
 export const SAVE_KEY = 'kidzone.gingerbread-workshop.creations.v1';
@@ -13,6 +14,9 @@ export function validateLibrary(value) {
   for (const entry of value.creations) {
     if (typeof entry.id !== 'string' || typeof entry.name !== 'string' || entry.name.length > 60 || !entry.design) {
       throw new Error('Invalid saved creation.');
+    }
+    if (entry.kit !== undefined && !models.some(model => model.id === entry.kit)) {
+      throw new Error('Unknown house model.');
     }
     validateDesign(entry.design);
   }

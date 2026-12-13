@@ -64,10 +64,28 @@ export function oppositeRoof(id) {
 
 export function mirrorRoof(panel, items) {
   if (!oppositeRoof(panel.id)) throw new Error('Choose a roof piece.');
-  return items.map(item => ({
+  return items.map(item => reflect(panel, item));
+}
+
+export function reflect(panel, item) {
+  return {
     ...item,
     tool: item.tool === 'candy-cane' ? 'candy-cane-flipped'
       : item.tool === 'candy-cane-flipped' ? 'candy-cane' : item.tool,
     points: item.points.map(([x, y]) => [panel.w - x, y])
-  }));
+  };
+}
+
+// All three kits use the same drawing paper. Only the height of the walls
+// and the rise above the eaves change when we fold it into a house.
+export const models = [
+  {id: 'cottage-7', name: 'Cottage', wall: 2.6, rise: 1.2},
+  {id: 'aframe-7', name: 'A-frame', wall: 0.85, rise: 3.6},
+  {id: 'lodge-7', name: 'Lodge', wall: 3.25, rise: 0.65}
+];
+
+export function partner(id) {
+  if (id === 'left') return 'right';
+  if (id === 'right') return 'left';
+  return oppositeRoof(id);
 }

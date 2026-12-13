@@ -61,3 +61,24 @@ test('mirroring flips icing and canes without changing the source or losing the 
   edits.redo(right);
   assert.equal(house[right].length, 2);
 });
+
+test('paired wall and roof edits undo from either piece without losing solo work', () => {
+  for (const [a,b,width] of [['left','right',400], ['roof-right','roof-left',440]]) {
+    const house = createDesign();
+    const edits = createHistory(house);
+    edits.add(b, star);
+    edits.add(a, {...star, tool:'candy-cane'}, true);
+    assert.deepEqual(house[b][1].points, [[width-120,130]]);
+    assert.equal(house[b][1].tool, 'candy-cane-flipped');
+    edits.add(b, star);
+    assert.equal(edits.canUndo(a), false);
+    edits.undo(b);
+    edits.undo(a);
+    assert.equal(house[b].length, 1);
+    edits.redo(b);
+    assert.equal(house[a].length, 1);
+    edits.undo(b);
+    edits.add(a, star);
+    assert.equal(edits.canRedo(b), false);
+  }
+});

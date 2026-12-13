@@ -23,9 +23,14 @@
     <a href="#house">See house ↓</a>
   </div>
   <div class="piece">
+    <label for="model">House shape</label>
+    <select id="model"></select>
+  </div>
+  <div class="piece">
     <label for="panel">Your gingerbread piece</label>
     <select id="panel"></select>
   </div>
+  <label id="link-pair" hidden><input type="checkbox" id="paired"> <span id="pair-label"></span></label>
   <div class="paper"><svg id="editor" tabindex="0" role="application" aria-label="Panel decorator. Arrow keys move the marker; Space places candy or icing. Drag to draw icing." viewBox="-20 -20 440 420"><defs>
     <radialGradient id="baked" cx="46%" cy="40%" r="70%">
       <stop stop-color="#d89651"/><stop offset="1" stop-color="#9b5025"/>

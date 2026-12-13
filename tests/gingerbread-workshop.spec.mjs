@@ -292,3 +292,22 @@ test('a portable house opens only after confirmation', async ({page}) => {
   await page.locator('#confirm-open').click();
   await expect(page.locator('#status')).toContainText('1 decoration here');
 });
+
+test('A-frame links walls and roof independently and keeps existing art', async ({page}) => {
+  await page.goto('http://127.0.0.1:4173/projects/gingerbread-workshop/');
+  await page.locator('#model').selectOption('aframe-7');
+  const panel = page.locator('#panel');
+  await panel.selectOption('left');
+  await expect(page.locator('#paired')).toBeChecked();
+  await page.locator('#editor').press('Space');
+  await panel.selectOption('right');
+  await expect(page.locator('#status')).toContainText('1 decoration here · 2 on your house');
+  await page.locator('#paired').uncheck();
+  await panel.selectOption('roof-left');
+  await expect(page.locator('#paired')).toBeChecked();
+  await page.locator('#editor').press('Space');
+  await panel.selectOption('right');
+  await expect(page.locator('#paired')).not.toBeChecked();
+  await page.locator('#model').selectOption('lodge-7');
+  await expect(page.locator('#status')).toContainText('4 on your house');
+});

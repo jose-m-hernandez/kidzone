@@ -36,3 +36,9 @@ test('unknown versions, metadata, artwork and off-panel points cannot load', () 
     assert.throws(() => decodeHouse(JSON.stringify(house)));
   }
 });
+
+test('all three house profiles retain the same drawing coordinates', () => {
+  for (const kit of ['cottage-7', 'aframe-7', 'lodge-7']) {
+    assert.deepEqual(decodeHouse(encodeHouse(example, kit), true), {kit, design: example});
+  }
+});

@@ -1,4 +1,4 @@
-import {addDecoration, nextLayer, panels} from './model.js';
+import {addDecoration, nextLayer, panels, partner, reflect} from './model.js';
 
 // The editor owns one history per open house. Each piece has its own timeline,
 // but all pieces share layer numbers so a redo cannot collide with a new stamp.
@@ -9,16 +9,28 @@ export function createHistory(design) {
   function record(id, edit) {
     const {past, future} = timelines.get(id);
     past.push(edit);
+    // Branching on either piece invalidates a shared redo on both.
+    for (const old of future) {
+      if (old.pair) timelines.get(partner(id)).future.length = 0;
+    }
     future.length = 0;
   }
 
   // A single stamp or stroke only needs one saved item. For a whole-piece
   // change, keep the displaced list so Undo can put it back in one step.
-  function add(id, item) {
+  function add(id, item, mirror = false) {
     if (!addDecoration(design, id, item, layer)) return false;
     const placed = design[id].at(-1);
     layer++;
-    record(id, {kind: 'add', item: placed});
+    const other = mirror && partner(id);
+    if (other) {
+      const copy = reflect(panels.find(p => p.id === id), placed);
+      copy.layer = layer++;
+      design[other].push(copy);
+      const edit = {kind: 'add', pair: {[id]: placed, [other]: copy}};
+      record(id, edit);
+      record(other, edit);
+    } else record(id, {kind: 'add', item: placed});
     return true;
   }
 
@@ -31,28 +43,32 @@ export function createHistory(design) {
     record(id, {kind: 'replace', before, after});
   }
 
-  function undo(id) {
-    const {past, future} = timelines.get(id);
-    const edit = past.pop();
-    if (!edit) return;
-    if (edit.kind === 'add') design[id].pop();
-    else design[id] = edit.before;
-    future.push(edit);
+  // A mirrored stroke is one edit shared by two timelines. Never pop a
+  // newer, independent decoration off the opposite wall by mistake.
+  function available(id, from) {
+    const edit = timelines.get(id)[from].at(-1);
+    return !!edit && (!edit.pair || timelines.get(partner(id))[from].at(-1) === edit);
   }
 
-  function redo(id) {
-    const {past, future} = timelines.get(id);
-    const edit = future.pop();
-    if (!edit) return;
-    if (edit.kind === 'add') design[id].push(edit.item);
-    else design[id] = edit.after;
-    past.push(edit);
+  function move(id, from, to) {
+    if (!available(id, from)) return;
+    const edit = timelines.get(id)[from].at(-1);
+    for (const key of edit.pair ? Object.keys(edit.pair) : [id]) {
+      const timeline = timelines.get(key);
+      timeline[to].push(timeline[from].pop());
+      const undoing = from === 'past';
+      if (edit.kind === 'replace') design[key] = undoing ? edit.before : edit.after;
+      else if (undoing) design[key].pop();
+      else design[key].push(edit.pair?.[key] ?? edit.item);
+    }
   }
 
   return {
-    add, replace, undo, redo,
-    canUndo: id => timelines.get(id).past.length > 0,
-    canRedo: id => timelines.get(id).future.length > 0,
+    add, replace,
+    undo: id => move(id, 'past', 'future'),
+    redo: id => move(id, 'future', 'past'),
+    canUndo: id => available(id, 'past'),
+    canRedo: id => available(id, 'future'),
     nextLayer: () => layer
   };
 }

@@ -1,10 +1,10 @@
 import {validateDesign} from './design.js';
-import {panels} from './model.js';
+import {panels, models} from './model.js';
 
 // Browser libraries and portable houses have separate versions. A file
 // represents one seven-piece kit and contains no library or session metadata.
 const format = 'kidzone-gingerbread';
-const kit = 'cottage-7';
+
 const maxBytes = 1024 * 1024;
 const header = ['format', 'version', 'kit', 'design'];
 const fields = ['tool', 'points', 'color', 'size', 'layer'];
@@ -39,23 +39,25 @@ function checkHouse(design) {
   return validateDesign(design);
 }
 
-export function encodeHouse(design) {
+export function encodeHouse(design, kit = models[0].id) {
+  if (!models.some(model => model.id === kit)) throw new Error('Unknown model.');
   const json = JSON.stringify({format, version: 1, kit, design: checkHouse(design)});
   if (new TextEncoder().encode(json).length > maxBytes) throw new Error('House file too large.');
   return json;
 }
 
-export function decodeHouse(json) {
+export function decodeHouse(json, withKit = false) {
   if (new TextEncoder().encode(json).length > maxBytes) throw new Error('House file too large.');
   const house = JSON.parse(json);
   checkKeys(house, header);
-  if (house.format !== format || house.version !== 1 || house.kit !== kit) {
+  if (house.format !== format || house.version !== 1 || !models.some(model => model.id === house.kit)) {
     throw new Error('Unsupported house format.');
   }
-  return checkHouse(house.design);
+  const design = checkHouse(house.design);
+  return withKit ? {design, kit: house.kit} : design;
 }
 
-export async function readHouse(file) {
+export async function readHouse(file, withKit = false) {
   if (file.size > maxBytes) throw new Error('House file too large.');
-  return decodeHouse(await file.text());
+  return decodeHouse(await file.text(), withKit);
 }

@@ -61,3 +61,5 @@ Open [Star Cottage](../projects/gingerbread-workshop/examples/star-cottage.json)
 The [file reader](../projects/gingerbread-workshop/house-file.js) accepts one JSON object with format `kidzone-gingerbread`, version 1, kit `cottage-7` and a complete `design`. The file excludes save names, library IDs, history and camera state.
 
 A file can contain up to 1 MiB, 500 decorations and 30,000 points in total. Stamps have exactly one point. Layers stop at 10,000,000. Unknown fields and invalid coordinates fail before preview. Opening a file requires confirmation and leaves the browser library untouched.
+
+The kit can also be `aframe-7` or `lodge-7`. They share panel coordinates with `cottage-7`. Library entries without a kit open as Cottage. Mirroring is an editor setting. Files contain both actual decorations.

@@ -3,11 +3,35 @@ import {download, postcard} from './keepsakes.js';
 import {SAVE_KEY,readCreations,writeCreations} from './saves.js';
 import {candyParts} from './candy.js';
 import {tools} from './tools.js';
-import {panels,createDesign,contains,decorationScale,oppositeRoof,mirrorRoof} from './model.js';
+import {partner,models,panels,createDesign,contains,decorationScale,oppositeRoof,mirrorRoof} from './model.js';
 import {createHistory} from './history.js';
 const $=id=>document.getElementById(id),svgNS='http://www.w3.org/2000/svg';
 const design=createDesign();let selected=panels[0],tool='icing',color='#fff3d5',cursor=[200,190],stroke=null,view=null,decorationSize=1;
 let edits = createHistory(design);
+for (const model of models) $('model').add(new Option(model.name, model.id));
+let kit = models[0].id;
+let linked = {walls: false, roof: false};
+const pairType = () => oppositeRoof(selected.id) ? 'roof' : 'walls';
+function chooseModel(id = models[0].id) {
+  kit = id;
+  $('model').value = id;
+  linked = {walls: id === 'aframe-7', roof: id === 'aframe-7'};
+  view?.setModel(id);
+}
+$('model').onchange = () => {
+  release();
+  chooseModel($('model').value);
+  view?.action('outside');
+  render();
+};
+$('paired').onchange = () => {
+  linked[pairType()] = $('paired').checked;
+  render();
+};
+function place(item) {
+  edits.add(selected.id, item, linked[pairType()]);
+}
+const snapshot = () => JSON.stringify({kit, design});
 // Fit each candy's own outline into the same small square. This keeps a
 // narrow cane and a wide window recognizable without stretching either one.
 function toolPicture(id) {
@@ -154,7 +178,10 @@ function render(){
  if(p.id==='left'||p.id==='right'){$('art').append(element('rect',{x:141,y:61,width:118,height:86,fill:'#a8c7ba',stroke:'#fff3d5','stroke-width':7}),element('path',{d:'M200 61V147M141 104H259',stroke:'#fff3d5','stroke-width':6}));}
  for (const item of design[p.id]) drawDecoration($('art'), item);
  if (stroke) drawDecoration($('art'), stroke);
- $('mirror').hidden = !oppositeRoof(p.id);
+ $('link-pair').hidden = !partner(p.id);
+ $('paired').checked = linked[pairType()];
+ $('pair-label').textContent = oppositeRoof(p.id) ? 'Mirror new decorations on both roof pieces' : 'Mirror new decorations on both side walls';
+ $('mirror').hidden = !oppositeRoof(p.id) || linked.roof;
  $('mirror').disabled = !design[p.id].length;
  $('marker').setAttribute('transform',`translate(${cursor.join(' ')})`);
  $('undo').disabled=!edits.canUndo(p.id);
@@ -168,7 +195,7 @@ function render(){
 }
 let pending=0;
 function scheduleRender(){if(!pending)pending=requestAnimationFrame(()=>{pending=0;render();});}
-function finishStroke(){if(!stroke)return;edits.add(selected.id, stroke);stroke=null;render();}
+function finishStroke(){if(!stroke)return;place(stroke);stroke=null;render();}
 $('decoration-size').oninput=()=>{release();decorationSize=Number($('decoration-size').value)/100;render();};
 function selectPanel(id) {
   release();
@@ -267,7 +294,7 @@ $('editor').addEventListener('pointerdown',e=>{
  if(tool==='icing')drawAt(pt);
  else if(contains(selected,...pt)){
   cursor=pt;
-  edits.add(selected.id, {tool,color,size:decorationSize,points:[pt]});
+  place({tool,color,size:decorationSize,points:[pt]});
   render();
  }
 });
@@ -298,7 +325,7 @@ for(const event of ['pointercancel','lostpointercapture'])$('editor').addEventLi
 $('editor').addEventListener('blur',release);
 window.addEventListener('blur',release);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)release();});
-$('editor').addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown',' ','Enter'].includes(e.key)){e.preventDefault();finishStroke();if(e.key===' '||e.key==='Enter'){edits.add(selected.id, {tool,color,size:decorationSize,points:[[...cursor]]});}else{const next=[cursor[0]+(e.key==='ArrowLeft'?-10:e.key==='ArrowRight'?10:0),cursor[1]+(e.key==='ArrowUp'?-10:e.key==='ArrowDown'?10:0)];if(contains(selected,...next))cursor=next;}render();if(e.key.startsWith('Arrow'))previewAt(cursor);}});
+$('editor').addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown',' ','Enter'].includes(e.key)){e.preventDefault();finishStroke();if(e.key===' '||e.key==='Enter'){place({tool,color,size:decorationSize,points:[[...cursor]]});}else{const next=[cursor[0]+(e.key==='ArrowLeft'?-10:e.key==='ArrowRight'?10:0),cursor[1]+(e.key==='ArrowUp'?-10:e.key==='ArrowDown'?10:0)];if(contains(selected,...next))cursor=next;}render();if(e.key.startsWith('Arrow'))previewAt(cursor);}});
 const pictureDialog = $('picture-dialog');
 $('picture').onclick = async () => {
   release();
@@ -332,17 +359,17 @@ pictureDialog.onclose = () => {
   $('download-picture').onclick = null;
 };
 
-let creations=[],storage=null,kept=JSON.stringify(design);
+let creations=[],storage=null,kept=snapshot();
 // Opening a file or starter changes the working copy only after confirmation.
 // Show the most decorated piece so a roof-only design never looks empty.
-function offerHouse(candidate, title) {
+function offerHouse({design: candidate, kit: shape}, title) {
   const dialog = $('open-dialog');
   const featured = panels.reduce((best, p) =>
     candidate[p.id].length > candidate[best.id].length ? p : best);
   const count = panels.reduce((sum, p) => sum + candidate[p.id].length, 0);
   $('open-title').textContent = title;
-  $('open-summary').textContent = `${featured.name} · ${count} decoration${count === 1 ? '' : 's'} on the house`;
-  const dirty = JSON.stringify(design) !== kept;
+  $('open-summary').textContent = `${models.find(m => m.id === shape).name} · ${featured.name} · ${count} decoration${count === 1 ? '' : 's'} on the house`;
+  const dirty = snapshot() !== kept;
   $('open-note').textContent = dirty
     ? 'Opening this house will replace your unsaved changes. Cancel to save them first.'
     : 'This opens a fresh working copy. Your saved houses stay the same.';
@@ -353,9 +380,10 @@ function offerHouse(candidate, title) {
   for (const item of candidate[featured.id]) drawDecoration(sample, item);
   $('confirm-open').onclick = () => {
     release();
+    chooseModel(shape);
     Object.assign(design, structuredClone(candidate));
     edits = createHistory(design);
-    kept = JSON.stringify(design);
+    kept = snapshot();
     $('creation-name').value = '';
     dialog.close();
     selectPanel(featured.id);
@@ -374,7 +402,7 @@ $('cancel-open').onclick = () => $('open-dialog').close();
 $('save-file').onclick = () => {
   release();
   try {
-    const json = encodeHouse(design);
+    const json = encodeHouse(design, kit);
     download(new Blob([json], {type: 'application/json'}), 'gingerbread-house.json');
     $('file-status').textContent = 'Use Open house file to decorate this JSON file again.';
   } catch {
@@ -388,7 +416,7 @@ $('house-file').onchange = async event => {
   if (!file) return;
   $('open-file').disabled = true;
   try {
-    const candidate = await readHouse(file);
+    const candidate = await readHouse(file, true);
     $('file-status').textContent = '';
     offerHouse(candidate, 'Open this house file?');
   } catch {
@@ -421,14 +449,14 @@ $('save-creation').onclick=()=>{
   const latest=readCreations(storage);
   if(latest.length>=20){creations=latest;showCreations();$('save-status').textContent='You have 20 saved houses. Delete an older copy to make room.';return;}
   const name=$('creation-name').value.trim()||`Candy cottage ${latest.length+1}`;
-  const entry={id:crypto.randomUUID(),name,design:structuredClone(design)};
-  const next=[entry,...latest];writeCreations(storage,next);kept=JSON.stringify(design);creations=next;showCreations(entry.id);$('save-status').textContent=`Saved “${name}” in this browser.`;
+  const entry={id:crypto.randomUUID(),name,kit,design:structuredClone(design)};
+  const next=[entry,...latest];writeCreations(storage,next);kept=snapshot();creations=next;showCreations(entry.id);$('save-status').textContent=`Saved “${name}” in this browser.`;
  }catch{$('save-status').textContent='Could not save this copy. Browser storage may be full, blocked, or unreadable. Your current design is still here.';}
 };
 $('load-creation').onclick=()=>{
  const entry=creations.find(c=>c.id===$('saved-creation').value);if(!entry)return;
- if(JSON.stringify(design)!==kept&&!window.confirm('Open this saved house? Your changes that are not saved will be lost.'))return;
- release();Object.assign(design,structuredClone(entry.design));edits=createHistory(design);kept=JSON.stringify(design);$('creation-name').value=entry.name;render();$('save-status').textContent=`Opened “${entry.name}”. Changes are saved only when you save another copy.`;
+ if(snapshot()!==kept&&!window.confirm('Open this saved house? Your changes that are not saved will be lost.'))return;
+ release();chooseModel(entry.kit);Object.assign(design,structuredClone(entry.design));edits=createHistory(design);kept=snapshot();$('creation-name').value=entry.name;render();$('save-status').textContent=`Opened “${entry.name}”. Changes are saved only when you save another copy.`;
 };
 $('delete-creation').onclick=()=>{
  const id=$('saved-creation').value;
@@ -443,6 +471,7 @@ render();
 try{
  const {createView}=await import('./view.js');
  view=createView($('scene'),({mode,lifted,text})=>{$('view-status').textContent=text;$('outside').setAttribute('aria-pressed',String(mode==='outside'));$('inside').setAttribute('aria-pressed',String(mode==='inside'));$('roof').setAttribute('aria-pressed',String(lifted));$('roof').textContent=lifted?'Put roof back':'Lift roof';$('zoom-in').disabled=$('zoom-out').disabled=mode==='inside';$('view-help').textContent=mode==='inside'?'Drag to look. Step with buttons or ↑ / ↓; turn with ← / →. Furniture and walls keep you inside.':'Drag to turn the house. Use + / − to look closer. Arrow keys also work.';});
+ view.setModel(kit);
  if (selected !== panels[0]) view.facePanel(selected.id);
  for(const id of ['outside','inside','roof','turn-left','turn-right','forward','backward','zoom-in','zoom-out'])$(id).onclick=()=>view.action(id);render();
 }catch(error){$('scene').replaceChildren(Object.assign(document.createElement('p'),{textContent:'The 3D view needs WebGL. You can still decorate the flat pieces here. Try another browser for the house preview.'}));for(const b of document.querySelectorAll('.view-tools button'))b.disabled=true;$('view-status').textContent='3D preview unavailable';}

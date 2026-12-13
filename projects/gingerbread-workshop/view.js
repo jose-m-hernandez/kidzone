@@ -1,6 +1,6 @@
 import {candyParts} from './candy.js';
 import * as THREE from './vendor/three.module.js';
-import {moveInside,decorationScale} from './model.js';
+import {models,moveInside,decorationScale} from './model.js';
 export function createView(host,report){
  const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setClearColor('#e8ede6');renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1;host.replaceChildren(renderer.domElement);
  const scene=new THREE.Scene(), camera=new THREE.PerspectiveCamera(48,1,.05,100);scene.add(new THREE.HemisphereLight(0xfff4d9,0x8e9d95,2.4));const sun=new THREE.DirectionalLight(0xffe5c5,3);sun.position.set(3,7,5);scene.add(sun);
@@ -30,15 +30,9 @@ export function createView(host,report){
  const base=new THREE.Mesh(new THREE.CylinderGeometry(3.65,3.8,.18,64),material('#fff8e8'));base.position.y=-.12;scene.add(base);
  const ground=new THREE.Mesh(new THREE.CircleGeometry(30,64),material('#e8ede6'));ground.rotation.x=-Math.PI/2;ground.position.y=-.23;scene.add(ground);
  // Each panel has one shared coordinate system for flat drawing and 3D placement.
- const specs={
- front:{tl:[-2,3.8,2],u:[4,0,0],v:[0,-3.8,0],g:true},
- back:{tl:[2,3.8,-2],u:[-4,0,0],v:[0,-3.8,0],g:true},
- left:{tl:[-2,2.6,-2],u:[0,0,4],v:[0,-2.6,0]},
- right:{tl:[2,2.6,2],u:[0,0,-4],v:[0,-2.6,0]},
- 'roof-left':{tl:[0,3.8,-2.2],u:[0,0,4.4],v:[-2.2,-1.32,0],roof:true},
- 'roof-right':{tl:[0,3.8,2.2],u:[0,0,-4.4],v:[2.2,-1.32,0],roof:true},
- floor:{tl:[-2,.015,-2],u:[4,0,0],v:[0,0,4]}
- };
+ let specs;
+ const shell = new THREE.Group();
+ house.add(shell);
  const vec=a=>new THREE.Vector3(...a);
  // Bake each static surface once. Strokes and candy are separate meshes,
  // so a new sprinkle never needs to redraw the cookie underneath it.
@@ -74,28 +68,71 @@ export function createView(host,report){
   parent.add(new THREE.Mesh(new THREE.TubeGeometry(path, 1, .065, 10), cream));
  }
 
+ // Simple furniture is built from original geometric shapes, with generous space beside it.
+ box(house,1.15,.34,1.9,'#784b3c',-.1,.3,.2);box(house,1.15,.22,1.85,'#fff1cf',-.1,.57,.2);box(house,1.18,.12,1.05,'#739b91',-.1,.72,.55);box(house,.8,.17,.4,'#fff7e3',-.1,.76,-.4);box(house,1.25,.85,.12,'#935e48',-.1,.6,-.78);
+ box(house,.65,.12,.65,'#af744b',-1.3,.72,-.5);for(const x of [-1.55,-1.05])for(const z of [-.75,-.25])box(house,.07,.68,.07,'#935e48',x,.34,z);
+ const stem=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,.43,12),cream);stem.position.set(-1.3,1,-.5);house.add(stem);const shade=new THREE.Mesh(new THREE.ConeGeometry(.27,.35,24,1,true),material('#ffe2a1'));shade.position.set(-1.3,1.33,-.5);house.add(shade);const glow=new THREE.PointLight('#ffd68c',2,3);glow.position.set(-1.3,1.2,-.5);house.add(glow);
+ function setModel(id) {
+ const {wall, rise} = models.find(model => model.id === id);
+ const peak = wall + rise;
+ // Only the cookie shell changes. Keep the camera, furniture and event
+ // listeners alive, and release the old panel textures before rebuilding.
+ for (const group of [shell, roof]) {
+  for (const mesh of group.children) {
+   mesh.geometry.dispose();
+   if (mesh.material !== cream) {
+    mesh.material.map.dispose();
+    mesh.material.dispose();
+   }
+  }
+  group.clear();
+ }
+ specs={
+ front:{tl:[-2,peak,2],u:[4,0,0],v:[0,-peak,0],g:true},
+ back:{tl:[2,peak,-2],u:[-4,0,0],v:[0,-peak,0],g:true},
+ left:{tl:[-2,wall,-2],u:[0,0,4],v:[0,-wall,0]},
+ right:{tl:[2,wall,2],u:[0,0,-4],v:[0,-wall,0]},
+ 'roof-left':{tl:[0,peak,-2.2],u:[0,0,4.4],v:[-2.2,-rise*1.1,0],roof:true},
+ 'roof-right':{tl:[0,peak,2.2],u:[0,0,-4.4],v:[2.2,-rise*1.1,0],roof:true},
+ floor:{tl:[-2,.015,-2],u:[4,0,0],v:[0,0,4]}
+ };
  for(const [id,s] of Object.entries(specs)){
   s.normal=vec(s.v).cross(vec(s.u)).normalize();s.point=(x,y,offset=0)=>vec(s.tl).addScaledVector(vec(s.u),x).addScaledVector(vec(s.v),y).addScaledVector(s.normal,offset);
+  // Keep the door and every decoration attached as the eaves move.
+  // The triangle and rectangle have separate vertical scales.
+  if (s.g) {
+   const split = 120 / 380;
+   s.point = (x, y, offset = 0) => {
+    const height = y < split ? peak - rise*y/split : wall*(1-y)/(1-split);
+    return vec(s.tl).addScaledVector(vec(s.u), x).setY(height).addScaledVector(s.normal, offset);
+   };
+  }
   const outline=s.g?[[0,1],[1,1],[1,120/380],[.5,0],[0,120/380]]:[[0,1],[1,1],[1,0],[0,0]];
-  const shape=new THREE.Shape(outline.map(([x,y])=>new THREE.Vector2(x,1-y)));const geometry=new THREE.ShapeGeometry(shape);const pos=geometry.attributes.position;const uv=geometry.attributes.uv;
+  const shape=new THREE.Shape(outline.map(([x,y])=>new THREE.Vector2(x,1-y)));const geometry=new THREE.ShapeGeometry(shape);
+  // Three.js triangulation can cross the eave. Split explicitly there.
+  if (s.g) {
+   const vertices = outline.map(([x,y]) => [x,1-y,0]);
+   geometry.setAttribute('position', new THREE.Float32BufferAttribute(vertices.flat(),3));
+   geometry.setAttribute('uv', new THREE.Float32BufferAttribute(outline.flat(),2));
+   geometry.setIndex([0,1,2,0,2,4,4,2,3]);
+  }
+  const pos=geometry.attributes.position;const uv=geometry.attributes.uv;
   for(let i=0;i<pos.count;i++){let x=pos.getX(i),y=pos.getY(i);const p=s.point(x,1-y);pos.setXYZ(i,p.x,p.y,p.z);uv.setXY(i,x,y);}geometry.computeVertexNormals();
   const canvas=document.createElement('canvas');canvas.width=512;canvas.height=512;bakePanel(id, outline, canvas);const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;
-  const m=new THREE.Mesh(geometry,new THREE.MeshStandardMaterial({map:texture,side:THREE.DoubleSide,roughness:1}));(s.roof?roof:house).add(m);
+  const m=new THREE.Mesh(geometry,new THREE.MeshStandardMaterial({map:texture,side:THREE.DoubleSide,roughness:1}));(s.roof?roof:shell).add(m);
   if (s.roof) {
    // The two sloping ends and the eave lift with this half of the roof.
    for (const x of [0, 1]) pipe(roof, s.point(x, 0), s.point(x, 1));
    pipe(roof, s.point(0, 1), s.point(1, 1));
   }
  }
- // Simple furniture is built from original geometric shapes, with generous space beside it.
- box(house,1.15,.34,1.9,'#784b3c',-.1,.3,.2);box(house,1.15,.22,1.85,'#fff1cf',-.1,.57,.2);box(house,1.18,.12,1.05,'#739b91',-.1,.72,.55);box(house,.8,.17,.4,'#fff7e3',-.1,.76,-.4);box(house,1.25,.85,.12,'#935e48',-.1,.6,-.78);
- box(house,.65,.12,.65,'#af744b',-1.3,.72,-.5);for(const x of [-1.55,-1.05])for(const z of [-.75,-.25])box(house,.07,.68,.07,'#935e48',x,.34,z);
- const stem=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,.43,12),cream);stem.position.set(-1.3,1,-.5);house.add(stem);const shade=new THREE.Mesh(new THREE.ConeGeometry(.27,.35,24,1,true),material('#ffe2a1'));shade.position.set(-1.3,1.33,-.5);house.add(shade);const glow=new THREE.PointLight('#ffd68c',2,3);glow.position.set(-1.3,1.2,-.5);house.add(glow);
  // Icing along the eaves and ridge makes the undecorated kit feel welcoming.
- pipe(roof, vec([0,3.8,-2.2]), vec([0,3.8,2.2]));
+ pipe(roof, vec([0,peak,-2.2]), vec([0,peak,2.2]));
  for (const x of [-2,2]) for (const z of [-2,2]) {
-  pipe(house, vec([x,0,z]), vec([x,2.6,z]));
+  pipe(shell, vec([x,0,z]), vec([x,wall,z]));
  }
+ }
+ setModel(models[0].id);
  let mode='outside',lifted=false,yaw=.65,pitch=.48,radius=9.7,insideYaw=0,insidePitch=0,position={x:1.25,z:1.35},frame=0;
  function invalidate(){if(!document.hidden&&!frame)frame=requestAnimationFrame(draw);}
  function draw(){frame=0;const w=host.clientWidth,h=host.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();
@@ -190,5 +227,5 @@ export function createView(host,report){
  host.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;if(mode==='outside'){yaw-=dx*.008;pitch=THREE.MathUtils.clamp(pitch+dy*.005,.12,1.2);}else{insideYaw-=dx*.006;insidePitch=THREE.MathUtils.clamp(insidePitch-dy*.005,-.7,.7);}invalidate();});
  const release=()=>{drag=null;};for(const event of ['pointerup','pointercancel','lostpointercapture','blur'])host.addEventListener(event,release);window.addEventListener('blur',release);
  host.addEventListener('keydown',e=>{const map={ArrowLeft:'turn-left',ArrowRight:'turn-right',ArrowUp:'forward',ArrowDown:'backward','+':'zoom-in','=':'zoom-in','-':'zoom-out'};if(map[e.key]){e.preventDefault();action(map[e.key]);}});
- const observer=new ResizeObserver(invalidate);observer.observe(host);document.addEventListener('visibilitychange',()=>{release();if(document.hidden){cancelAnimationFrame(frame);frame=0;}else invalidate();});status();return {update,action,facePanel,capture};
+ const observer=new ResizeObserver(invalidate);observer.observe(host);document.addEventListener('visibilitychange',()=>{release();if(document.hidden){cancelAnimationFrame(frame);frame=0;}else invalidate();});status();return {setModel,update,action,facePanel,capture};
 }
