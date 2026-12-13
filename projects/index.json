@@ -28,7 +28,7 @@
       "safety": {
         "privacy": "Named copies stay in this browser. Selected JSON house files are read locally. No accounts, uploads to a server, analytics or sharing.",
         "adultHelp": "An adult can help with 3D navigation and translating the sketch to a physical craft.",
-        "notes": "PNG postcards and editable JSON houses download locally without save names. No timers, losing, sound or animated camera movements. Not a baking template."
+        "notes": "ZIP export reads only this workshop’s static files from the same site. HTML5 ZIP, PNG and JSON downloads omit save names. Only PNG includes the typed greeting. No timers, losing, sound or animated camera movements. Not a baking template."
       },
       "runtime": {
         "type": "static",

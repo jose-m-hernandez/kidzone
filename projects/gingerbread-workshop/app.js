@@ -1,5 +1,6 @@
+import {archive} from './archive.js';
 import {starter} from './starters.js';
-import {encodeHouse, readHouse} from './house-file.js';
+import {decodeHouse, encodeHouse, readHouse} from './house-file.js';
 import {download, postcard} from './keepsakes.js';
 import {SAVE_KEY,readCreations,writeCreations} from './saves.js';
 import {candyParts} from './candy.js';
@@ -445,6 +446,20 @@ function offerHouse({design: candidate, kit: shape}, title) {
 }
 
 $('cancel-open').onclick = () => $('open-dialog').close();
+$('zip').onclick = async () => {
+  release();
+  $('zip').disabled = true;
+  $('file-status').textContent = 'Packing your workshop…';
+  try {
+    const file = await archive(encodeHouse(design, kit));
+    download(file, 'gingerbread-workshop.zip');
+    $('file-status').textContent = 'Unzip the folder and open index.html to decorate offline.';
+  } catch {
+    $('file-status').textContent = 'Could not pack the workshop. Try saving a house file instead.';
+  } finally {
+    $('zip').disabled = false;
+  }
+};
 $('save-file').onclick = () => {
   release();
   try {
@@ -515,7 +530,10 @@ $('delete-creation').onclick=()=>{
 };
 
 render();
-showWelcome(true);
+if (globalThis.workshopHouse) {
+  const saved = decodeHouse(globalThis.workshopHouse, true);
+  startHouse(saved.kit, saved.design);
+} else showWelcome(true);
 try{
  const {createView}=await import('./view.js');
  view=createView($('scene'),({mode,lifted,text})=>{$('view-status').textContent=text;$('outside').setAttribute('aria-pressed',String(mode==='outside'));$('inside').setAttribute('aria-pressed',String(mode==='inside'));$('roof').setAttribute('aria-pressed',String(lifted));$('roof').textContent=lifted?'Put roof back':'Lift roof';$('zoom-in').disabled=$('zoom-out').disabled=mode==='inside';$('view-help').textContent=mode==='inside'?'Drag to look. Step with buttons or ↑ / ↓; turn with ← / →. Furniture and walls keep you inside.':'Drag to turn the house. Use + / − to look closer. Arrow keys also work.';});
