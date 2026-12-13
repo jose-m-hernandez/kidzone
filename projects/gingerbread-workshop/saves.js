@@ -1,4 +1,4 @@
-import {models} from './model.js';
+import {models,validRoom} from './model.js';
 import {validateDesign} from './design.js';
 
 /** @typedef {{id: string, name: string, kit?: string, design: import('./model.js').Design}} Creation */
@@ -17,6 +17,9 @@ export function validateLibrary(value) {
     }
     if (entry.kit !== undefined && !models.some(model => model.id === entry.kit)) {
       throw new Error('Unknown house model.');
+    }
+    if (entry.room !== undefined && !validRoom(entry.room)) {
+      throw new Error('Invalid room palette.');
     }
     validateDesign(entry.design);
   }

@@ -47,8 +47,8 @@ The checked-in [shelf image](../projects/gingerbread-workshop/screenshot.jpg) cu
 
 - [~] Before adding effects, profile heavy icing and cache fixed surfaces. The cookie surfaces are baked once and decoration meshes are rebuilt separately, but the plan’s before/after device measurement and the final performance record are not complete.
 - [x] Give exposed cookie edges visible thickness, add piped seams and soft contact shadows, and frame the house on a sugared base. Face mapping, roof lift and layered decorations are preserved.
-- [~] Add Day and Cozy Night. Night mode, moonlight, painted-window glow and warm room lighting are implemented. Quilt/rug palettes and saving those choices with the house are not yet implemented.
-- [~] Offer Blank, Peppermint Cottage and Starry Cabin. The three silhouettes now use these names and a decorator starter; quilt/rug palette choices remain a separate follow-up.
+- [x] Add Day and Cozy Night. Night mode, moonlight, painted-window glow, warm room lighting, and Quilt/Rug palette controls are implemented. Chosen colors persist in browser copies and portable house JSON files.
+- [~] Offer Blank, Peppermint Cottage and Starry Cabin. The three silhouettes use these names and have an editable decorator starter.
 - [ ] Add a few optional decorating ideas such as “Make a path of stars.” No scoring or checklist; no particle effects are required.
 
 **Try it** — Follow one sugar star from flat panel to assembled roof to lifted roof and back. Inspect both lighting modes inside and outside. Verify idle rendering stops, hidden tabs pause and reduced motion works. If 3D fails, keep the editor, saves and a flat preview usable.

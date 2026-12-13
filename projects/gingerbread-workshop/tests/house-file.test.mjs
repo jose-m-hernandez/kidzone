@@ -54,3 +54,10 @@ test('each starter is a fresh editable house with portable decorations', () => {
     assert.equal(starter(kit, false).front.length, 0);
   }
 });
+
+test('quilt and rug palettes round-trip with a house file', () => {
+ const room={quilt:'#ce5262',rug:'#65a596'};
+ const text=encodeHouse(example,'cottage-7',room);
+ assert.deepEqual(decodeHouse(text,true),{kit:'cottage-7',design:example,room});
+ assert.throws(()=>encodeHouse(example,'cottage-7',{quilt:'red',rug:'#65a596'}),/room palette/i);
+});

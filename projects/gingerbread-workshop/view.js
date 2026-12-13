@@ -4,7 +4,7 @@ import {windowLayer} from './windows.js';
 import {createWinter} from './winter.js';
 import {candyParts} from './candy.js';
 import * as THREE from './vendor/three.module.js';
-import {panelLayout,panels,models,moveInside,decorationScale} from './model.js';
+import {panelLayout,panels,models,moveInside,decorationScale,validRoom} from './model.js';
 export function createView(host,report){
  const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setClearColor('#e8ede6');renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1;host.replaceChildren(renderer.domElement);
  const scene=new THREE.Scene(), camera=new THREE.PerspectiveCamera(48,1,.05,100);const skyLight=new THREE.HemisphereLight(0xfff4d9,0x8e9d95,2.4);scene.add(skyLight);const sun=new THREE.DirectionalLight(0xffe5c5,3);sun.position.set(3,7,5);scene.add(sun);
@@ -55,6 +55,14 @@ export function createView(host,report){
  const vec=a=>new THREE.Vector3(...a);
  // Bake each static surface once. Strokes and candy are separate meshes,
  // so a new sprinkle never needs to redraw the cookie underneath it.
+ const bumpCanvas=document.createElement('canvas');bumpCanvas.width=bumpCanvas.height=512;
+ const bump=bumpCanvas.getContext('2d');bump.fillStyle='#808080';bump.fillRect(0,0,512,512);
+ for(let i=0;i<850;i++){
+  const x=(i*137+17)%512,y=(i*211+83+Math.floor(i/7)*29)%512,r=1+i%3;
+  bump.fillStyle=i%2?'#9a9a9a':'#666666';bump.beginPath();bump.arc(x,y,r,0,Math.PI*2);bump.fill();
+ }
+ const cookieBump=new THREE.CanvasTexture(bumpCanvas);cookieBump.colorSpace=THREE.NoColorSpace;
+
  function bakePanel(id, outline, canvas) {
   const ctx = canvas.getContext('2d');
   const warmth = ctx.createRadialGradient(235, 200, 10, 256, 256, 360);
@@ -90,13 +98,19 @@ export function createView(host,report){
  }
 
  // Simple furniture is built from original geometric shapes, with generous space beside it.
- box(house,1.15,.34,1.9,'#784b3c',-.1,.3,.2);box(house,1.15,.22,1.85,'#fff1cf',-.1,.57,.2);box(house,1.18,.12,1.05,'#739b91',-.1,.72,.55);box(house,.8,.17,.4,'#fff7e3',-.1,.76,-.4);box(house,1.25,.85,.12,'#935e48',-.1,.6,-.78);
- box(house,.65,.12,.65,'#af744b',-1.3,.72,-.5);for(const x of [-1.55,-1.05])for(const z of [-.75,-.25])box(house,.07,.68,.07,'#935e48',x,.34,z);
+ box(house,1.15,.34,1.9,'#784b3c',-.1,.3,.2);box(house,1.15,.22,1.85,'#fff1cf',-.1,.57,.2);const quilt=material('#739b91');box(house,1.18,.12,1.05,quilt,-.1,.72,.55);box(house,.8,.17,.4,'#fff7e3',-.1,.76,-.4);box(house,1.25,.85,.12,'#935e48',-.1,.6,-.78);
+ const rug=material('#fff7e3');const rugMesh=new THREE.Mesh(new THREE.CircleGeometry(1.15,32),rug);rugMesh.rotation.x=-Math.PI/2;rugMesh.position.set(.15,.018,-1.05);house.add(rugMesh);
  const stem=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,.43,12),cream);stem.position.set(-1.3,1,-.5);house.add(stem);const shade=new THREE.Mesh(new THREE.ConeGeometry(.27,.35,24,1,true),material('#ffe2a1'));shade.position.set(-1.3,1.33,-.5);house.add(shade);const glow=new THREE.PointLight('#ffd68c',2,3);glow.position.set(-1.3,1.2,-.5);house.add(glow);
  let night = false;
  const room = new THREE.PointLight('#ffb456', 0, 6);
  room.position.set(.15, 1.45, .25);
  house.add(room);
+ function setRoom(value) {
+  if (!validRoom(value)) return;
+  quilt.color.set(value.quilt);
+  rug.color.set(value.rug);
+  invalidate();
+ }
  function setNight(value) {
   night = value;
   winter.light(night);
@@ -161,7 +175,7 @@ export function createView(host,report){
   const pos=geometry.attributes.position;const uv=geometry.attributes.uv;
   for(let i=0;i<pos.count;i++){let x=pos.getX(i),y=pos.getY(i);const p=s.point(x,1-y);pos.setXYZ(i,p.x,p.y,p.z);uv.setXY(i,x,y);}geometry.computeVertexNormals();
   const canvas=document.createElement('canvas');canvas.width=512;canvas.height=512;bakePanel(id, outline, canvas);const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;
-  const m=new THREE.Mesh(geometry,new THREE.MeshStandardMaterial({map:texture,side:THREE.DoubleSide,roughness:1}));(s.roof?roof:shell).add(m);
+  const m=new THREE.Mesh(geometry,new THREE.MeshStandardMaterial({map:texture,bumpMap:cookieBump,bumpScale:.018,side:THREE.DoubleSide,roughness:1}));(s.roof?roof:shell).add(m);
   m.userData.panel = id;
   if (!s.roof && id !== 'floor') {
    s.windows = windowLayer(m, panels.find(panel => panel.id === id), profile);
@@ -212,7 +226,7 @@ export function createView(host,report){
   }
   if(mode==='outside'){camera.position.set(Math.sin(yaw)*radius*Math.cos(pitch),1.3+headroom+Math.sin(pitch)*radius,Math.cos(yaw)*radius*Math.cos(pitch));camera.lookAt(0,1.35+headroom,0);}else{camera.position.set(position.x,1.15,position.z);camera.lookAt(position.x-Math.sin(insideYaw)*Math.cos(insidePitch),1.15+Math.sin(insidePitch),position.z-Math.cos(insideYaw)*Math.cos(insidePitch));}paint(camera, now);
  }
- function status(){report({mode,lifted,text:mode==='outside'?`Outside · roof ${lifted?'lifted':'on'}`:`Inside · bed, bedside table, and lamp · position ${position.x.toFixed(1)}, ${position.z.toFixed(1)}`});invalidate();}
+ function status(){report({mode,lifted,text:mode==='outside'?`Outside · roof ${lifted?'lifted':'on'}`:`Inside · bed, bedside table, and lamp`});invalidate();}
  function update(design,panels){
   for(const old of [...decorations.children]){decorations.remove(old);old.traverse(child=>{child.geometry?.dispose();child.material?.dispose();});}
   for(const p of panels){
@@ -379,5 +393,5 @@ export function createView(host,report){
  }).observe(host);
  document.addEventListener('visibilitychange', visibilityChanged);
  status();
- return {beginShow,skipShow,endShow,setNight,setSnow,home,setModel,update,action,facePanel,capture};
+ return {beginShow,skipShow,endShow,setNight,setRoom,setSnow,home,setModel,update,action,facePanel,capture};
 }

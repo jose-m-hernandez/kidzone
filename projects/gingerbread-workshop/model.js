@@ -120,7 +120,7 @@ export const roomPalettes = {
 };
 export const defaultRoom = {quilt:'#739b91',rug:'#fff7e3'};
 export function validRoom(room) {
- return room && typeof room === 'object' && !Array.isArray(room) &&
+ return !!(room && typeof room === 'object' && !Array.isArray(room) &&
   Object.keys(room).length === 2 && Object.hasOwn(room,'quilt') && Object.hasOwn(room,'rug') &&
-  /^#[0-9a-f]{6}$/i.test(room.quilt) && /^#[0-9a-f]{6}$/i.test(room.rug);
+  /^#[0-9a-f]{6}$/i.test(room.quilt) && /^#[0-9a-f]{6}$/i.test(room.rug));
 }

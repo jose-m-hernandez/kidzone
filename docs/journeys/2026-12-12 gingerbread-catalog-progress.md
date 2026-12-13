@@ -46,4 +46,16 @@ Pick up the stalled Gingerbread Workshop PR and add a clearly scoped, verified i
 - Unit tests and repository checks pass after recovery.
 - Direct desktop/phone startup and Starry Cabin Playwright scenarios pass.
 
+#### Quilt, rug, and starter identities
+- Added Quilt and Rug selectors with validated Vanilla, Berry, and Mint palettes.
+- Browser saves and portable house JSON now include optional room style; older entries remain compatible.
+- Renamed silhouettes to Peppermint Cottage, Starry Cabin, and Blank.
+- 26 Gingerbread unit tests pass, the repository checker passes, and focused desktop/phone/Starry Cabin/quilt-rug browser tests pass.
+
+#### Procedural cookie bump texture
+- Added a shared 512px CanvasTexture bump map to baked cookie panel materials.
+- Used deterministic raised and recessed crumbs with a subtle bump scale of 0.018.
+- Kept the texture fully procedural and offline with no external asset download.
+- Unit tests, repository checks, and live inside-view browser capture pass without console errors.
+
 **Status:** In Progress — implementation verified; commit and push pending.

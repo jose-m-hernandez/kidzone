@@ -1,12 +1,12 @@
 import {validateDesign} from './design.js';
-import {panels, models} from './model.js';
+import {panels, models, validRoom} from './model.js';
 
 // Browser libraries and portable houses have separate versions. A file
 // represents one seven-piece kit and contains no library or session metadata.
 const format = 'kidzone-gingerbread';
 
 const maxBytes = 1024 * 1024;
-const header = ['format', 'version', 'kit', 'design'];
+const header = ['format', 'version', 'kit', 'design', 'room'];
 const fields = ['tool', 'points', 'color', 'size', 'layer'];
 const ids = panels.map(panel => panel.id);
 
@@ -39,9 +39,15 @@ function checkHouse(design) {
   return validateDesign(design);
 }
 
-export function encodeHouse(design, kit = models[0].id) {
+export function encodeHouse(design, kit = models[0].id, room) {
   if (!models.some(model => model.id === kit)) throw new Error('Unknown model.');
-  const json = JSON.stringify({format, version: 1, kit, design: checkHouse(design)});
+  const checked = checkHouse(design);
+  const house = {format, version: 1, kit, design: checked};
+  if (room !== undefined) {
+   if (!validRoom(room)) throw new Error('Invalid room palette.');
+   house.room = {...room};
+  }
+  const json = JSON.stringify(house);
   if (new TextEncoder().encode(json).length > maxBytes) throw new Error('House file too large.');
   return json;
 }
@@ -54,7 +60,11 @@ export function decodeHouse(json, withKit = false) {
     throw new Error('Unsupported house format.');
   }
   const design = checkHouse(house.design);
-  return withKit ? {design, kit: house.kit} : design;
+  if (house.room !== undefined && !validRoom(house.room)) throw new Error('Invalid room palette.');
+  if (!withKit) return design;
+  const result = {design, kit: house.kit};
+  if (house.room !== undefined) result.room = {...house.room};
+  return result;
 }
 
 export async function readHouse(file, withKit = false) {

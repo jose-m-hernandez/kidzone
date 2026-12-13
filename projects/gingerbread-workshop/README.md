@@ -55,6 +55,7 @@ Use **Snow** to turn falling snow on or off. The snow-covered cookie path
 stays in place. The chimney travels with the right roof and smoke rises once
 it lands. Weather freezes with reduced motion and pauses when the scene or
 tab is hidden. The procedural weather and chimney are original MIT artwork.
+Cookie surfaces use a shared procedural grayscale bump texture for subtle crumbs and baked depth; no external texture assets are loaded.
 
 ## Implementation
 
@@ -124,3 +125,5 @@ pieces. Skip to the end, or return to the same view at any time. With
 reduced motion enabled, the finished house appears immediately.
 
 The **New house** chooser offers Peppermint Cottage, Starry Cabin, and Blank. Peppermint Cottage and Starry Cabin may start decorated; Blank starts empty. The existing iced/candy starter option remains available for all three.
+
+Use the Quilt and Rug selectors to match the room colors. Choices remain temporary in the camera view, but are included with browser copies and portable house files.

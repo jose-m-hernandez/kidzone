@@ -5,7 +5,7 @@ import {download, postcard} from './keepsakes.js';
 import {SAVE_KEY,readCreations,writeCreations} from './saves.js';
 import {candyParts} from './candy.js';
 import {tools} from './tools.js';
-import {panelLayout,partner,models,panels,createDesign,contains,decorationScale,oppositeRoof,mirrorRoof} from './model.js';
+import {panelLayout,partner,models,panels,createDesign,contains,decorationScale,oppositeRoof,mirrorRoof,roomPalettes,defaultRoom,validRoom} from './model.js';
 import {createHistory} from './history.js';
 const $=id=>document.getElementById(id),svgNS='http://www.w3.org/2000/svg';
 const design=createDesign();let selected=panels[0],tool='icing',color='#fff3d5',cursor=[200,190],stroke=null,view=null,decorationSize=1;
@@ -13,6 +13,7 @@ let firstAction=false;
 let edits = createHistory(design);
 
 let kit = models[0].id;
+let room = {...defaultRoom};
 let layout = panelLayout(selected, kit);
 let linked = {walls: false, roof: false};
 const pairType = () => oppositeRoof(selected.id) ? 'roof' : 'walls';
@@ -34,7 +35,7 @@ function place(item) {
     }
   }
 }
-const snapshot = () => JSON.stringify({kit, design});
+const snapshot = () => JSON.stringify({kit, design, room});
 // Fit each candy's own outline into the same small square. This keeps a
 // narrow cane and a wide window recognizable without stretching either one.
 function toolPicture(id) {
@@ -209,7 +210,7 @@ function render(){
  const total=Object.values(design).reduce((n,list)=>n+list.length,0),toolLabel=tools.find(entry=>entry.id===tool).label;
  const count = design[p.id].length;
  const noun = count === 1 ? 'decoration' : 'decorations';
- $('status').textContent = `${p.name} · ${count} ${noun} here · ${total} on your house · ${toolLabel} marker at ${cursor[0]}, ${Math.round(project(cursor[1])*10)/10}`;
+ $('status').textContent = `${p.name} · ${count} ${noun} here · ${total} on your house · ${toolLabel}`;
  if(view)view.update(stroke?{...design,[p.id]:[...design[p.id],stroke]}:design,panels);
 }
 let pending=0;
@@ -435,10 +436,13 @@ show.onclose = () => {
 
 let creations=[],storage=null,kept=snapshot();
 const welcome = $('welcome');
-function startHouse(shape, candidate, showFirstAction = false) {
+function startHouse(shape, candidate, showFirstAction = false, nextRoom = defaultRoom) {
   release();
   chooseModel(shape);
   Object.assign(design, candidate);
+  room = validRoom(nextRoom) ? {...nextRoom} : {...defaultRoom};
+  $('quilt-color').value = room.quilt;
+  $('rug-color').value = room.rug;
   edits = createHistory(design);
   kept = snapshot();
   $('creation-name').value = '';
@@ -455,6 +459,7 @@ function startHouse(shape, candidate, showFirstAction = false) {
   firstAction = showFirstAction;
   if ($('first-action')) $('first-action').hidden = !showFirstAction;
   render();
+  view?.setRoom(room);
   view?.home();
 }
 for (const [index, model] of models.entries()) {
@@ -502,7 +507,7 @@ $('browse-saves').onchange = event => {
 };
 // Opening a file or starter changes the working copy only after confirmation.
 // Show the most decorated piece so a roof-only design never looks empty.
-function offerHouse({design: candidate, kit: shape}, title) {
+function offerHouse({design: candidate, kit: shape, room: chosenRoom}, title) {
   const dialog = $('open-dialog');
   const featured = panels.reduce((best, p) =>
     candidate[p.id].length > candidate[best.id].length ? p : best);
@@ -521,7 +526,7 @@ function offerHouse({design: candidate, kit: shape}, title) {
   for (const item of candidate[featured.id]) drawDecoration(sample, item, paper);
   $('confirm-open').onclick = () => {
     dialog.close();
-    startHouse(shape, candidate);
+    startHouse(shape, candidate, false, chosenRoom);
     selectPanel(featured.id);
     $('editor').focus();
     $('editor').scrollIntoView({block: 'center'});
@@ -540,7 +545,7 @@ $('zip').onclick = async () => {
   $('zip').disabled = true;
   $('export-status').textContent = 'Packing your workshop…';
   try {
-    const file = await archive(encodeHouse(design, kit));
+    const file = await archive(encodeHouse(design, kit, room));
     download(file, 'gingerbread-workshop.zip');
     $('export-status').textContent = 'Unzip the folder and open index.html to decorate offline.';
   } catch {
@@ -552,7 +557,7 @@ $('zip').onclick = async () => {
 $('save-file').onclick = () => {
   release();
   try {
-    const json = encodeHouse(design, kit);
+    const json = encodeHouse(design, kit, room);
     download(new Blob([json], {type: 'application/json'}), 'gingerbread-house.json');
     $('export-status').textContent = 'Use Open house file to decorate this JSON file again.';
   } catch {
@@ -599,14 +604,14 @@ $('save-creation').onclick=()=>{
   const latest=readCreations(storage);
   if(latest.length>=20){creations=latest;showCreations();$('save-status').textContent='You have 20 saved houses. Delete an older copy to make room.';return;}
   const name=$('creation-name').value.trim()||`Candy cottage ${latest.length+1}`;
-  const entry={id:crypto.randomUUID(),name,kit,design:structuredClone(design)};
+  const entry={id:crypto.randomUUID(),name,kit,room:{...room},design:structuredClone(design)};
   const next=[entry,...latest];writeCreations(storage,next);kept=snapshot();creations=next;showCreations(entry.id);$('save-status').textContent=`Saved “${name}” in this browser.`;
  }catch{$('save-status').textContent='Could not save this copy. Browser storage may be full, blocked, or unreadable. Your current design is still here.';}
 };
 $('load-creation').onclick=()=>{
  const entry=creations.find(c=>c.id===$('saved-creation').value);if(!entry)return;
  if(snapshot()!==kept&&!window.confirm('Open this saved house? Your changes that are not saved will be lost.'))return;
- startHouse(entry.kit, structuredClone(entry.design));
+ startHouse(entry.kit, structuredClone(entry.design), false, entry.room);
  $('creation-name').value=entry.name;render();$('save-status').textContent=`Opened “${entry.name}”. Changes are saved only when you save another copy.`;
 };
 $('delete-creation').onclick=()=>{
@@ -618,10 +623,18 @@ $('delete-creation').onclick=()=>{
  }catch{$('save-status').textContent='Could not delete this saved copy. Existing saved houses were left unchanged.';}
 };
 
+for (const [id, key] of [['quilt-color','quilt'],['rug-color','rug']]) {
+ $(id).onchange = () => {
+  room = {...room,[key]:$(id).value};
+  view?.setRoom(room);
+  render();
+ };
+}
+
 render();
 if (globalThis.workshopHouse) {
   const saved = decodeHouse(globalThis.workshopHouse, true);
-  startHouse(saved.kit, saved.design);
+  startHouse(saved.kit, saved.design, false, saved.room);
 } else {
   startHouse('cottage-7', createDesign(), true);
 }
