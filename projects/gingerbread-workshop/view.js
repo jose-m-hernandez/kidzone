@@ -33,6 +33,25 @@ export function piping(path, segments, radius, frosting) {
  return mesh;
 }
 
+// The roof falls by "rise" over a two-unit half span. Cut the whole
+// top ring and its closed lid to that slope. A horizontal end would
+// still poke through on the downhill side, especially on Starry Cabin.
+export function cornerIcing(x, z, wall, rise) {
+ const geometry = new THREE.CylinderGeometry(.065, .065, wall, 12);
+ geometry.translate(x, 0, z);
+ const points = geometry.attributes.position;
+ for (let i = 0; i < points.count; i++) {
+  if (points.getY(i) > 0) {
+   const roofHeight = wall + rise * (1 - Math.abs(points.getX(i))/2);
+   points.setY(i, roofHeight - .002);
+  } else {
+   points.setY(i, 0);
+  }
+ }
+ geometry.computeVertexNormals();
+ return geometry;
+}
+
 export function createView(host,report,onPanel){
  const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setClearColor('#e8ede6');renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1;host.replaceChildren(renderer.domElement);
  const scene=new THREE.Scene(), camera=new THREE.PerspectiveCamera(48,1,.05,100);const skyLight=new THREE.HemisphereLight(0xfff4d9,0x8e9d95,2.4);scene.add(skyLight);const sun=new THREE.DirectionalLight(0xffe5c5,3);sun.position.set(3,7,5);scene.add(sun);
@@ -248,7 +267,9 @@ export function createView(host,report,onPanel){
  // Icing along the eaves and ridge makes the undecorated kit feel welcoming.
  pipe(roof, 'roof-right', vec([0,peak,-2.2]), vec([0,peak,2.2]));
  for (const x of [-2,2]) for (const z of [-2,2]) {
-  pipe(shell, z > 0 ? 'front' : 'back', vec([x,0,z]), vec([x,wall,z]));
+  const seam = new THREE.Mesh(cornerIcing(x, z, wall, rise), cream);
+  seam.userData.panel = z > 0 ? 'front' : 'back';
+  shell.add(seam);
  }
  }
  setModel(models[0].id);

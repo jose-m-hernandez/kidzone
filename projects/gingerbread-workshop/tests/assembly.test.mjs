@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {sugarProgress, offset, revealDuration, decorationRevealOrder} from '../assembly.js';
-import {panels,createDesign} from '../model.js';
+import {panels,createDesign,models} from '../model.js';
 
 test('all seven pieces land exactly and adjacent flights overlap', () => {
   const order = ['floor', 'back', 'left', 'right', 'front', 'roof-left', 'roof-right'];
@@ -38,7 +38,7 @@ test('decorations reveal by layer and stable legacy order', () => {
 
 import {decorationFlight} from '../assembly.js';
 import {Mesh, LineCurve3, Vector3, MeshStandardMaterial} from '../vendor/three.module.js';
-import {piping} from '../view.js';
+import {piping, cornerIcing} from '../view.js';
 
 test('stamps and single dots grow around their anchor', () => {
   const mesh = new Mesh();
@@ -70,5 +70,22 @@ test('piping travels from the saved start to the end and restores on exit or ski
     assert.equal(mesh.visible, true);
     assert.equal(mesh.geometry.drawRange.count, full);
     assert.equal(tip.position.x, -1);
+  }
+});
+
+test('corner icing meets the underside of every roof without breaking through', () => {
+  for (const {id, wall, rise} of models) {
+    for (const x of [-2,2]) for (const z of [-2,2]) {
+      const positions = cornerIcing(x, z, wall, rise).attributes.position;
+      let topVertices = 0;
+      for (let i = 0; i < positions.count; i++) {
+        const y = positions.getY(i);
+        if (y === 0) continue;
+        const roof = wall + rise - Math.abs(positions.getX(i)) * rise/2;
+        assert.ok(y < roof && roof-y < .003, id);
+        topVertices++;
+      }
+      assert.ok(topVertices > 12);
+    }
   }
 });
