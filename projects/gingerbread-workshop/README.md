@@ -50,6 +50,8 @@ Before switching houses, save your changes, discard them or cancel.
 **Download editable house file** also works directly from the table if browser
 storage is full. Check the download before discarding your edits.
 
+Open **My houses** at the top left to use Save a copy, Open saved house, or Delete saved house. The popup appears after you start decorating (including changing room colors), or immediately if this browser already has saved houses. Done or Escape returns to the table. Saving is still manual.
+
 Use Save a copy to keep up to 20 named designs in this browser on this device.
 Open saved house restores a copy; save again to keep edits as a new version.
 Delete saved house removes that saved copy without changing the current design.

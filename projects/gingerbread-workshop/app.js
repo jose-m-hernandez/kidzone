@@ -10,6 +10,17 @@ import {createHistory} from './history.js';
 const $=id=>document.getElementById(id),svgNS='http://www.w3.org/2000/svg';
 const design=createDesign();let selected=panels[0],tool='icing',color='#fff3d5',cursor=[200,190],stroke=null,view=null,decorationSize=1;
 let firstAction=false;
+// Navigation appears after making something, or when this browser has copies.
+// Keep it available through undo/clear once decorating has begun this visit.
+let startedDecorating = false, hasSavedHouses = false;
+function updateHouseLink() {
+  $('my-houses').hidden = !startedDecorating && !hasSavedHouses;
+}
+$('my-houses').onclick = () => {
+  release();
+  $('saved-houses').showModal();
+};
+$('close-houses').onclick = () => $('saved-houses').close();
 let edits = createHistory(design);
 
 let kit = models[0].id;
@@ -185,6 +196,8 @@ function drawDecoration(parent, saved, paper = layout) {
 }
 
 function render(){
+ if (decorationTotal() > 0) startedDecorating = true;
+ updateHouseLink();
  hidePreview();
  $('decoration-size-value').textContent=`${Math.round(decorationSize*100)}%`;
  const p = selected;
@@ -494,6 +507,7 @@ function startHouse(shape, candidate, showFirstAction = false, nextRoom = defaul
   $('creation-name').value = '';
   $('file-status').textContent = '';
   welcome.close();
+  $('saved-houses').close();
   tool = 'gumdrop';
   color = '#fff3d5';
   decorationSize = 1;
@@ -634,6 +648,8 @@ $('house-file').onchange = async event => {
 };
 
 function showCreations(preferred){
+ hasSavedHouses = creations.length > 0;
+ updateHouseLink();
  $('saved-creation').replaceChildren(...(creations.length?creations.map(entry=>{const option=document.createElement('option');option.value=entry.id;option.textContent=entry.name;return option;}):[Object.assign(document.createElement('option'),{textContent:'No saved houses yet',value:''})]));
  if(preferred)$('saved-creation').value=preferred;
  $('load-creation').disabled=$('delete-creation').disabled=!creations.length;
@@ -709,6 +725,7 @@ for (const [key, colors] of Object.entries(roomPalettes)) {
  for (const [name, hex] of colors) $(id).add(new Option(name, hex));
  $(id).onchange = () => {
   room = {...room,[key]:$(id).value};
+  startedDecorating = true;
   view?.setRoom(room);
   render();
  };
