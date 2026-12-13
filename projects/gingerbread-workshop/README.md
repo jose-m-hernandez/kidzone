@@ -11,7 +11,7 @@ an assembled 3D house. The room includes a bed, bedside table, and lamp.
 Serve the repository with `node server.mjs` and open
 `/projects/gingerbread-workshop/`. No build step or runtime network access.
 
-Pick a panel, tool, and color. Switching pieces turns the house toward
+Fresh visits start directly on a blank Cottage front wall with a gumdrop selected and “Put a gumdrop over the door.” shown. The prompt disappears after the first decoration. Use **New house** for another shape or starter. Pick a panel, tool, and color. Switching pieces turns the house toward
 that piece. Selecting the floor lifts the roof and looks down into the room.
 Selecting a wall or roof puts the roof back. Drawing leaves the camera alone. Gumdrops have a still, sparkly sugar coating in the flat and 3D views.
 Lollipops have six rainbow spiral ribbons with thin vanilla seams. Candy canes, chocolates, candy corn, and
@@ -122,3 +122,5 @@ the preview and postcard, and does not change the saved house.
 **Watch it come together** plays a short assembly of your seven decorated
 pieces. Skip to the end, or return to the same view at any time. With
 reduced motion enabled, the finished house appears immediately.
+
+The **New house** chooser offers Peppermint Cottage, Starry Cabin, and Blank. Peppermint Cottage and Starry Cabin may start decorated; Blank starts empty. The existing iced/candy starter option remains available for all three.

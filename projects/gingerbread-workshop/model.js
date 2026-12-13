@@ -79,9 +79,9 @@ export function reflect(panel, item) {
 // All three kits use the same drawing paper. Only the height of the walls
 // and the rise above the eaves change when we fold it into a house.
 export const models = [
-  {id: 'cottage-7', name: 'Cottage', wall: 2.6, rise: 1.2},
-  {id: 'aframe-7', name: 'A-frame', wall: 0.85, rise: 3.6},
-  {id: 'lodge-7', name: 'Lodge', wall: 3.25, rise: 0.65}
+  {id: 'cottage-7', name: 'Peppermint Cottage', wall: 2.6, rise: 1.2},
+  {id: 'aframe-7', name: 'Starry Cabin', wall: 0.85, rise: 3.6},
+  {id: 'lodge-7', name: 'Blank', wall: 3.25, rise: 0.65}
 ];
 
 export function partner(id) {
@@ -112,4 +112,15 @@ export function panelLayout(panel, kit) {
     ? `M0 ${eave}L200 0L400 ${eave}V${height}H0Z`
     : `M0 0H${panel.w}V${height}H0Z`;
   return {height, project, unproject, path};
+}
+
+export const roomPalettes = {
+ quilt: [['Vanilla','#739b91'],['Berry','#ce5262'],['Mint','#65a596']],
+ rug: [['Vanilla','#fff7e3'],['Berry','#ce5262'],['Mint','#65a596']]
+};
+export const defaultRoom = {quilt:'#739b91',rug:'#fff7e3'};
+export function validRoom(room) {
+ return room && typeof room === 'object' && !Array.isArray(room) &&
+  Object.keys(room).length === 2 && Object.hasOwn(room,'quilt') && Object.hasOwn(room,'rug') &&
+  /^#[0-9a-f]{6}$/i.test(room.quilt) && /^#[0-9a-f]{6}$/i.test(room.rug);
 }
