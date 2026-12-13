@@ -104,6 +104,19 @@ export function createWinter(scene) {
     };
   }
   const dome = new THREE.SphereGeometry(1, 24, 14);
+  // Follow the same height function as the terrain. Leave a crescent of
+  // cookie showing on each step where the wind has blown the snow away.
+  const stone = batch(dome, new THREE.MeshStandardMaterial({color: '#985839'}), 14);
+  const dusting = batch(dome, snow, 14);
+  for (let i = 0; i < 14; i++) {
+    const z = 2.27 + i * .54;
+    const x = .12 * Math.sin(i * 2.8) + .72 * Math.sin(i * .47) * Math.min(1, i / 4);
+    const y = height(x, z);
+    const width = .46 + .05 * Math.cos(i * 4);
+    stone(x, y, z, width, .095, .225);
+    dusting(x - .065, y + .068, z + .025, width * .85, .061, .19);
+  }
+
   const hill = batch(dome, snow, 22);
   for (let i = 0; i < 22; i++) {
     const angle = i * Math.PI / 11;
@@ -116,17 +129,20 @@ export function createWinter(scene) {
       const angle = (i + .4 + .16*Math.cos(i*8)) * 2*Math.PI/count;
       const r = radius + Math.sin(i*7.1);
       const x = r*Math.sin(angle), z = r*Math.cos(angle);
+      // Keep the walk to the front door clear from every camera angle.
+      if (z > 2 && z < 10 && Math.abs(x) < 2) continue;
       const size = (radius < 10 ? 2.5 : 4) * (1 + .38*Math.cos(i*5.3));
       trees.push({x, z, y: height(x,z), size, tint: new THREE.Color(i%2 ? '#24615a' : '#387b70')});
     }
   }
+  const staticCount = batches.length;
   const cone = new THREE.ConeGeometry(1, 1, 10);
   const pine = batch(cone, new THREE.MeshStandardMaterial(), trees.length*3);
   const cap = batch(cone, snow, trees.length*3);
   const drift = batch(dome, snow, trees.length);
   const treeShade = batch(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI/2), shade, trees.length);
   // Hills stay put. Only tree visibility depends on the camera.
-  const moving = batches.slice(1);
+  const moving = batches.slice(staticCount);
   let lastAngle;
 
 
