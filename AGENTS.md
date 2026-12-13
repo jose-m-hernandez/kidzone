@@ -81,6 +81,7 @@ checks are required. Use them only when a change is risky enough to need them.
   `node ./scripts/update-project-index.mjs` after metadata changes.
 - Run `node ./scripts/check.mjs` before pushing project metadata or script
   changes.
+- Do not end a commit message with a `Key: value` line such as `Verification:`; git reads that last paragraph as a trailer, and the public push gate refuses it.
 - Do not assume deployment at `/`; Kidzone may be served below a repository path.
 - Use the local static server for preview needs, but keep publishable projects
   deployable to GitHub Pages without server-only behavior.
