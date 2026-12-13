@@ -2,7 +2,7 @@
 
 [Workshop guide](../projects/gingerbread-workshop/README.md) · [House format](gingerbread-house-format.md) · [Browser scenarios](../tests/gingerbread-workshop.spec.mjs)
 
-This Kidzone roadmap tracks `gingerbread-catalog` through `1757019`. Implemented means present on the branch. Release checks are tracked separately.
+This Kidzone roadmap tracks `gingerbread-catalog` through `a9c9737`. Implemented means present on the branch. Release checks are tracked separately.
 
 **Next recommendation — let a child fix one candy.** If the first gumdrop lands beside the door, the maker should be able to move it after adding icing, without undoing the icing. That same selection behavior will support editing from the 3D view later.
 
@@ -25,6 +25,21 @@ This Kidzone roadmap tracks `gingerbread-catalog` through `1757019`. Implemented
 | Save a copy | One named, editable browser copy, up to 20 per library | Other devices and automatic publishing |
 
 The viewer embeds the design it renders. View-only describes its controls, not protection against copying. The editable file is the route back into the workshop.
+
+## Ten workshop suggestions
+
+Checked items are implemented on the branch. The detailed sections below separate follow-up ideas from the original work.
+
+- [ ] **1. Fix one decoration.** Select, move or remove a candy or icing stroke without undoing later work.
+- [x] **2. Pick a piece in 3D.** Tap a visible surface or its candy to open the corresponding flat piece. Drag to turn.
+- [ ] **3. Decorate directly in 3D.** Start with a single stamp and reuse the flat editor’s placement rules.
+- [x] **4. Make phone editing and recovery easier.** Keep a compact live preview above the table and offer Save a copy, Discard or Cancel before switching houses. Offer a direct file download.
+- [ ] **5. Share a postcard from a phone.** Review adult help and privacy before offering native PNG sharing.
+- [ ] **6. Give Maple Lodge a distinct shape.** Test its silhouette beside the cottage at thumbnail size.
+- [ ] **7. Open the front door.** Let a child enter the room through the door and move a prop.
+- [ ] **8. Decorate the yard.** Try placing a short candy path in each setting.
+- [x] **9. Dust the landings with powdered sugar.** Each puff clears before the camera frame. Icing now draws from end to end.
+- [ ] **10. Offer optional creative prompts.** Suggest a project such as a path of stars and let the maker ignore it.
 
 ## Recommended build order
 
@@ -91,4 +106,5 @@ Each slice should leave a playable static project. The first three address the m
 
 ### Link preview
 
-- [ ] Add static Open Graph title, description, type, canonical URL, image and image alt text to the workshop page. Verify the deployed Pages base path and use absolute URLs. Pick a public starter house for the preview so local artwork and greetings stay private. Check the shared link renders a useful crop after the shelf image refresh.
+- [x] Add static Open Graph and large-image card metadata with a 1200 × 630 preview of the public Peppermint Cottage starter. Use the full Pages project path and keep greetings private.
+- [ ] After deployment, verify the public image URL and inspect the preview in a link unfurler. The landing page shelf image is separate.
