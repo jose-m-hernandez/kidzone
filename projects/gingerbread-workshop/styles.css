@@ -180,16 +180,22 @@ footer { margin: auto; padding-block: 15px }
 }
 @media (max-width: 760px) {
   :root { --surface: clamp(230px, 68vw, 340px) }
-  header { flex-wrap: wrap; gap: 4px 14px; padding-block: 12px }
+  header { display: grid; grid-template-columns: 1fr auto; gap: 4px 8px; padding-block: 6px }
+  header h1 { grid-column: 1 / -1; grid-row: 2 }
+  #new-house { grid-area: 1 / 2 }
+  header a { display: flex; align-items: center; min-height: 44px }
   header a { font-size: 14px }
-  main { grid-template-columns: minmax(0, 1fr); gap: 14px }
+  main { grid-template-columns: minmax(0, 1fr); gap: 10px }
   .preview { grid-area: auto }
-  main { gap: 10px }
+
   #house, #decorate { padding: 10px }
   #house #explore { display: block }
   #house:not(.expanded) :is(#scenery, .view-tools, #room-palette, #view-help, #view-status) { display: none }
   #house:not(.expanded) #scene { height: clamp(148px, 19vh, 200px) }
-  #active-tool { text-align: right }
+  #active-tool { display: flex; flex: none; max-width: 42%; text-align: right }
+  #studio-title { font-size: 20px }
+  #decorate .edit-bar { margin-top: 6px }
+  #decorate .piece { margin-bottom: 6px }
   #tools { scroll-margin-top: 10px }
   .heading { margin-bottom: 6px }
   .heading a { display: grid; align-items: center; min-height: 44px; color: var(--pine); font-size: 14px; font-weight: 700 }
