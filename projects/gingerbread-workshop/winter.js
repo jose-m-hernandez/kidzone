@@ -1,0 +1,127 @@
+import * as THREE from './vendor/three.module.js';
+
+// A fixed landscape keeps the same trees in the preview and the postcard.
+// All scenery lives outside the editable kit, including the painted shadows.
+export function createWinter(scene) {
+  const winter = new THREE.Group();
+  scene.add(winter);
+  scene.fog = new THREE.Fog('#e3eff5', 14, 49);
+
+  const sky = document.createElement('canvas');
+  sky.width = 4;
+  sky.height = 512;
+  const ctx = sky.getContext('2d');
+  const wash = ctx.createLinearGradient(0, 0, 0, 512);
+  wash.addColorStop(0, '#579dd2');
+  wash.addColorStop(.48, '#c0e4f3');
+  wash.addColorStop(.8, '#fff1db');
+  ctx.fillStyle = wash;
+  ctx.fillRect(0, 0, 4, 512);
+  const skyMap = new THREE.CanvasTexture(sky);
+  skyMap.colorSpace = THREE.SRGBColorSpace;
+  scene.background = skyMap;
+
+  // A flat patch under the house blends into waves of windblown snow.
+  function height(x, z) {
+    const distance = Math.hypot(x, z);
+    const amount = THREE.MathUtils.smoothstep(distance, 3, 12);
+    return -.025 + amount * (.48 + .35*Math.sin(x*.73 + z*.32) + .3*Math.cos(z*.82));
+  }
+  const ground = new THREE.PlaneGeometry(104, 104, 160, 160);
+  ground.rotateX(-Math.PI / 2);
+  const vertices = ground.attributes.position;
+  for (let i = 0; i < vertices.count; i++) {
+    vertices.setY(i, height(vertices.getX(i), vertices.getZ(i)));
+  }
+  ground.computeVertexNormals();
+  const snow = new THREE.MeshStandardMaterial({color: '#c5dced', roughness: 1});
+  winter.add(new THREE.Mesh(ground, snow));
+
+  // Blur a footprint once instead of rendering a shadow map for every stamp.
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 256;
+  const brush = canvas.getContext('2d');
+  brush.fillStyle = '#334974';
+  brush.filter = 'blur(14px)';
+  brush.fillRect(41, 41, 174, 174);
+  const shade = new THREE.MeshBasicMaterial({
+    map: new THREE.CanvasTexture(canvas), transparent: true,
+    opacity: .64, depthWrite: false, toneMapped: false
+  });
+  const shadow = new THREE.Mesh(new THREE.PlaneGeometry(7.1, 7.1), shade);
+  shadow.rotation.x = -Math.PI / 2;
+  shadow.position.set(-.12, -.012, -.18);
+  winter.add(shadow);
+
+  // Batch repeated shapes so a forest costs just a few draw calls.
+  const pose = new THREE.Object3D();
+  const batches = [];
+  function batch(geometry, material, count) {
+    const mesh = new THREE.InstancedMesh(geometry, material, count);
+    mesh.count = 0;
+    mesh.frustumCulled = false;
+    winter.add(mesh);
+    batches.push(mesh);
+    return (x, y, z, width, size, depth, color) => {
+      pose.position.set(x, y, z);
+      pose.scale.set(width, size, depth);
+      pose.updateMatrix();
+      if (color) mesh.setColorAt(mesh.count, color);
+      mesh.setMatrixAt(mesh.count++, pose.matrix);
+    };
+  }
+  const dome = new THREE.SphereGeometry(1, 24, 14);
+  const hill = batch(dome, snow, 22);
+  for (let i = 0; i < 22; i++) {
+    const angle = i * Math.PI / 11;
+    hill(31*Math.sin(angle), -2, 31*Math.cos(angle), 9, 6 + 3*Math.sin(i*4), 10);
+  }
+
+  const trees = [];
+  for (const [radius, count] of [[6.6, 11], [12, 23], [21, 45]]) {
+    for (let i = 0; i < count; i++) {
+      const angle = (i + .4 + .16*Math.cos(i*8)) * 2*Math.PI/count;
+      const r = radius + Math.sin(i*7.1);
+      const x = r*Math.sin(angle), z = r*Math.cos(angle);
+      const size = (radius < 10 ? 2.5 : 4) * (1 + .38*Math.cos(i*5.3));
+      trees.push({x, z, y: height(x,z), size, tint: new THREE.Color(i%2 ? '#24615a' : '#387b70')});
+    }
+  }
+  const cone = new THREE.ConeGeometry(1, 1, 10);
+  const pine = batch(cone, new THREE.MeshStandardMaterial(), trees.length*3);
+  const cap = batch(cone, snow, trees.length*3);
+  const drift = batch(dome, snow, trees.length);
+  const treeShade = batch(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI/2), shade, trees.length);
+  // Hills stay put. Only tree visibility depends on the camera.
+  const moving = batches.slice(1);
+  let lastAngle;
+
+
+  // Leave the sightline clear even when zoomed out behind the near trees.
+  function frame(camera) {
+    const {x: cx, z: cz} = camera.position;
+    const angle = Math.atan2(cx, cz);
+    if (angle === lastAngle) return;
+    lastAngle = angle;
+    const distance = Math.hypot(cx, cz);
+    for (const mesh of moving) mesh.count = 0;
+    for (const {x, y, z, size, tint} of trees) {
+      const toward = x*cx + z*cz;
+      const across = Math.abs(x*cz - z*cx);
+      if (toward > 0 && across < (3.1 + size*.25)*distance) continue;
+      treeShade(x, y+.018, z, size*.9, 1, size*.9);
+      drift(x, y-.08, z, size*.34, size*.14, size*.34);
+      for (let tier = 0; tier < 3; tier++) {
+        const base = y + size*(.08 + tier*.21);
+        const width = size*(.28 - tier*.052);
+        pine(x, base + size*.24, z, width, size*.48, width, tint);
+        cap(x, base + size*.35, z, width*.78, size*.36, width*.78);
+      }
+    }
+    for (const mesh of moving) {
+      mesh.instanceMatrix.needsUpdate = true;
+      if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+    }
+  }
+  return {frame};
+}

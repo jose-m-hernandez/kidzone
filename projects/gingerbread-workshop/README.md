@@ -104,3 +104,10 @@ panel isolation, roof controls, interior steps, reduced motion, console errors,
 and absence of external requests. Real phones and Safari are not yet tested.
 
 Use **Save house file** to take one design to another device. **Open house file** previews it before replacing the working copy. Browser saves stay separate.
+
+## Winter landscape
+
+The snow, shadows, hills, sky and evergreens in `winter.js` are original
+procedural art under the repository MIT license. The editor and postcard
+share one landscape. The HTML5 ZIP includes the scenery module, so the
+house file only needs to carry the kit and decorations.

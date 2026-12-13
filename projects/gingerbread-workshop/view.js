@@ -1,9 +1,15 @@
+import {createWinter} from './winter.js';
 import {candyParts} from './candy.js';
 import * as THREE from './vendor/three.module.js';
 import {models,moveInside,decorationScale} from './model.js';
 export function createView(host,report){
  const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setClearColor('#e8ede6');renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1;host.replaceChildren(renderer.domElement);
  const scene=new THREE.Scene(), camera=new THREE.PerspectiveCamera(48,1,.05,100);scene.add(new THREE.HemisphereLight(0xfff4d9,0x8e9d95,2.4));const sun=new THREE.DirectionalLight(0xffe5c5,3);sun.position.set(3,7,5);scene.add(sun);
+ const winter = createWinter(scene);
+ function paint(lens) {
+  winter.frame(lens);
+  renderer.render(scene, lens);
+ }
  const house=new THREE.Group();scene.add(house);const decorations=new THREE.Group();house.add(decorations);const roof=new THREE.Group();house.add(roof);
  const mintTextures=new Map();
  function mintTexture(color){if(mintTextures.has(color))return mintTextures.get(color);const canvas=document.createElement('canvas');canvas.width=canvas.height=64;const ctx=canvas.getContext('2d');ctx.fillStyle='#fff3d5';ctx.fillRect(0,0,64,64);ctx.fillStyle=color;for(let i=0;i<8;i+=2){ctx.beginPath();ctx.moveTo(32,32);ctx.arc(32,32,45,i*Math.PI/4,(i+1)*Math.PI/4);ctx.closePath();ctx.fill();}const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;mintTextures.set(color,texture);return texture;}
@@ -133,10 +139,10 @@ export function createView(host,report){
  }
  }
  setModel(models[0].id);
- let mode='outside',lifted=false,yaw=.65,pitch=.48,radius=9.7,insideYaw=0,insidePitch=0,position={x:1.25,z:1.35},frame=0;
+ let mode='outside',lifted=false,yaw=.65,pitch=.27,radius=9.7,insideYaw=0,insidePitch=0,position={x:1.25,z:1.35},frame=0;
  function invalidate(){if(!document.hidden&&!frame)frame=requestAnimationFrame(draw);}
  function draw(){frame=0;const w=host.clientWidth,h=host.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();
-  if(mode==='outside'){camera.position.set(Math.sin(yaw)*radius*Math.cos(pitch),1.3+Math.sin(pitch)*radius,Math.cos(yaw)*radius*Math.cos(pitch));camera.lookAt(0,1.35,0);}else{camera.position.set(position.x,1.15,position.z);camera.lookAt(position.x-Math.sin(insideYaw)*Math.cos(insidePitch),1.15+Math.sin(insidePitch),position.z-Math.cos(insideYaw)*Math.cos(insidePitch));}renderer.render(scene,camera);
+  if(mode==='outside'){camera.position.set(Math.sin(yaw)*radius*Math.cos(pitch),1.3+Math.sin(pitch)*radius,Math.cos(yaw)*radius*Math.cos(pitch));camera.lookAt(0,1.35,0);}else{camera.position.set(position.x,1.15,position.z);camera.lookAt(position.x-Math.sin(insideYaw)*Math.cos(insidePitch),1.15+Math.sin(insidePitch),position.z-Math.cos(insideYaw)*Math.cos(insidePitch));}paint(camera);
  }
  function status(){report({mode,lifted,text:mode==='outside'?`Outside · roof ${lifted?'lifted':'on'}`:`Inside · bed, bedside table, and lamp · position ${position.x.toFixed(1)}, ${position.z.toFixed(1)}`});invalidate();}
  function update(design,panels){
@@ -181,7 +187,7 @@ export function createView(host,report){
   if (renderer.getContext().isContextLost()) throw new Error('3D view unavailable');
   const lens = new THREE.PerspectiveCamera(43, width / height, .05, 100);
   const angle = mode === 'inside' ? .65 : yaw;
-  const tilt = mode === 'inside' ? .48 : pitch;
+  const tilt = mode === 'inside' ? .27 : pitch;
   const distance = 9.2;
   lens.position.set(Math.sin(angle)*distance*Math.cos(tilt),
     1.55 + distance*Math.sin(tilt), Math.cos(angle)*distance*Math.cos(tilt));
@@ -190,11 +196,11 @@ export function createView(host,report){
   const ratio = renderer.getPixelRatio();
   try {
    renderer.setSize(width / ratio, height / ratio, false);
-   renderer.render(scene, lens);
+   paint(lens);
    ctx.drawImage(renderer.domElement, x, y, width, height);
   } finally {
    renderer.setSize(size.x, size.y, false);
-   renderer.render(scene, camera);
+   paint(camera);
   }
  }
 
@@ -222,7 +228,7 @@ export function createView(host,report){
   mode = 'outside';
   setRoofLifted(false);
   yaw = .65;
-  pitch = .48;
+  pitch = .27;
   radius = 9.7;
   status();
  }
