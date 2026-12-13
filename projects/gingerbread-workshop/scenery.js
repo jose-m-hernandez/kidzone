@@ -1,8 +1,9 @@
+import {landscape} from './landscapes.js';
 import * as THREE from './vendor/three.module.js';
 
 // A fixed landscape keeps the same trees in the preview and the postcard.
 // All scenery lives outside the editable kit, including the painted shadows.
-export function createWinter(scene) {
+export function createScenery(scene) {
   const winter = new THREE.Group();
   scene.add(winter);
   scene.fog = new THREE.Fog('#e3eff5', 14, 49);
@@ -15,12 +16,25 @@ export function createWinter(scene) {
   const skyMap = new THREE.CanvasTexture(sky);
   skyMap.colorSpace = THREE.SRGBColorSpace;
   scene.background = skyMap;
+  const sets = new Map();
+  let current = 'woods';
   let night = false;
+  function select(id) {
+    if (id !== 'woods' && !sets.has(id)) {
+      const set = landscape(id);
+      sets.set(id, set);
+      scene.add(set.root);
+    }
+    current = id;
+    winter.visible = current === 'woods';
+    for (const [key, set] of sets) set.root.visible = key === current;
+    light(night);
+  }
   let skyAspect;
   function light(value) {
     night = value;
     skyAspect = null;
-    scene.fog.color.set(night ? '#344978' : '#e3eff5');
+    scene.fog.color.set(night ? '#344978' : current === 'beach' ? '#c9f4fa' : '#e3eff5');
   }
 
   function paintSky(aspect) {
@@ -31,7 +45,8 @@ export function createWinter(scene) {
     ctx.setTransform(sky.width / width, 0, 0, 1, 0, 0);
     ctx.shadowBlur = 0;
     const wash = ctx.createLinearGradient(0, 0, 0, sky.height);
-    wash.addColorStop(0, night ? '#101936' : '#579dd2');
+    const blue = {woods: '#579dd2', beach: '#26b4db', meadow: '#89bbed'};
+    wash.addColorStop(0, night ? '#101936' : blue[current]);
     wash.addColorStop(.48, night ? '#574f88' : '#c0e4f3');
     wash.addColorStop(.8, night ? '#e9a99b' : '#fff1db');
     ctx.fillStyle = wash;
@@ -84,7 +99,7 @@ export function createWinter(scene) {
   const shadow = new THREE.Mesh(new THREE.PlaneGeometry(7.1, 7.1), shade);
   shadow.rotation.x = -Math.PI / 2;
   shadow.position.set(-.12, -.012, -.18);
-  winter.add(shadow);
+  scene.add(shadow);
 
   // Batch repeated shapes so a forest costs just a few draw calls.
   const pose = new THREE.Object3D();
@@ -149,6 +164,7 @@ export function createWinter(scene) {
   // Leave the sightline clear even when zoomed out behind the near trees.
   function frame(camera) {
     paintSky(camera.aspect);
+    if (!winter.visible) return sets.get(current).frame(camera);
     const {x: cx, z: cz} = camera.position;
     const angle = Math.atan2(cx, cz);
     if (angle === lastAngle) return;
@@ -173,5 +189,5 @@ export function createWinter(scene) {
       if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
     }
   }
-  return {frame, light};
+  return {frame, light, select};
 }

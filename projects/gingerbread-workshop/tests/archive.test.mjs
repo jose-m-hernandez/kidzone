@@ -9,7 +9,7 @@ test('the offline viewer ships the chosen house without workshop UI or library c
   const assets = {};
   for (const path of paths) assets[path] = await readFile(new URL('../' + path, import.meta.url), 'utf8');
   const house = encodeHouse(starter('aframe-7', true), 'aframe-7');
-  const file = await archive(house, {night: true, snow: false}, assets);
+  const file = await archive(house, {night: true, snow: false, scenery: 'beach'}, assets);
   // Read local ZIP headers. The writer uses stored (uncompressed) entries.
   const data = new DataView(await file.arrayBuffer());
   const files = {};
@@ -26,6 +26,6 @@ test('the offline viewer ships the chosen house without workshop UI or library c
   assert.match(files['index.html'], /Step inside/);
   assert.doesNotMatch(files['index.html'], /editor|input|Save house/);
   assert.ok(files['viewer.js'].includes(house));
-  assert.match(files['viewer.js'], /"night":true,"snow":false/);
+  assert.match(files['viewer.js'], /"night":true,"snow":false,"scenery":"beach"/);
   assert.doesNotMatch(files['viewer.js'], /"app\.js"|"saves\.js"|"history\.js"|workshopHouse/);
 });

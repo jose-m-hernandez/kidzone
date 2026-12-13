@@ -107,9 +107,14 @@ and absence of external requests. Real phones and Safari are not yet tested.
 
 Use **Save house file** to take one design to another device. **Open house file** previews it before replacing the working copy. Browser saves stay separate.
 
-## Winter landscape
+## Scenery
 
-The snow, shadows, hills, sky and evergreens in `winter.js` are original
+Choose Snowy Woods, Peppermint Beach or Candy Meadow above the preview.
+The beach and meadow in `landscapes.js` are original procedural MIT artwork.
+The postcard and HTML5 viewer keep the chosen scene. Snowfall is available
+in Snowy Woods. The editable JSON file stores the house and furnishings.
+
+The snow, shadows, hills, sky and evergreens in `scenery.js` are original
 procedural art under the repository MIT license. The editor and postcard
 share one landscape. The offline viewer includes the scenery module, so the
 house file only needs to carry the kit and decorations.

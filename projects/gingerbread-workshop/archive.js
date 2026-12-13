@@ -48,7 +48,7 @@ function zip(files) {
 // travel with the house, never the live DOM, greeting or saved-house list.
 const modules = [
   'model.js', 'candy.js', 'vendor/three.core.js', 'vendor/three.module.js',
-  'winter.js', 'weather.js', 'windows.js', 'assembly.js', 'view.js', 'viewer.js'
+  'landscapes.js', 'scenery.js', 'weather.js', 'windows.js', 'assembly.js', 'view.js', 'viewer.js'
 ];
 export const paths = [...modules, 'KIDZONE-LICENSE.txt', 'vendor/THREE-LICENSE.txt'];
 
@@ -81,11 +81,11 @@ async function openOffline(assets, house, settings) {
   mount(house, settings);
 }
 
-export async function archive(house, {night = false, snow = true} = {}, assets) {
+export async function archive(house, {night = false, snow = true, scenery = 'woods'} = {}, assets) {
   assets ??= await loadAssets();
   const sources = Object.fromEntries(modules.map(path => [path, assets[path]]));
   const data = JSON.stringify(JSON.parse(house));
-  const settings = JSON.stringify({night, snow});
+  const settings = JSON.stringify({night, snow, scenery});
   const script = `(${openOffline.toString()})(${JSON.stringify(sources)},${data},${settings})
     .catch(() => { document.getElementById('status').textContent =
       'Could not open the house. Extract all files and try a browser with WebGL.'; });`;

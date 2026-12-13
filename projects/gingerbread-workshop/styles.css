@@ -257,3 +257,8 @@ dialog .actions { margin-top: 14px }
 .room-palette label { display:grid; grid-template-columns:auto minmax(90px,1fr); align-items:center; gap:6px; flex:1; }
 .room-palette select { min-width:0; }
 @media (max-width:560px) { .room-palette { flex-direction:column; } }
+#house .heading { flex-wrap: wrap }
+#scenery { width: auto; min-height: 40px; color: var(--pine); font-weight: 600 }
+@media (max-width: 760px) {
+  #scenery { order: 3; width: 100% }
+}

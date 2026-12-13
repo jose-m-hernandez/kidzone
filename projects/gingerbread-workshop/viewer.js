@@ -18,6 +18,7 @@ export function mount({kit, design, room}, settings) {
   });
   view.setModel(kit);
   view.setRoom(room ?? defaultRoom);
+  view.setScenery(settings.scenery);
   view.setNight(settings.night);
   view.setSnow(settings.snow);
   view.update(design, panels);

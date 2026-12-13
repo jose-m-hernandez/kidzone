@@ -1,22 +1,30 @@
 import {createWeather} from './weather.js';
 import {offset, progress, revealDuration, decorationFlight, decorationRevealOrder} from './assembly.js';
 import {windowLayer} from './windows.js';
-import {createWinter} from './winter.js';
+import {createScenery} from './scenery.js';
 import {candyParts} from './candy.js';
 import * as THREE from './vendor/three.module.js';
 import {panelLayout,panels,models,moveInside,decorationScale,validRoom} from './model.js';
 export function createView(host,report){
  const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setClearColor('#e8ede6');renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1;host.replaceChildren(renderer.domElement);
  const scene=new THREE.Scene(), camera=new THREE.PerspectiveCamera(48,1,.05,100);const skyLight=new THREE.HemisphereLight(0xfff4d9,0x8e9d95,2.4);scene.add(skyLight);const sun=new THREE.DirectionalLight(0xffe5c5,3);sun.position.set(3,7,5);scene.add(sun);
- const winter = createWinter(scene);
+ const scenery = createScenery(scene);
  const weather = createWeather(scene);
  let weatherTime = 0, lastFrame = null, weatherFrame = 0;
+ let setting = 'woods', snowfall = true;
+ function setScenery(id) {
+  setting = id;
+  scenery.select(id);
+  setSnow(snowfall);
+ }
  function setSnow(enabled) {
-  weather.snow.visible = enabled;
+  snowfall = enabled;
+  weather.snow.visible = setting === 'woods' && enabled;
+  weatherFrame = 0;
   invalidate();
  }
  function paint(lens, now = performance.now()) {
-  winter.frame(lens);
+  scenery.frame(lens);
   if (!weatherFrame || now - weatherFrame >= 33) {
    weatherFrame = now;
    weather.draw(weatherTime, lens, !lifted && (!show || show.elapsed >= 4150));
@@ -46,8 +54,6 @@ export function createView(host,report){
  const material=(color)=>new THREE.MeshStandardMaterial({color,roughness:.85});
  const cream=material('#fff3d5');
  function box(parent,w,h,d,color,x,y,z){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),typeof color==='string'?material(color):color);m.position.set(x,y,z);parent.add(m);return m;}
- const base=new THREE.Mesh(new THREE.CylinderGeometry(3.65,3.8,.18,64),material('#fff8e8'));base.position.y=-.12;scene.add(base);
- const ground=new THREE.Mesh(new THREE.CircleGeometry(30,64),material('#e8ede6'));ground.rotation.x=-Math.PI/2;ground.position.y=-.23;scene.add(ground);
  // Each panel has one shared coordinate system for flat drawing and 3D placement.
  let specs, headroom;
  const shell = new THREE.Group();
@@ -118,7 +124,7 @@ export function createView(host,report){
  }
  function setNight(value) {
   night = value;
-  winter.light(night);
+  scenery.light(night);
   skyLight.color.set(night ? '#91adff' : '#fff4d9');
   skyLight.groundColor.set(night ? '#615785' : '#8e9d95');
   skyLight.intensity = night ? .85 : 2.4;
@@ -426,5 +432,5 @@ export function createView(host,report){
  }).observe(host);
  document.addEventListener('visibilitychange', visibilityChanged);
  status();
- return {beginShow,skipShow,endShow,setNight,setRoom,setSnow,home,setModel,update,action,facePanel,capture};
+ return {beginShow,skipShow,endShow,setNight,setRoom,setScenery,setSnow,home,setModel,update,action,facePanel,capture};
 }

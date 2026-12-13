@@ -558,6 +558,7 @@ $('zip').onclick = async () => {
   $('export-status').textContent = 'Packing your viewer…';
   try {
     const file = await archive(encodeHouse(design, kit, room), {
+      scenery: $('scenery').value,
       night: $('night').getAttribute('aria-pressed') === 'true',
       snow: $('snow').getAttribute('aria-pressed') === 'true'
     });
@@ -659,6 +660,12 @@ try{
  // The maker can open a house while the 3D module is loading.
  view.setRoom(room);
  $('reveal').disabled = false;
+ $('scenery').onchange = () => {
+   const id = $('scenery').value;
+   $('snow').hidden = id !== 'woods';
+   view.setScenery(id);
+ };
+ $('scenery').onchange();
  $('snow').onclick = () => {
    const snow = $('snow').getAttribute('aria-pressed') !== 'true';
    $('snow').setAttribute('aria-pressed', String(snow));
@@ -671,4 +678,4 @@ try{
  };
  if (selected !== panels[0]) view.facePanel(selected.id);
  for(const id of ['outside','inside','roof','turn-left','turn-right','forward','backward','zoom-in','zoom-out'])$(id).onclick=()=>view.action(id);render();
-}catch(error){$('reveal').disabled=false;$('reveal').textContent='Make a postcard';$('scene').replaceChildren(Object.assign(document.createElement('p'),{textContent:'The 3D view needs WebGL. You can still decorate the flat pieces here. Try another browser for the house preview.'}));for(const b of document.querySelectorAll('.view-tools button'))b.disabled=true;$('view-status').textContent='3D preview unavailable';}
+}catch(error){$('scenery').disabled=true;$('reveal').disabled=false;$('reveal').textContent='Make a postcard';$('scene').replaceChildren(Object.assign(document.createElement('p'),{textContent:'The 3D view needs WebGL. You can still decorate the flat pieces here. Try another browser for the house preview.'}));for(const b of document.querySelectorAll('.view-tools button'))b.disabled=true;$('view-status').textContent='3D preview unavailable';}
