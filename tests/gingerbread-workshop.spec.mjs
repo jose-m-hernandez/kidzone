@@ -110,6 +110,30 @@ test('icing size stays independent',async({page})=>{
  await expect(page.locator('#decoration-sizing')).toBeVisible();
 });
 
+// WebGL output after an undo can differ from the first paint by one colour level
+// on a few edge pixels (rounding, not motion). Compare the pictures with a small
+// tolerance so the test still fails on a real change (a missing or wrong stamp).
+async function countChangedPixels(page, first, second) {
+ return page.evaluate(async ([a, b]) => {
+  const load = async base64 => {
+   const img = new Image();
+   img.src = 'data:image/png;base64,' + base64;
+   await img.decode();
+   const canvas = new OffscreenCanvas(img.width, img.height);
+   const context = canvas.getContext('2d');
+   context.drawImage(img, 0, 0);
+   return context.getImageData(0, 0, img.width, img.height);
+  };
+  const p = await load(a), q = await load(b);
+  let changed = 0;
+  for (let i = 0; i < p.data.length; i += 4) {
+   const d = Math.max(Math.abs(p.data[i] - q.data[i]), Math.abs(p.data[i + 1] - q.data[i + 1]), Math.abs(p.data[i + 2] - q.data[i + 2]));
+   if (d > 2) changed++;
+  }
+  return changed;
+ }, [first.toString('base64'), second.toString('base64')]);
+}
+
 test('new small decorations paint above older thick candy and undo restores it',async({page})=>{
  await page.emulateMedia({reducedMotion:'reduce'});
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
@@ -121,10 +145,10 @@ test('new small decorations paint above older thick candy and undo restores it',
  const before=await page.locator('#scene canvas').screenshot();
  await page.getByRole('button',{name:/Sugar star$/}).click();await slider.focus();await page.keyboard.press('Home');await editor.focus();await page.keyboard.press('Space');
  await expect(editor.locator('[data-candy]').last()).toHaveAttribute('data-candy','star');
- const after=await page.locator('#scene canvas').screenshot();expect(after.equals(before)).toBe(false);
+ const after=await page.locator('#scene canvas').screenshot();expect(await countChangedPixels(page,before,after)).toBeGreaterThan(10);
  await page.screenshot({path:'test-results/gingerbread-layers.png',fullPage:true});
  await page.getByRole('button',{name:'↶ Undo',exact:true}).click();
- expect((await page.locator('#scene canvas').screenshot()).equals(before)).toBe(true);
+ expect(await countChangedPixels(page,before,await page.locator('#scene canvas').screenshot())).toBeLessThan(50);
  expect(errors).toEqual([]);
 });
 
@@ -153,8 +177,8 @@ for(const touch of [false,true])test(`saved houses survive reload and keep previ
  await expect(page.locator('#editor [data-candy="gumdrop"]')).toHaveAttribute('transform',/scale\(2\)/);
  await pieceTile(page, 'back').click();await expect(page.locator('#editor [data-candy="arched-window"]')).toHaveAttribute('transform',/scale\(0.5\)/);
  await openHouseControls(page);
- page.once('dialog', dialog => dialog.accept());
  await page.getByRole('button', {name: 'Delete current house', exact: true}).click();
+ await page.getByRole('button', {name: 'Delete house', exact: true}).click();
  await expect(page.locator('#welcome')).toBeVisible();
  await expect(page.locator('#back-to-house')).toBeHidden();
  await page.locator('#browse-saves').click();
@@ -200,7 +224,7 @@ test('saving from two tabs preserves both creations',async({context})=>{
  await second.locator('#editor').press('Space');
  for (const page of [first, second]) await expect(page.locator('#manual-save-status')).toHaveText('Saved in this browser');
  await first.reload();await expect(first.locator('#house-list .house-row')).toHaveCount(2);
- await openHouseControls(first);first.once('dialog', dialog => dialog.accept());await first.getByRole('button',{name:'Delete current house',exact:true}).click();
+ await openHouseControls(first);await first.getByRole('button',{name:'Delete current house',exact:true}).click();await first.getByRole('button',{name:'Delete house',exact:true}).click();
  await second.reload();await expect(second.locator('#house-list .house-row')).toHaveCount(1);
 });
 
@@ -305,11 +329,11 @@ test('a full library can make room without discarding the new house', async ({pa
  await page.locator('#editor').press('Space');
  await expect(page.locator('#manual-save-status')).toContainText('20 saved houses');
  await openHouseControls(page);
- page.once('dialog', dialog => dialog.dismiss());
  await page.getByRole('button', {name: /Delete .*Earlier copy · old-0$/}).click();
+ await page.locator('#cancel-delete').click();
  await expect(page.locator('#house-list .house-row')).toHaveCount(20);
- page.once('dialog', dialog => dialog.accept());
  await page.getByRole('button', {name: /Delete .*Earlier copy · old-0$/}).click();
+ await page.locator('#confirm-delete').click();
  await expect(page.locator('#house-list [aria-current=true]')).toContainText('Editing now');
  await expect(page.locator('#house-list .house-row')).toHaveCount(20);
  const saved = await page.evaluate(key => JSON.parse(localStorage.getItem(key)), key);
@@ -427,7 +451,7 @@ test('postcard download leaves the lifted roof and working house untouched', asy
   await page.locator('#greeting').fill('Snow day');
   await expect(page.locator('#picture-preview canvas')).toHaveAttribute('width', '1600');
   const [file] = await Promise.all([page.waitForEvent('download'), page.locator('#download-picture').click()]);
-  expect(file.suggestedFilename()).toBe('gingerbread-postcard.png');
+  expect(file.suggestedFilename()).toMatch(/^[A-Za-z]+(-[A-Za-z]+)+\.png$/);
   await page.locator('#finish-show').click();
   await expect(page.locator('#view-status')).toContainText('roof lifted');
   await expect(page.locator('#status')).toContainText('1 decoration here');
@@ -476,7 +500,7 @@ test('night lighting stays active while exploring a decorated house', async ({pa
   await page.goto('/projects/gingerbread-workshop/');
   await page.locator('#new-house').click();
   await page.locator('#starter').check();
-  await page.locator('[data-kit="cottage-7"]').click();
+  await page.locator('[data-kit="lodge-7"]').click();
   const night = page.locator('#night');
   await night.click();
   await page.locator('#inside').click();
@@ -622,7 +646,7 @@ test('native sharing offers only the current PNG and keeps manual download avail
   const share = page.getByRole('button', {name: 'Share picture'});
   await share.click();
   expect(await page.evaluate(() => window.sharedPostcard)).toEqual({
-    keys: ['files'], name: 'gingerbread-postcard.png'
+    keys: ['files'], name: expect.stringMatching(/^[A-Za-z]+(-[A-Za-z]+)+\.png$/)
   });
   await expect(share).toBeEnabled();
   await expect(page.locator('#greeting')).toHaveValue('Sweet wishes');
@@ -717,6 +741,80 @@ test('legacy house rows stay distinct and closing the library returns to the cho
  expect(after.creations[1]).toEqual(JSON.parse(before).creations[1]);
 });
 
+test('a house code brings the house back and previews every decorated piece', async ({page, context}) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.goto('/projects/gingerbread-workshop/');
+  await page.locator('#editor').press('Space');
+  await pieceTile(page, 'back').click();
+  await page.locator('#editor').press('Space');
+  await openHouseControls(page);
+  await page.getByRole('button', {name: 'Copy house code'}).click();
+  await page.getByRole('button', {name: 'Copy', exact: true}).click();
+  await expect(page.locator('#code-status')).toHaveText('Copied.');
+  const code = await page.evaluate(() => navigator.clipboard.readText());
+  expect(code).toBe(await page.locator('#code-text').inputValue());
+  await page.locator('#close-code').click();
+  await page.getByRole('button', {name: 'Paste house code'}).click();
+  await page.locator('#code-text').fill('not a house');
+  await page.locator('#code-action').click();
+  await expect(page.locator('#code-status')).toContainText('unchanged');
+  await page.locator('#code-text').fill(code);
+  await page.locator('#code-action').click();
+  await expect(page.locator('#open-preview figure')).toHaveCount(2);
+  await page.locator('#confirm-open').click();
+  await expect(page.locator('#open-dialog')).toBeHidden();
+  await openHouseControls(page);
+  await expect(page.locator('#house-list .house-row')).toHaveCount(2);
+});
+
+test('inside an artifact without saving, the postcard is a picture to hold', async ({page}) => {
+  await page.addInitScript(() => { window.claude = {use: async () => null}; });
+  await page.goto('/projects/gingerbread-workshop/');
+  await page.locator('#editor').press('Space');
+  await expect(page.locator('footer a')).toHaveAttribute('href', /^https:/);
+  await page.getByRole('button', {name: 'See it come together'}).click();
+  await page.locator('#skip').click();
+  await page.locator('#snapshot').click();
+  await expect(page.locator('#picture-preview img')).toHaveAttribute('src', /^data:image\/png/);
+  await expect(page.locator('#download-picture')).toBeHidden();
+  await expect(page.locator('#zip')).toBeHidden();
+  await expect(page.locator('#file-backup-hint')).toHaveAttribute('hidden', '');
+});
+
+test('inside an artifact, a described house is previewed, kept and reloaded', async ({page}) => {
+  await page.addInitScript(() => {
+    const reply = {name: 'Dragon Tower', wall: 3, rise: 1.5, scenery: 'meadow', night: true,
+      paint: {walls: '#4a3050'}, parts: [{shape: 'cylinder', at: [-2.6, 0, 1], size: [1, 4, 1], color: '#333355'}], decorations: [
+      {piece: 'front', tool: 'gumdrop', color: '#ce5262', x: 200, y: 100},
+      {piece: 'roof-left', tool: 'icing', color: '#fff3d5', points: [[10, 10], [400, 200]]}
+    ]};
+    window.claude = {use: async name => name === 'sample' ? {json: async () => reply} : null};
+  });
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.goto('/projects/gingerbread-workshop/');
+  await expect(page.locator('#welcome')).toBeVisible();
+  await page.locator('#idea-text').fill('a tower for a dragon');
+  await page.getByRole('button', {name: 'Build it'}).click();
+  await expect(page.locator('#open-dialog')).toBeHidden();
+  await expect(page.locator('#welcome')).toBeHidden();
+  await expect(page.locator('#house-name')).toHaveValue('Dragon Tower');
+  await page.reload();
+  await expect(page.locator('#house-name')).toHaveValue('Dragon Tower');
+  await openHouseControls(page);
+  await expect(page.locator('#house-list .house-row svg')).toHaveCount(1);
+  expect(errors).toEqual([]);
+});
+
+test('the website offers no house description', async ({page}) => {
+  await page.goto('/projects/gingerbread-workshop/');
+  await expect(page.locator('#welcome')).toBeHidden();
+  await page.getByRole('button', {name: /New house/}).click();
+  await expect(page.locator('#welcome')).toBeVisible();
+  await expect(page.locator('#idea')).toBeHidden();
+  await expect(page.getByRole('button', {name: 'Maple Lodge'})).toHaveText('');
+});
+
 for (const phone of [false, true]) test(`Sugar Windmill saves and reveals ${phone ? 'phone' : 'desktop'}`, async ({browser}) => {
  const context = await browser.newContext({viewport:phone ? {width:390,height:844} : {width:1280,height:900},isMobile:phone,hasTouch:phone,reducedMotion:'reduce'});
  const page = await context.newPage(), errors = [];
@@ -774,4 +872,107 @@ for (const phone of [false,true]) test(`Dutch windmill blades turn and pause ${p
  expect((await scene.screenshot()).equals(reduced)).toBe(true);
  expect(errors).toEqual([]);
  await context.close();
+});
+
+test('candy on the windmill blade shows on the turning house and survives a reload', async ({page}) => {
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  page.on('console', message => {if (message.type() === 'error') errors.push(message.text());});
+  await page.emulateMedia({reducedMotion: 'reduce'});
+  await page.goto('/projects/gingerbread-workshop/');
+  await page.locator('#new-house').click();
+  await page.getByRole('button', {name: 'Sugar Windmill', exact: true}).click();
+  await expect(page.locator('#panel button')).toHaveCount(8);
+  await pieceTile(page, 'blade').click();
+  const scene = page.locator('#scene canvas');
+  await expect(page.locator('#view-status')).toContainText('Sugar Windmill');
+  const bare = await scene.screenshot();
+  await page.locator('#editor').press('Space');
+  await expect(page.locator('#status')).toContainText('1 decoration here');
+  await expect.poll(async () => !(await scene.screenshot()).equals(bare)).toBe(true);
+  await expect(page.locator('#manual-save-status')).toHaveText('Saved in this browser');
+  await page.reload();
+  await pieceTile(page, 'blade').click();
+  await expect(page.locator('#status')).toContainText('1 decoration here');
+  await page.locator('#reveal').click();
+  await expect(page.locator('#snapshot')).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test('a windmill blade decoration survives a house code round trip', async ({page, context}) => {
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.emulateMedia({reducedMotion: 'reduce'});
+  await page.goto('/projects/gingerbread-workshop/');
+  await page.locator('#new-house').click();
+  await page.getByRole('button', {name: 'Sugar Windmill', exact: true}).click();
+  await pieceTile(page, 'blade').click();
+  await page.locator('#editor').press('Space');
+  await expect(page.locator('#status')).toContainText('1 decoration here');
+  await openHouseControls(page);
+  await page.getByRole('button', {name: 'Copy house code'}).click();
+  await page.getByRole('button', {name: 'Copy', exact: true}).click();
+  await expect(page.locator('#code-status')).toHaveText('Copied.');
+  const code = await page.evaluate(() => navigator.clipboard.readText());
+  await page.locator('#close-code').click();
+  await page.locator('#close-houses').click();
+  await pieceTile(page, 'blade').click();
+  await page.getByRole('button', {name: 'Clear this piece', exact: true}).click();
+  await expect(page.locator('#status')).toContainText('0 decorations here');
+  await openHouseControls(page);
+  await page.getByRole('button', {name: 'Paste house code'}).click();
+  await page.locator('#code-text').fill(code);
+  await page.locator('#code-action').click();
+  await page.locator('#confirm-open').click();
+  await expect(page.locator('#open-dialog')).toBeHidden();
+  if (await page.locator('#saved-houses').isVisible()) await page.locator('#close-houses').click();
+  await expect(page.locator('#view-status')).toContainText('Sugar Windmill');
+  await pieceTile(page, 'blade').click();
+  await expect(page.locator('#status')).toContainText('1 decoration here');
+  await expect(page.locator('#editor [data-candy]')).toHaveCount(1);
+  expect(errors).toEqual([]);
+});
+
+test('inside an artifact, a described house keeps its parts and paint in storage after reload', async ({page}) => {
+  await page.addInitScript(() => {
+    const reply = {name: 'Dragon Tower', wall: 3, rise: 1.5, scenery: 'meadow', night: true,
+      paint: {walls: '#4a3050'}, parts: [{shape: 'cylinder', at: [-2.6, 0, 1], size: [1, 4, 1], color: '#333355'}], decorations: [
+      {piece: 'front', tool: 'gumdrop', color: '#ce5262', x: 200, y: 100}
+    ]};
+    window.claude = {use: async name => name === 'sample' ? {json: async () => reply} : null};
+  });
+  const key = 'kidzone.gingerbread-workshop.creations.v1';
+  await page.goto('/projects/gingerbread-workshop/');
+  await expect(page.locator('#welcome')).toBeVisible();
+  await page.locator('#idea-text').fill('a tower for a dragon');
+  await page.getByRole('button', {name: 'Build it'}).click();
+  await expect(page.locator('#house-name')).toHaveValue('Dragon Tower');
+  const storedStyle = () => page.evaluate(key => {
+    const saved = JSON.parse(localStorage.getItem(key));
+    return saved.creations.find(entry => entry.id === saved.activeId)?.style;
+  }, key);
+  await expect.poll(storedStyle).toMatchObject({paint: {walls: '#4a3050'}, parts: [{shape: 'cylinder'}]});
+  const before = await storedStyle();
+  await page.reload();
+  await expect(page.locator('#house-name')).toHaveValue('Dragon Tower');
+  expect(await storedStyle()).toEqual(before);
+});
+
+test('the round tower takes paint on its wall and fan roof', async ({page}) => {
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.goto('/projects/gingerbread-workshop/');
+  await page.locator('#new-house').click();
+  await page.getByRole('button', {name: 'Round Tower', exact: true}).click();
+  await expect(page.locator('#inside')).toBeDisabled();
+  await page.locator('#editor').press('Space');
+  await expect(page.locator('#status')).toContainText('Tower wall · 1 decoration here');
+  await pieceTile(page, 'tower-roof').click();
+  await page.locator('#editor').press('Space');
+  await expect(page.locator('#status')).toContainText('2 on your house');
+  await expect(page.locator('#manual-save-status')).toHaveText('Saved in this browser');
+  await page.reload();
+  await expect(page.locator('#status')).toContainText('2 on your house');
+  expect(errors).toEqual([]);
 });

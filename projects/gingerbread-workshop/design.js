@@ -29,6 +29,7 @@ function validDecoration(panel, item) {
  */
 export function validateDesign(design, panelList = panels) {
   for (const panel of panelList) {
+    if (panel.optional && design && design[panel.id] === undefined) design[panel.id] = [];
     const items = design?.[panel.id];
     if (!Array.isArray(items)) throw new Error('Invalid saved panel.');
     for (const item of items) {

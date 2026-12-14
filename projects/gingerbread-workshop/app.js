@@ -1,13 +1,19 @@
 import {archive} from './archive.js';
 import {starter} from './starters.js';
 import {encodeHouse, maxDecorations, readHouse} from './house-file.js';
-import {download, postcard} from './keepsakes.js';
+import {download, fileName, postcard} from './keepsakes.js';
+import {adaptPage, askClaude, canAsk, postcardDisplay} from './host.js';
+import {houseFromReply, housePrompt, progressMessage, waitingLines} from './ideas.js';
+import {decodeCode, encodeCode} from './house-code.js';
+import {turrets} from './parts.js';
+import {createSounds} from './sounds.js';
 import {SAVE_KEY,readLibrary,writeCreations,suggestHouseName} from './saves.js';
 import {candyParts} from './candy.js';
 import {tools} from './tools.js';
-import {panelLayout,partner,models,kitPanels,createDesign,contains,decorationScale,oppositeRoof,mirrorRoof,isCandyCane,canRotateStamp,roomPalettes,defaultRoom,defaultEnvironment,validRoom} from './model.js';
+import {panelLayout,partner,models,getKit,kitPanels,createDesign,contains,decorationScale,oppositeRoof,mirrorRoof,isCandyCane,canRotateStamp,roomPalettes,defaultRoom,defaultEnvironment,validRoom} from './model.js';
 import {createHistory} from './history.js';
 const $=id=>document.getElementById(id),svgNS='http://www.w3.org/2000/svg';
+const sounds = createSounds();
 let activePanels = kitPanels();
 let design=createDesign(activePanels);let selected=activePanels[0],tool='icing',color='#fff3d5',cursor=[200,190],stroke=null,view=null,decorationSize=1;
 let firstAction=false;
@@ -49,13 +55,18 @@ $('close-houses').onclick = () => $('saved-houses').close();
 let edits = createHistory(design, activePanels);
 
 let kit = models[0].id;
+// Paint colors and extra shapes, when a description gave the house its own.
+let houseStyle;
 let room = {...defaultRoom};
 let layout = panelLayout(selected, kit);
 let linked = {walls: false, roof: false};
 const pairType = () => selected.role === 'roof' ? 'roof' : 'walls';
 function chooseModel(id = models[0].id) {
   kit = id;
-  activePanels = kitPanels(id);
+  activePanels = kitPanels(id).filter(panel => !panel.turret || turrets(houseStyle)[panel.turret].length);
+  // The last house's piece may not exist on this one.
+  selected = activePanels[0];
+  layout = panelLayout(selected, kit);
   buildPanelButtons();
   linked = {walls: id === 'aframe-7', roof: id === 'aframe-7'};
   view?.setModel(id);
@@ -79,6 +90,7 @@ function place(item) {
     return;
   }
   if (edits.add(selected.id, item, linked[pairType()])) {
+    sounds.play(item.tool === 'icing' ? 'icing' : 'pop');
     houseFull = false;
     if (firstAction) {
       firstAction=false;
@@ -87,7 +99,7 @@ function place(item) {
   }
 }
 const houseName = $('house-name');
-const snapshot = () => JSON.stringify({kit, design, room, name: houseName.value.trim(), ...houseEnvironment()});
+const snapshot = () => JSON.stringify({kit, design, room, style: houseStyle, name: houseName.value.trim(), ...houseEnvironment()});
 houseName.oninput = queueAutosave;
 // Fit each candy's own outline into the same small square. This keeps a
 // narrow cane and a wide window recognizable without stretching either one.
@@ -155,6 +167,7 @@ function panelIcon(panel) {
   if (panel.role === 'roof') {
     icon.append(element('path', {d: `M0 0H${width}`, stroke: '#fff3d5', 'stroke-width': 24}));
   }
+  if (panel.role === 'blade') icon.append(lattice(panelLayout(panel, kit), 12));
   if (panel.role === 'floor') {
     icon.append(element('path', {d: `M0 ${height / 2}H${width}M${width / 2} 0V${height}`,
       stroke: '#fff3d5', 'stroke-width': 12}));
@@ -254,6 +267,18 @@ function previewAt([x, y]) {
   preview.firstChild.setAttribute('transform', `translate(${layout.projectX(x)} ${layout.project(y)})`);
 }
 
+// The wooden slats a blade already has, so the flat piece looks like one.
+function lattice(paper, width = 5) {
+  const rungs = [1, 2, 3].map(step => `M0 ${paper.height * step / 4}H${paper.width}`).join('');
+  return element('path', {d: `M${paper.width / 2} 0V${paper.height}` + rungs,
+    stroke: '#fff3d5', 'stroke-width': width, 'stroke-opacity': .55, fill: 'none'});
+}
+
+const paintFor = (panel, style) => panel.color ? panel.color
+  : panel.turret ? turrets(style)[panel.turret][0]?.color
+  : panel.role === 'floor' || panel.role === 'blade' ? undefined
+  : style?.paint?.[panel.role === 'roof' ? 'roof' : 'walls'];
+
 function drawDecoration(parent, saved, paper = layout) {
   // Move anchors onto the actual cookie without stretching the candy itself.
   const item = {...saved, points: saved.points.map(([x, y]) => [paper.projectX(x), paper.project(y)])};
@@ -278,7 +303,7 @@ function render(){
  $('clip-shape').setAttribute('d', path);
  $('editor').setAttribute('viewBox', `-20 -20 ${panelWidth+40} ${height+40}`);
  $('art').replaceChildren(
-   element('path',{d:path,fill:'url(#baked)',stroke:'#824020','stroke-width':12,'stroke-opacity':.45}),
+   element('path',{d:path,fill:paintFor(p,houseStyle) ?? 'url(#baked)',stroke:'#824020','stroke-width':12,'stroke-opacity':.45}),
    element('path',{d:path,fill:'url(#crumbs)',stroke:'#743718','stroke-width':3})
  );
  for (const {x,y,width,height} of facadeWindows) {
@@ -289,11 +314,12 @@ function render(){
     element('path',{d:`M${x+width/2} ${y}v${height}M${x} ${y+height/2}h${width}`,stroke:'#fff3d5','stroke-width':7})
    );
  }
+ if (p.role === 'blade') $('art').append(lattice(layout, 3));
  if (kit === 'windmill-7' && p.gable) $('art').append(element('path',{d:path,fill:'none',stroke:'#fff3d5','stroke-width':7}));
  if (door) {
    const {x, y, width, height, trim, knobX, knobY, knobRadius} = door;
    $('art').append(
-     element('rect',{x,y,width,height,fill:'#77472f',stroke:'#fff3d5','stroke-width':trim}),
+     element('rect',{x,y,width,height,fill:houseStyle?.paint?.door ?? '#77472f',stroke:'#fff3d5','stroke-width':trim}),
      element('circle',{cx:knobX,cy:knobY,r:knobRadius,fill:'#edbd59'})
    );
  }
@@ -443,9 +469,9 @@ function editPiece(action) {
   action(selected.id);
   render();
 }
-$('undo').onclick = () => editPiece(edits.undo);
-$('redo').onclick = () => editPiece(edits.redo);
-$('clear').onclick = () => editPiece(id => edits.replace(id, []));
+$('undo').onclick = () => { sounds.play('undo'); editPiece(edits.undo); };
+$('redo').onclick = () => { sounds.play('pop'); editPiece(edits.redo); };
+$('clear').onclick = () => { sounds.play('sweep'); editPiece(id => edits.replace(id, [])); };
 function point(event) {
   const screen = new DOMPoint(event.clientX, event.clientY);
   const pt = screen.matrixTransform($('editor').getScreenCTM().inverse());
@@ -486,6 +512,7 @@ function setRemoveMode(enabled) {
 }
 function removeDecoration(index) {
   if (!edits.remove(selected.id, index)) return;
+  sounds.play('undo');
   houseFull = false;
   removalTarget = null;
   render();
@@ -616,7 +643,7 @@ for (const button of document.querySelectorAll('[data-photo-action]')) {
 }
 let presentation = 0;
 const sharePicture = $('share-picture');
-const pictureFilename = 'gingerbread-postcard.png';
+const pictureFilename = () => fileName(houseName.value, 'png', 'gingerbread-postcard');
 
 function prepareSharing(card, run) {
   if (typeof navigator.share !== 'function' || typeof navigator.canShare !== 'function') {
@@ -632,7 +659,7 @@ function prepareSharing(card, run) {
       if (!current(version)) return;
       card.toBlob(png => {
         if (!png || !current(version)) return;
-        const payload = {files: [new File([png], pictureFilename, {type: 'image/png'})]};
+        const payload = {files: [new File([png], pictureFilename(), {type: 'image/png'})]};
         if (!navigator.canShare(payload)) {
           sharePicture.hidden = true;
           return;
@@ -658,6 +685,8 @@ function prepareSharing(card, run) {
 }
 function showPhotoFraming() {
   if (!show.open) return;
+  sounds.hush();
+  sounds.play('chime');
   $('show-title').textContent = 'Your gingerbread house';
   scene.inert = false;
   scene.setAttribute('aria-label', 'Photo view. Drag or use arrow keys to turn and tilt the house. Plus and minus zoom.');
@@ -679,19 +708,24 @@ async function finishCard() {
     if (!show.open || presentation !== run) return;
     const greeting = $('greeting');
     const refreshSharing = prepareSharing(card, run);
+    const display = postcardDisplay(card);
     greeting.oninput = () => {
       caption(greeting.value);
       refreshSharing();
+      display.redraw();
     };
     greeting.oninput();
-    $('picture-preview').replaceChildren(card);
+    $('picture-preview').replaceChildren(display.element);
     $('retake').hidden = flat;
     $('picture-note').textContent = (flat ? 'This shows your selected piece. ' : '') +
-      'Only the picture includes your greeting. Leave out private details. You can attach the downloaded PNG in Messages or email.';
+      'Only the picture includes your greeting. Leave out private details. ' + display.saveHint;
     $('download-picture').onclick = () => {
       card.toBlob(png => {
-        if (png) download(png, pictureFilename);
-        else $('export-status').textContent = 'Could not make a picture. Please try again.';
+        const failed = () => { $('export-status').textContent = 'Could not make a picture. Please try again.'; };
+        if (png) download(png, pictureFilename()).catch(error => {
+          if (error.code !== 'declined') failed();
+        });
+        else failed();
       }, 'image/png');
     };
   } catch {
@@ -728,11 +762,16 @@ $('reveal').onclick = () => {
     scene.inert = true;
   }
   show.showModal();
+  // A soft landing for each piece while the house comes together.
+  if (view && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    for (const at of [1.4, 1.75, 2.15, 2.6, 3.05, 3.7, 4.15]) sounds.play('puff', at);
+  }
   if (view) view.beginShow(showPhotoFraming);
   else finishCard();
 };
 $('skip').onclick = () => view.skipShow();
 $('snapshot').onclick = () => {
+  sounds.play('shutter');
   scene.inert = true;
   $('snapshot').hidden = true;
   finishCard();
@@ -751,6 +790,7 @@ $('retake').onclick = () => {
 };
 $('finish-show').onclick = () => show.close();
 show.onclose = () => {
+  sounds.hush();
   presentation++;
   sharePicture.onclick = null;
   if (view) {
@@ -768,7 +808,7 @@ let creations=[],storage=null,kept=snapshot();
 let activeHouse = null;
 let saveTimer;
 let saveError = '';
-const unreadableLibrary = 'Could not read saved houses. Existing data is intact. Download a backup of your current house.';
+const unreadableLibrary = 'Could not read saved houses. Existing data is intact. Copy the house code to keep your current house.';
 function showSaveStatus(message) {
   $('manual-save-status').textContent = message;
   $('save-status').textContent = message;
@@ -790,8 +830,10 @@ function flushAutosave() {
   return snapshot() === kept || saveHouse();
 }
 const welcome = $('welcome');
-function startHouse(shape, candidate, showFirstAction = false, nextRoom = defaultRoom, savedEntry = null, environment = savedEntry) {
+function startHouse(shape, candidate, showFirstAction = false, nextRoom = defaultRoom, savedEntry = null, environment = savedEntry, style = savedEntry?.style) {
   release();
+  houseStyle = style && structuredClone(style);
+  view?.setStyle(houseStyle);
   chooseModel(shape);
   design = {...candidate};
   houseFull = false;
@@ -825,14 +867,33 @@ function startHouse(shape, candidate, showFirstAction = false, nextRoom = defaul
   view?.setRoom(room);
   view?.home();
 }
-for (const [index, model] of models.entries()) {
-  const button = document.createElement('button');
-  button.dataset.kit = model.id;
+// Draw the roof from the same rise and wall height as the 3D model. The
+// windmill has a stepped gable and sails, so it has its own drawing.
+function houseDrawing(model, trim = '#ac3844') {
+  if (model.id === 'mushroom-7') return `<svg viewBox="0 0 130 120" aria-hidden="true">
+    <ellipse cx="65" cy="106" rx="44" ry="6" fill="#ead6ba"/>
+    <path d="M45 105L49 66H81L85 105Z" fill="#e8c9a0" stroke="#884622" stroke-width="3"/>
+    <path d="M14 68C16 30 40 14 65 14s49 16 51 54c-20 9-82 9-102 0Z" fill="#c4495a" stroke="#fff7df" stroke-width="5" stroke-linejoin="round"/>
+    <path d="M55 105V90a10 10 0 0 1 20 0v15" fill="#743d29" stroke="#fff7df" stroke-width="4"/>
+    <circle cx="44" cy="44" r="7" fill="#fff7df"/><circle cx="74" cy="30" r="6" fill="#fff7df"/><circle cx="92" cy="52" r="8" fill="#fff7df"/><circle cx="64" cy="56" r="4" fill="#fff7df"/>
+  </svg>`;
+  if (model.round) return `<svg viewBox="0 0 130 120" aria-hidden="true">
+    <ellipse cx="65" cy="106" rx="40" ry="6" fill="#ead6ba"/>
+    <path d="M42 105V52H88V105Z" fill="#bf733f" stroke="#884622" stroke-width="3"/>
+    <path d="M32 55L65 10L98 55Z" fill="${trim}" stroke="#fff7df" stroke-width="5" stroke-linejoin="round"/>
+    <path d="M55 105V88a10 10 0 0 1 20 0V105" fill="#743d29" stroke="#fff7df" stroke-width="4"/>
+    <circle cx="65" cy="10" r="5" fill="#fff7df"/>
+  </svg>`;
+  if (model.id === 'windmill-7') return `<svg viewBox="0 0 130 120" aria-hidden="true">
+    <path d="M25 108V40H38V28H49V16H58V7H72V16H81V28H92V40H105V108Z" fill="#ae6240" stroke="#fff3d5" stroke-width="4"/>
+    <path d="M55 108V85H75V108M35 68H47V80H35ZM83 68H95V80H83Z" fill="#688f96" stroke="#fff3d5" stroke-width="3"/>
+    <g transform="translate(65 49) rotate(45)">
+    ${[0,90,180,270].map(angle => `<g transform="rotate(${angle})"><path d="M-4 -5L-10 -38H10L4 -5Z" fill="#bf733f" stroke="#fff3d5" stroke-width="3"/><path d="M-8 -28H8M-6 -18H6" stroke="#fff3d5" stroke-width="2"/></g>`).join('')}
+    <circle r="7" fill="#ce5262" stroke="#fff3d5" stroke-width="3"/></g>
+  </svg>`;
   const eave = 105 - model.wall * 18;
   const peak = eave - model.rise * 18;
-  const trim = ['#ac3844', '#417991', '#23715e', '#ac3844'][index];
-  // Draw the roof from the same rise and wall height as the 3D model.
-  button.innerHTML = `<svg viewBox="0 0 130 120" aria-hidden="true">
+  return `<svg viewBox="0 0 130 120" aria-hidden="true">
     <ellipse cx="65" cy="106" rx="57" ry="6" fill="#ead6ba"/>
     <path d="M20 105V${eave}L65 ${peak}L110 ${eave}V105Z" fill="#bf733f" stroke="#884622" stroke-width="3"/>
     <path d="M14 ${eave+4}L65 ${peak-4}L116 ${eave+4}" stroke="${trim}" stroke-width="12" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
@@ -840,14 +901,19 @@ for (const [index, model] of models.entries()) {
     <path d="M53 105V85a12 12 0 0 1 24 0V105" fill="#743d29" stroke="#fff7df" stroke-width="4"/>
     <circle cx="65" cy="56" r="8" fill="${trim}" stroke="#fff7df" stroke-width="4"/>
     <circle cx="70" cy="93" r="2.5" fill="#ffd582"/>
-  </svg>${model.name}`;
-  if (model.id === 'windmill-7') button.innerHTML = `<svg viewBox="0 0 130 120" aria-hidden="true">
-    <path d="M25 108V40H38V28H49V16H58V7H72V16H81V28H92V40H105V108Z" fill="#ae6240" stroke="#fff3d5" stroke-width="4"/>
-    <path d="M55 108V85H75V108M35 68H47V80H35ZM83 68H95V80H83Z" fill="#688f96" stroke="#fff3d5" stroke-width="3"/>
-    <g transform="translate(65 49) rotate(45)">
-    ${[0,90,180,270].map(angle => `<g transform="rotate(${angle})"><path d="M-4 -5L-10 -38H10L4 -5Z" fill="#bf733f" stroke="#fff3d5" stroke-width="3"/><path d="M-8 -28H8M-6 -18H6" stroke="#fff3d5" stroke-width="2"/></g>`).join('')}
-    <circle r="7" fill="#ce5262" stroke="#fff3d5" stroke-width="3"/></g>
-  </svg>${model.name}`;
+  </svg>`;
+}
+// The mushroom leads. The cottage still opens and starts a blank visit, but it
+// looked too like the other two boxes to be offered.
+const trims = {'aframe-7': '#417991', 'lodge-7': '#23715e', 'tower-7': '#6d3f8c'};
+const offered = ['mushroom-7', 'aframe-7', 'lodge-7', 'windmill-7', 'tower-7'];
+for (const model of offered.map(getKit)) {
+  const button = document.createElement('button');
+  button.dataset.kit = model.id;
+  // The drawing is the choice; the name is only for screen readers and hover.
+  button.setAttribute('aria-label', model.name);
+  button.title = model.name;
+  button.innerHTML = houseDrawing(model, trims[model.id]);
   button.onclick = () => {
     beforeReplacing(() => {
       setActiveHouse(null);
@@ -879,25 +945,35 @@ $('browse-saves').onclick = () => {
 };
 // Opening a file or starter changes the working copy only after confirmation.
 // Show the most decorated piece so a roof-only design never looks empty.
-function offerHouse({design: candidate, kit: shape, room: chosenRoom, environment}, title) {
+function offerHouse({design: candidate, kit: shape, room: chosenRoom, environment, name, style}, title) {
   const dialog = $('open-dialog');
   const panels = kitPanels(shape);
   const featured = panels.reduce((best, p) =>
     candidate[p.id].length > candidate[best.id].length ? p : best);
   const count = panels.reduce((sum, p) => sum + candidate[p.id].length, 0);
   $('open-title').textContent = title;
-  $('open-summary').textContent = `${models.find(m => m.id === shape).name} · ${featured.name} · ${count} decoration${count === 1 ? '' : 's'} on the house`;
-  $('open-note').textContent = 'This opens a new house in this browser.';
+  $('open-summary').textContent = `${getKit(shape).name} · ${style?.parts ? `${style.parts.length} extra shapes · ` : ''}${count} decoration${count === 1 ? '' : 's'} on the house`;
+  $('open-note').textContent = 'Adds a new house to My houses. Your current one stays.';
   $('confirm-open').textContent = 'Open house';
-  const sample = $('open-preview');
-  const paper = panelLayout(featured, shape);
-  sample.setAttribute('viewBox', `0 0 ${paper.width} ${paper.height}`);
-  sample.replaceChildren();
-  for (const item of candidate[featured.id]) drawDecoration(sample, item, paper);
+  const samples = $('open-preview');
+  const decorated = panels.filter(p => candidate[p.id].length);
+  samples.replaceChildren(...(decorated.length ? decorated : [featured]).map(panel => {
+    const paper = panelLayout(panel, shape);
+    const figure = document.createElement('figure');
+    const caption = document.createElement('figcaption');
+    caption.textContent = panel.name;
+    const sample = element('svg', {viewBox: `0 0 ${paper.width} ${paper.height}`, 'aria-hidden': 'true'});
+    const paint = paintFor(panel, style);
+    if (paint) sample.style.background = paint;
+    for (const item of candidate[panel.id]) drawDecoration(sample, item, paper);
+    figure.append(caption, sample);
+    return figure;
+  }));
   $('confirm-open').onclick = () => {
     dialog.close();
     beforeReplacing(() => {
-      startHouse(shape, candidate, false, chosenRoom, null, environment);
+      startHouse(shape, candidate, false, chosenRoom, null, environment, style);
+      if (name) houseName.value = name;
       selectPanel(featured.id);
       $('editor').focus();
       $('editor').scrollIntoView({block: 'center'});
@@ -905,35 +981,98 @@ function offerHouse({design: candidate, kit: shape, room: chosenRoom, environmen
     });
   };
   dialog.onclose = () => {
-    sample.replaceChildren();
+    samples.replaceChildren();
     $('confirm-open').onclick = null;
   };
   dialog.showModal();
 }
 
 $('cancel-open').onclick = () => $('open-dialog').close();
+
+// The page cannot read the clipboard inside an artifact, so both directions go
+// through a text box. Copy is its own click, which every browser allows.
+const codeDialog = $('code-dialog'), codeText = $('code-text');
+function showCodeDialog({title, note, code, readOnly, label, action}) {
+  $('code-title').textContent = title;
+  $('code-note').textContent = note;
+  $('code-status').textContent = '';
+  codeText.value = code;
+  codeText.readOnly = readOnly;
+  $('code-action').textContent = label;
+  $('code-action').onclick = action;
+  codeDialog.showModal();
+  codeText.focus();
+}
+$('close-code').onclick = () => codeDialog.close();
+async function showHouseCode() {
+  release();
+  let code;
+  try {
+    code = await encodeCode(encodeHouse(design, kit, room, houseEnvironment(), houseStyle));
+  } catch {
+    showSaveStatus('Could not make a house code. Your work is still here.');
+    return;
+  }
+  showCodeDialog({
+    title: 'Copy house code', code, readOnly: true, label: 'Copy',
+    note: 'Keep this in a note or send it. Paste it into Gingerbread Workshop to get this house back. It does not include the house name.',
+    action: async () => {
+      try {
+        await navigator.clipboard.writeText(code);
+        $('code-status').textContent = 'Copied.';
+      } catch {
+        codeText.select();
+        $('code-status').textContent = 'Could not copy for you. Copy the selected text.';
+      }
+    }
+  });
+}
+$('copy-code').onclick = showHouseCode;
+$('recover-code').onclick = showHouseCode;
+$('paste-code').onclick = () => {
+  release();
+  showCodeDialog({
+    title: 'Paste house code', code: '', readOnly: false, label: 'Open',
+    note: 'Paste a house code here.',
+    action: async () => {
+      let candidate;
+      try {
+        candidate = await readHouse(new Blob([await decodeCode(codeText.value)]), true);
+      } catch {
+        $('code-status').textContent = 'That is not a complete house code. Your work is unchanged.';
+        return;
+      }
+      if (!codeDialog.open) return;
+      codeDialog.close();
+      offerHouse(candidate, 'Open this house?');
+    }
+  });
+};
 $('zip').onclick = async () => {
   release();
   $('zip').disabled = true;
   $('export-status').textContent = 'Packing your viewer…';
   try {
-    const file = await archive(encodeHouse(design, kit, room, houseEnvironment()));
-    download(file, 'gingerbread-viewer.zip');
+    const file = await archive(encodeHouse(design, kit, room, houseEnvironment(), houseStyle));
+    await download(file, fileName(houseName.value, 'zip', 'gingerbread-viewer'));
     $('export-status').textContent = 'Unzip the download and open “Open my gingerbread house.html” to view your house offline.';
-  } catch {
-    $('export-status').textContent = 'Could not pack the viewer. Return to My houses to download an editable house file.';
+  } catch (error) {
+    $('export-status').textContent = error.code === 'declined' ? 'The viewer was not saved.'
+      : 'Could not pack the viewer. Return to My houses to download an editable house file.';
   } finally {
     $('zip').disabled = false;
   }
 };
-function downloadHouse(status) {
+async function downloadHouse(status) {
   release();
   try {
-    const json = encodeHouse(design, kit, room, houseEnvironment());
-    download(new Blob([json], {type: 'application/json'}), 'gingerbread-house.json');
-    status.textContent = 'Check your downloads for gingerbread-house.json before switching houses.';
-  } catch {
-    status.textContent = 'Could not download this house. Your work is still here.';
+    const json = encodeHouse(design, kit, room, houseEnvironment(), houseStyle);
+    const name = fileName(houseName.value, 'json', 'gingerbread-house');
+    await download(new Blob([json], {type: 'application/json'}), name);
+    status.textContent = `Check your downloads for ${name} before switching houses.`;
+  } catch (error) {
+    status.textContent = error.code === 'declined' ? 'The file was not saved. Your work is still here.'
+      : 'Could not download this house. Your work is still here.';
   }
 }
 $('download-file').onclick = () => downloadHouse($('file-status'));
@@ -956,7 +1095,7 @@ $('house-file').onchange = async event => {
 };
 
 function savedHouseLabel(entry) {
- const model = models.find(model => model.id === entry.kit) ?? models[0];
+ const model = getKit(entry.kit);
  const date = entry.updatedAt ? new Date(entry.updatedAt) : null;
  const when = date && Number.isFinite(date.getTime())
    ? 'Last saved ' + new Intl.DateTimeFormat(undefined, {dateStyle:'medium', timeStyle:'short'}).format(date)
@@ -979,7 +1118,9 @@ function showCreations(){
    const current = entry.id === activeHouse?.id;
    if (current) row.setAttribute('aria-current', 'true');
    // Reuse the original chooser artwork so the silhouette matches the model.
-   const icon = document.querySelector(`[data-kit="${model.id}"] svg`).cloneNode(true);
+   const drawn = document.createElement('template');
+   drawn.innerHTML = houseDrawing(model).trim();
+   const icon = document.querySelector(`[data-kit="${model.id}"] svg`)?.cloneNode(true) ?? drawn.content.firstChild;
    const text = document.createElement('span');
    const title = document.createElement('strong');
    title.textContent = name;
@@ -1043,7 +1184,7 @@ function latestLibrary() {
 }
 function reportSaveError(error) {
   saveError = error.message === unreadableLibrary ? error.message :
-    'Could not save in this browser. Your work is still here. Download a backup.';
+    'Could not save in this browser. Your work is still here. Copy its house code to keep it.';
   showSaveStatus(saveError);
   return false;
 }
@@ -1072,12 +1213,12 @@ function saveHouse(copy = false) {
     const existing = copy ? null : activeHouse;
     const index = existing ? latest.findIndex(entry => entry.id === existing.id) : -1;
     if (existing && (index === -1 || JSON.stringify(latest[index]) !== JSON.stringify(existing))) {
-      saveError = 'This house changed in another tab. Duplicate it or download a backup.';
+      saveError = 'This house changed in another tab. Duplicate it or copy its house code.';
       showSaveStatus(saveError);
       return false;
     }
     if (index === -1 && latest.length >= 20) {
-      saveError = 'You have 20 saved houses. Delete one or download a backup.';
+      saveError = 'You have 20 saved houses. Delete one, or copy this house code to keep it.';
       showSaveStatus(saveError);
       return false;
     }
@@ -1156,12 +1297,23 @@ function openSavedHouse(id) {
    $('editor').focus();
  });
 }
+// An in-page dialog: sandboxed frames ignore window.confirm.
 function deleteSavedHouse(id) {
+ const entry = creations.find(candidate => candidate.id === id);
+ if (!entry) return;
+ const {name, when} = savedHouseLabel(entry);
+ const dialog = $('delete-dialog');
+ $('delete-note').textContent = `Delete ${name}? ${when}. This removes its saved house from this browser.`;
+ $('confirm-delete').onclick = () => {
+  dialog.close();
+  removeSavedHouse(entry);
+ };
+ dialog.showModal();
+}
+$('cancel-delete').onclick = () => $('delete-dialog').close();
+function removeSavedHouse(entry) {
+ const {id} = entry;
  try {
-  const entry = creations.find(candidate => candidate.id === id);
-  if (!entry) return;
-  const {name, when} = savedHouseLabel(entry);
-  if (!window.confirm(`Delete ${name}? ${when}. This removes its saved house from this browser.`)) return;
   const {creations: latest, activeId} = latestLibrary();
   if (!latest.some(candidate => JSON.stringify(candidate) === JSON.stringify(entry))) {
     creations = latest;
@@ -1197,6 +1349,81 @@ for (const [key, colors] of Object.entries(roomPalettes)) {
  };
 }
 
+adaptPage(document);
+
+const soundButton = $('sound');
+function showSound() {
+  soundButton.setAttribute('aria-pressed', String(sounds.on));
+  soundButton.textContent = sounds.on ? '🔊 Sound' : '🔇 Sound';
+}
+soundButton.onclick = () => {
+  sounds.set(!sounds.on);
+  showSound();
+  sounds.play('pop');
+};
+showSound();
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) sounds.hush();
+});
+
+// Part of the new house dialog, offered only where the host can ask Claude.
+// Nothing is sent until Build.
+let ideaRequest = null;
+canAsk.then(able => { $('idea').hidden = !able; });
+// Leaving the dialog any way, including choosing a shape, stops the request.
+$('welcome').addEventListener('close', () => ideaRequest?.abort());
+$('build-idea').onclick = async () => {
+  const wish = $('idea-text').value.trim();
+  if (!wish) {
+    $('idea-status').textContent = 'Describe the house first.';
+    return;
+  }
+  const request = ideaRequest = new AbortController();
+  $('build-idea').disabled = true;
+  // Unchanged text is not rewritten, so screen readers hear each step once.
+  const say = message => {
+    if ($('idea-status').textContent !== message) $('idea-status').textContent = message;
+  };
+  let line = 0;
+  say(waitingLines[line]);
+  const waiting = setInterval(() => say(waitingLines[++line % waitingLines.length]), 4000);
+  try {
+    const house = houseFromReply(await askClaude(housePrompt(wish), request.signal, partial => {
+      clearInterval(waiting);
+      if (!request.signal.aborted) say(progressMessage(partial));
+    }));
+    if (request.signal.aborted) return;
+    // Straight to the finished house. It is saved as a new one, so the house
+    // that was open is still in My houses.
+    $('idea-status').textContent = '';
+    beforeReplacing(() => {
+      const {design: built, kit: shape, room: chosenRoom, environment, style, name} = house;
+      startHouse(shape, built, false, chosenRoom, null, environment, style);
+      if (name) houseName.value = name;
+      render();
+      saveHouse();
+      sounds.play('chime');
+      $('house').scrollIntoView({block: 'start'});
+    });
+  } catch (error) {
+    clearInterval(waiting);
+    if (request.signal.aborted) return;
+    // These will not change during this visit, so stop offering the button.
+    if (error.code === 'not_granted' || error.code === 'sampling_disabled') $('idea').hidden = true;
+    $('idea-status').textContent = {
+      rate_limited: 'Too many requests for now. Try again later.',
+      not_granted: 'Claude was not allowed, so nothing was sent.',
+      sampling_disabled: 'Claude is not available on this account.',
+      session_expired: 'Sign in to Claude again, then try once more.'
+    }[error.code] ?? 'Could not make a house from that. Your work is unchanged. Try different words.';
+    // The section may have just been hidden, so say it where it can be seen.
+    if ($('idea').hidden) $('welcome-note').textContent = $('idea-status').textContent;
+  } finally {
+    clearInterval(waiting);
+    $('build-idea').disabled = false;
+  }
+};
+
 let resume;
 try {
   const library = latestLibrary();
@@ -1207,6 +1434,13 @@ try {
 }
 startHouse(resume?.kit ?? 'cottage-7', resume ? structuredClone(resume.design) : createDesign(), !resume, resume?.room, resume);
 showCreations();
+// A first visit opens on the description where Claude can be asked, unless the
+// maker has already started on the blank house.
+if (!resume && !creations.length && !saveError) canAsk.then(able => {
+  if (!able || decorationTotal() || document.querySelector('dialog[open]')) return;
+  $('idea').hidden = false;
+  showWelcome(false);
+});
 try{
  const {createView}=await import('./view.js');
  view=createView($('scene'),({mode,lifted,text,windmill,bladesTurning})=>{
@@ -1219,6 +1453,7 @@ try{
    const inside = mode === 'inside';
    $('outside').setAttribute('aria-pressed', String(!inside));
    $('inside').setAttribute('aria-pressed', String(inside));
+   $('inside').disabled = Boolean(getKit(kit).round);
    $('roof').setAttribute('aria-pressed', String(lifted));
    $('roof').textContent = lifted ? 'Put roof back' : 'Lift roof';
    $('forward').textContent = inside ? 'Step forward' : 'Tilt up';
@@ -1234,6 +1469,7 @@ try{
      $('house').scrollIntoView({block:'start'});
    }
  });
+ view.setStyle(houseStyle);
  view.setModel(kit);
  // The maker can open a house while the 3D module is loading.
  view.setRoom(room);

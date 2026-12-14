@@ -132,7 +132,8 @@ main {
 .project-shelf {
   display: grid;
   gap: 1.5rem;
-  width: min(72rem, calc(100% - 2rem));
+  /* The shelf uses the whole window; more cards fit on each row. */
+  width: calc(100% - clamp(2rem, 5vw, 6rem));
   margin: 0 auto;
   padding-top: 2rem;
 }

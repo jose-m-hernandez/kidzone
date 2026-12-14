@@ -3,19 +3,110 @@ import * as THREE from './vendor/three.module.js';
 
 // A fixed landscape keeps the same trees in the preview and the postcard.
 // All scenery lives outside the editable kit, including the painted shadows.
+// The sky is drawn by the graphics card: a gradient down to the haze, clouds
+// that drift with the weather clock, the sun by day, and at night stars, a moon
+// and a slow aurora. It fills the view behind everything else.
+function createSky() {
+  const uniforms = {
+    rays: {value: new THREE.Matrix4()}, seconds: {value: 0}, night: {value: 0},
+    zenith: {value: new THREE.Color()}, middle: {value: new THREE.Color()},
+    haze: {value: new THREE.Color()}, cloud: {value: new THREE.Color()}
+  };
+  const material = new THREE.ShaderMaterial({
+    uniforms, depthWrite: false, depthTest: false, toneMapped: false, fog: false,
+    vertexShader: `
+      uniform mat4 rays;
+      varying vec3 direction;
+      void main() {
+        direction = (rays * vec4(position.xy, 1.0, 1.0)).xyz;
+        gl_Position = vec4(position.xy, 1.0, 1.0);
+      }`,
+    fragmentShader: `
+      uniform float seconds, night;
+      uniform vec3 zenith, middle, haze, cloud;
+      varying vec3 direction;
+      float hash(vec3 p) { return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
+      float noise(vec3 p) {
+        vec3 i = floor(p), f = fract(p);
+        f = f * f * (3.0 - 2.0 * f);
+        return mix(
+          mix(mix(hash(i), hash(i + vec3(1, 0, 0)), f.x), mix(hash(i + vec3(0, 1, 0)), hash(i + vec3(1, 1, 0)), f.x), f.y),
+          mix(mix(hash(i + vec3(0, 0, 1)), hash(i + vec3(1, 0, 1)), f.x), mix(hash(i + vec3(0, 1, 1)), hash(i + vec3(1, 1, 1)), f.x), f.y),
+          f.z);
+      }
+      float fbm(vec3 p) {
+        float total = 0.0, weight = 0.5;
+        for (int i = 0; i < 4; i++) { total += weight * noise(p); p = p * 2.03 + 11.7; weight *= 0.5; }
+        return total;
+      }
+      void main() {
+        vec3 ray = normalize(direction);
+        // Only a low band of sky is in view, so the colors change quickly there.
+        float up = max(ray.y, 0.0);
+        // The compass direction as a point on a circle, so patterns join up.
+        vec2 ring = normalize(ray.xz + vec2(0.0001));
+        vec3 color = mix(haze, middle, smoothstep(0.0, 0.11, up));
+        color = mix(color, zenith, smoothstep(0.09, 0.42, up));
+        vec3 glow = normalize(vec3(-0.86, 0.085, -0.5));
+        float toward = max(dot(ray, glow), 0.0);
+        if (night > 0.5) {
+          vec3 cell = floor(ray * 170.0);
+          float star = step(0.985, hash(cell)) * smoothstep(0.04, 0.12, up);
+          color += vec3(1.0, 0.95, 0.8) * star * (0.6 + 0.4 * sin(seconds * 2.0 + hash(cell + 3.0) * 40.0));
+          float ribbon = fbm(vec3(ring * 3.0, seconds * 0.03));
+          float height = 0.07 + 0.11 * ribbon;
+          float curtain = smoothstep(0.0, 0.02, ray.y - height + 0.02) * exp(-max(ray.y - height, 0.0) * 16.0);
+          curtain *= 0.45 + 0.55 * noise(vec3(ring * 38.0 + ribbon * 9.0, seconds * 0.25));
+          color += mix(vec3(0.12, 0.85, 0.55), vec3(0.55, 0.3, 0.85), smoothstep(0.08, 0.24, ray.y)) * curtain * 0.5;
+          float moon = smoothstep(0.99940, 0.99958, toward);
+          color = mix(color, vec3(1.0, 0.96, 0.8), moon);
+          color += vec3(0.55, 0.55, 0.45) * pow(toward, 260.0) * 0.6;
+        } else {
+          color += vec3(1.0, 0.82, 0.55) * (pow(toward, 14.0) * 0.28 + pow(toward, 500.0) * 0.8);
+          color = mix(color, vec3(1.0, 0.97, 0.86), smoothstep(0.99930, 0.99955, toward));
+        }
+        vec3 drift = vec3(ring * 2.6, ray.y * 15.0) + vec3(seconds * 0.012, seconds * 0.004, 0.0);
+        float puff = smoothstep(0.50, 0.80, fbm(drift)) * smoothstep(0.015, 0.09, up);
+        float lit = smoothstep(0.35, 0.75, fbm(drift + vec3(0.0, 0.0, 0.35)));
+        color = mix(color, mix(cloud * 0.86, cloud, lit), puff * (night > 0.5 ? 0.45 : 0.85));
+        color = mix(haze, color, smoothstep(-0.005, 0.045, ray.y));
+        gl_FragColor = vec4(color, 1.0);
+        #include <colorspace_fragment>
+      }`
+  });
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), material);
+  mesh.frustumCulled = false;
+  mesh.renderOrder = -1000;
+  const turn = new THREE.Matrix4();
+  return {
+    mesh,
+    paint(air, night) {
+      for (const name of ['zenith', 'middle', 'haze', 'cloud']) uniforms[name].value.set(air[name]);
+      uniforms.night.value = night ? 1 : 0;
+    },
+    frame(camera, seconds) {
+      camera.updateMatrixWorld();
+      uniforms.rays.value.copy(camera.projectionMatrixInverse).premultiply(turn.extractRotation(camera.matrixWorld));
+      uniforms.seconds.value = seconds;
+    }
+  };
+}
+
 export function createScenery(scene) {
   const winter = new THREE.Group();
   scene.add(winter);
-  scene.fog = new THREE.Fog('#e3eff5', 14, 49);
-
-  const sky = document.createElement('canvas');
-  // WebGL textures keep their original dimensions. Scale the drawing
-  // coordinates when changing lenses so the moon stays round.
-  sky.width = 1536;
-  sky.height = 768;
-  const skyMap = new THREE.CanvasTexture(sky);
-  skyMap.colorSpace = THREE.SRGBColorSpace;
-  scene.background = skyMap;
+  // Haze is the same color as the sky at the horizon, so far hills and trees
+  // melt into it while the house stays crisp.
+  const airs = {
+    woods:  {zenith: '#2f6fc0', middle: '#7fb8e8', haze: '#dcebf5', cloud: '#ffffff'},
+    beach:  {zenith: '#0f8fd0', middle: '#62cbe9', haze: '#d3f3f4', cloud: '#ffffff'},
+    meadow: {zenith: '#4f86d8', middle: '#9cc6f2', haze: '#eaf0ee', cloud: '#fff7ee'},
+    dutch:  {zenith: '#3f7cc4', middle: '#93c4e6', haze: '#dde9ee', cloud: '#ffffff'},
+    night:  {zenith: '#070d26', middle: '#232f66', haze: '#48568c', cloud: '#6a74a8'}
+  };
+  scene.fog = new THREE.Fog(airs.woods.haze, 11, 47);
+  const sky = createSky();
+  scene.add(sky.mesh);
   const sets = new Map();
   let current = 'woods';
   let night = false;
@@ -30,43 +121,20 @@ export function createScenery(scene) {
     for (const [key, set] of sets) set.root.visible = key === current;
     light(night);
   }
-  let skyAspect;
   function light(value) {
     night = value;
-    skyAspect = null;
-    scene.fog.color.set(night ? '#344978' : current === 'beach' ? '#c9f4fa' : '#e3eff5');
-  }
-
-  function paintSky(aspect) {
-    if (aspect === skyAspect) return;
-    skyAspect = aspect;
-    const width = sky.height * aspect;
-    const ctx = sky.getContext('2d');
-    ctx.setTransform(sky.width / width, 0, 0, 1, 0, 0);
-    ctx.shadowBlur = 0;
-    const wash = ctx.createLinearGradient(0, 0, 0, sky.height);
-    const blue = {woods: '#579dd2', beach: '#26b4db', meadow: '#89bbed', dutch: '#82bde0'};
-    wash.addColorStop(0, night ? '#101936' : blue[current]);
-    wash.addColorStop(.48, night ? '#574f88' : '#c0e4f3');
-    wash.addColorStop(.8, night ? '#e9a99b' : '#fff1db');
-    ctx.fillStyle = wash;
-    ctx.fillRect(0, 0, width, sky.height);
-    if (night) {
-      ctx.fillStyle = '#fff5ce';
-      for (let i = 1; i <= 180; i++) {
-        const x = width * ((i * .618034) % 1);
-        const y = sky.height * .5 * ((i * .13721) % 1);
-        const r = i % 5 === 0 ? 3 : 1.5;
-        ctx.fillRect(x-r, y-1, r*2, 2);
-        ctx.fillRect(x-1, y-r, 2, r*2);
-      }
-      ctx.shadowColor = '#ffeda4';
-      ctx.shadowBlur = 22;
-      ctx.beginPath();
-      ctx.arc(width*.18, 45, 29, 0, Math.PI*2);
-      ctx.fill();
+    const air = airs[night ? 'night' : current];
+    scene.fog.color.set(air.haze);
+    sky.paint(air, night);
+    // The ground of whichever scene is showing catches the house's shadow.
+    for (const root of [winter, ...[...sets.values()].map(set => set.root)]) {
+      root.traverse(part => {
+        if (!part.isMesh || part.material.transparent) return;
+        // Trees throw shadows too; the ground and paths only catch them.
+        if (part.isInstancedMesh) part.castShadow = true;
+        else part.receiveShadow = true;
+      });
     }
-    skyMap.needsUpdate = true;
   }
 
   // A flat patch under the house blends into waves of windblown snow.
@@ -94,7 +162,8 @@ export function createScenery(scene) {
   brush.fillRect(41, 41, 174, 174);
   const shade = new THREE.MeshBasicMaterial({
     map: new THREE.CanvasTexture(canvas), transparent: true,
-    opacity: .64, depthWrite: false, toneMapped: false
+    // Cast shadows do most of the work now; this only settles the walls.
+    opacity: .3, depthWrite: false, toneMapped: false
   });
   const shadow = new THREE.Mesh(new THREE.PlaneGeometry(7.1, 7.1), shade);
   shadow.rotation.x = -Math.PI / 2;
@@ -172,8 +241,11 @@ export function createScenery(scene) {
 
 
   // Leave the sightline clear even when zoomed out behind the near trees.
-  function frame(camera) {
-    paintSky(camera.aspect);
+  function frame(camera, seconds = 0) {
+    sky.frame(camera, seconds);
+    const {x: hx, y: hy, z: hz} = camera.position;
+    scene.fog.near = Math.max(11, Math.hypot(hx, hy - 1.5, hz) + 3);
+    scene.fog.far = scene.fog.near + 36;
     if (!winter.visible) return sets.get(current).frame(camera);
     const {x: cx, z: cz} = camera.position;
     const angle = Math.atan2(cx, cz);
@@ -199,5 +271,6 @@ export function createScenery(scene) {
       if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
     }
   }
+  light(false);
   return {frame, light, select};
 }
