@@ -23,7 +23,7 @@
   "safety": {
     "privacy": "Automatically saved houses, their names, and their recorded save times stay in this browser. Selected JSON house files are read locally. No accounts, server uploads, or analytics. Share picture opens the device share sheet only on request and passes one PNG.",
     "adultHelp": "An adult can help choose where to share a postcard, navigate the 3D house, and turn the sketch into a physical craft.",
-    "notes": "ZIP export reads only this workshop’s static files from the same site. HTML5 ZIP and editable JSON downloads omit house names. Only PNG includes the editable greeting, which starts with the house name when supplied. Snow and smoke pause offscreen. Reduced motion freezes weather and skips the optional assembly animation. No countdowns, losing or sound. Not a baking template."
+    "notes": "ZIP export reads only this workshop’s static files from the same site. HTML5 ZIP and editable JSON downloads omit house names. Only PNG includes the editable greeting, which starts with the house name when supplied. Snow, smoke and windmill blades pause offscreen. Windmill blades have a pause control and freeze for postcard framing. Reduced motion freezes weather and blades and skips the optional assembly animation. No countdowns, losing or sound. Not a baking template."
   },
   "runtime": {
     "type": "static",

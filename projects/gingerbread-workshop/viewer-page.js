@@ -32,7 +32,7 @@ small { display: block; margin-top: 16px }
 <p id="status" role="status">Opening the house…</p>
 <nav id="controls" hidden aria-label="House view">
 <button id="inside">Step inside</button>
-<button id="roof" data-action>Lift roof</button>
+<button id="windmill-blades" data-action hidden>Pause blades</button><button id="roof" data-action>Lift roof</button>
 <button id="turn-left" data-action aria-label="Turn left">↶</button>
 <button id="turn-right" data-action aria-label="Turn right">↷</button>
 <button id="forward" data-action>Look down</button>

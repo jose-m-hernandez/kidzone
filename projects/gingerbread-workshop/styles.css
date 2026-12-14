@@ -426,7 +426,7 @@ label:has(input[type=checkbox]) { cursor: pointer }
 }
 #scenery {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 6px;
   max-width: 440px;
   margin-block: 8px;

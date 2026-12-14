@@ -36,7 +36,7 @@ test('the offline viewer ships the chosen house without workshop UI or library c
   const assets = {};
   for (const path of paths) assets[path] = await readFile(new URL('../' + path, import.meta.url), 'utf8');
   assets['viewer.js'] += '\n// </ScRiPt><script>unexpected()</script><!--\n';
-  const environment = {night: true, snow: false, scenery: 'beach'};
+  const environment = {night: true, snow: false, scenery: 'dutch'};
   const house = encodeHouse(starter('aframe-7', true), 'aframe-7', undefined, environment);
   const file = await archive(house, {}, assets);
   const result = await readViewerEntry(file);

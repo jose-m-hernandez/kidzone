@@ -88,6 +88,7 @@ export function createView(host,report,onPanel){
   invalidate();
  }
  function paint(lens, now = performance.now()) {
+  for (const sail of sails) sail.rotation.z = sail.userData.startAngle - bladeTime * .28;
   scenery.frame(lens);
   // A still frame may be the last draw until the camera button is pressed.
   // Use the final weather positions even between throttled updates.
@@ -123,6 +124,8 @@ export function createView(host,report,onPanel){
  const cream = frosting('#fff3d5');
  // Each panel has one shared coordinate system for flat drawing and 3D placement.
  let specs, headroom;
+ let windmill = false, windmillPaused = false, bladeTime = 0;
+ let sails = [];
  const shell = new THREE.Group();
  house.add(shell);
  const vec=a=>new THREE.Vector3(...a);
@@ -155,8 +158,8 @@ export function createView(host,report,onPanel){
  function bakePanel(id, paper, canvas) {
   const ctx = canvas.getContext('2d');
   const warmth = ctx.createRadialGradient(235, 200, 10, 256, 256, 360);
-  warmth.addColorStop(0, id === 'floor' ? '#dfb783' : '#d89651');
-  warmth.addColorStop(1, '#9b5025');
+  warmth.addColorStop(0, paper.facadeWindows.length ? '#bd7750' : id === 'floor' ? '#dfb783' : '#d89651');
+  warmth.addColorStop(1, paper.facadeWindows.length ? '#803c2b' : '#9b5025');
   ctx.fillStyle = warmth;
   ctx.fillRect(0, 0, 512, 512);
   ctx.save();
@@ -174,6 +177,20 @@ export function createView(host,report,onPanel){
    ctx.stroke();
   }
   ctx.setTransform(512 / paper.width, 0, 0, 512 / paper.height, 0, 0);
+  if (paper.facadeWindows.length) {
+   // Vanilla trim and berry shutters give the cookie facade a Dutch character.
+   ctx.strokeStyle = '#fff3d5'; ctx.lineWidth = 7;
+   ctx.beginPath();
+   for (const [x,y] of paper.outline) ctx.lineTo(x,y);
+   ctx.closePath(); ctx.stroke();
+   for (const {x,y,width,height} of paper.facadeWindows) {
+    ctx.fillStyle = '#a83e43'; ctx.fillRect(x-18,y,14,height); ctx.fillRect(x+width+4,y,14,height);
+    ctx.fillStyle = '#688f96'; ctx.fillRect(x,y,width,height);
+    ctx.strokeRect(x,y,width,height);
+    ctx.beginPath(); ctx.moveTo(x+width/2,y); ctx.lineTo(x+width/2,y+height);
+    ctx.moveTo(x,y+height/2);ctx.lineTo(x+width,y+height/2);ctx.stroke();
+   }
+  }
   if (paper.door) {
    const {x, y, width, height, trim, knobX, knobY, knobRadius} = paper.door;
    ctx.fillStyle = '#77472f';
@@ -241,6 +258,8 @@ export function createView(host,report,onPanel){
  let activePanels;
  function setModel(profile) {
  const model = getKit(profile);
+ windmill = profile === 'windmill-7';
+ windmillPaused = false; bladeTime = 0; sails = [];
  const {wall, rise} = model;
  activePanels = kitPanels(profile);
  const peak = wall + rise;
@@ -288,13 +307,52 @@ export function createView(host,report,onPanel){
   if (panel.chimney) weather.mount(m, peak, rise);
   if (s.roof) {
    // The two sloping ends and the eave lift with this half of the roof.
-   for (const x of [0, 1]) pipe(roof, id, s.point(x, 0), s.point(x, 1));
+   if (!windmill) for (const x of [0, 1]) pipe(roof, id, s.point(x, 0), s.point(x, 1));
    pipe(roof, id, s.point(0, 1), s.point(1, 1));
   }
  }
+ // Cookie sails belong to the front panel: they travel with its reveal
+ // and are rebuilt with the shell. Each mesh owns its texture and geometry.
+ if (profile === 'windmill-7') {
+  for (let blade = 0; blade < 4; blade++) {
+   const canvas = document.createElement('canvas');
+   canvas.width = canvas.height = 128;
+   const ctx = canvas.getContext('2d');
+   ctx.fillStyle = '#bc743f'; ctx.fillRect(0, 0, 128, 128);
+   ctx.strokeStyle = '#fff3d5'; ctx.lineWidth = 9;
+   ctx.strokeRect(5, 5, 118, 118);
+   for (const y of [35, 65, 95]) {
+    ctx.beginPath(); ctx.moveTo(5, y); ctx.lineTo(123, y); ctx.stroke();
+   }
+   ctx.beginPath(); ctx.moveTo(64, 5); ctx.lineTo(64, 123); ctx.stroke();
+   const texture = new THREE.CanvasTexture(canvas);
+   texture.colorSpace = THREE.SRGBColorSpace;
+   const shape = new THREE.Shape();
+   shape.moveTo(-.13, .16); shape.lineTo(-.47, 2.4);
+   shape.lineTo(.47, 2.4); shape.lineTo(.13, .16); shape.closePath();
+   const geometry = new THREE.ExtrudeGeometry(shape, {depth:.12, bevelEnabled:false});
+   const uv = geometry.attributes.uv, positions = geometry.attributes.position;
+   for (let i = 0; i < uv.count; i++) uv.setXY(i, (positions.getX(i)+.47)/.94, positions.getY(i)/2.4);
+   const sail = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({map:texture, roughness:1}));
+   sail.position.set(0, 3.9, 2.26);
+   sail.rotation.z = Math.PI / 4 + blade * Math.PI / 2;
+   sail.userData.panel = 'front';
+   sail.userData.startAngle = sail.rotation.z;
+   sails.push(sail);
+   shell.add(sail);
+  }
+  const canvas = document.createElement('canvas'); canvas.width = canvas.height = 128;
+  const ctx = canvas.getContext('2d'); ctx.fillStyle = '#fff3d5'; ctx.fillRect(0,0,128,128);
+  ctx.fillStyle = '#ce5262';
+  for (let i=0;i<8;i++) {ctx.beginPath();ctx.moveTo(64,64);ctx.arc(64,64,64,i*Math.PI/4,i*Math.PI/4+Math.PI/8);ctx.closePath();ctx.fill();}
+  const texture = new THREE.CanvasTexture(canvas); texture.colorSpace = THREE.SRGBColorSpace;
+  const hub = new THREE.Mesh(new THREE.CylinderGeometry(.28,.28,.18,32), new THREE.MeshStandardMaterial({map:texture,roughness:1}));
+  hub.rotation.x = Math.PI/2; hub.position.set(0,3.9,2.46); hub.userData.panel = 'front'; shell.add(hub);
+ }
  // The original gabled shell has icing specific to its ridge and corners.
  if (!model.panels) {
-  pipe(roof, 'roof-right', vec([0,peak,-2.2]), vec([0,peak,2.2]));
+  const ridgeDepth = windmill ? 1.94 : 2.2;
+  pipe(roof, 'roof-right', vec([0,peak,-ridgeDepth]), vec([0,peak,ridgeDepth]));
   for (const x of [-2,2]) for (const z of [-2,2]) {
    const seam = new THREE.Mesh(cornerIcing(x, z, wall, rise), cream);
    seam.userData.panel = z > 0 ? 'front' : 'back';
@@ -339,9 +397,13 @@ export function createView(host,report,onPanel){
   const chimneyVisible = !lifted && (show || mode === 'outside');
   // Freeze weather with the completed composition until the maker
   // takes a snapshot or returns to the editor.
-  const moving = !motion.matches && (!show || show.elapsed < revealDuration) && (weather.snow.visible || chimneyVisible);
+  const moving = !motion.matches && (!show || show.elapsed < revealDuration) && (weather.snow.visible || chimneyVisible || (windmill && !windmillPaused && mode === 'outside'));
   if (moving) {
-   if (lastFrame !== null) weatherTime += (now - lastFrame) / 1000;
+   if (lastFrame !== null) {
+    const elapsed = (now - lastFrame) / 1000;
+    weatherTime += elapsed;
+    if (windmill && !windmillPaused && !show && mode === 'outside') bladeTime += elapsed;
+   }
    lastFrame = now;
    // The reveal requests its own frames; ambient weather waits for its tick.
    if (!show) scheduleAmbient();
@@ -356,7 +418,8 @@ export function createView(host,report,onPanel){
   const text = mode === 'outside'
    ? `Outside · roof ${lifted ? 'lifted' : 'on'}`
    : 'Inside · bed, bedside table, and lamp' + (step ? ' · ' + step : '');
-  report({mode, lifted, text});
+  const bladesTurning = windmill && !windmillPaused && !motion.matches && mode === 'outside';
+  report({mode, lifted, text: text + (windmill ? ` · Sugar Windmill · blades ${bladesTurning ? 'turning' : 'still'}` : ''), windmill, bladesTurning});
   invalidate();
  }
  function update(design){
@@ -486,7 +549,7 @@ export function createView(host,report,onPanel){
  function home() {
   mode = 'outside';
   setRoofLifted(false);
-  yaw = .65;
+  yaw = windmill ? (setting === 'dutch' ? -.35 : .35) : .65;
   pitch = .27;
   radius = 9.7;
   status();
@@ -567,17 +630,17 @@ export function createView(host,report,onPanel){
   drawSugar(t);
   // Frame the exploded house first, then ease toward the finished cottage.
   const framed = show.framing;
-  const distance = framed ? framed.radius : (15.8 - 6.25*travel) * Math.max(1, 1.24 / camera.aspect);
+  const distance = framed ? framed.radius : (15.8 - 6.25*travel) * (setting === 'dutch' ? 1.13 : 1) * Math.max(1, 1.24 / camera.aspect);
   const focus = 3.1 - 1.32*travel + headroom;
   const tilt = framed ? framed.pitch : .46 - .19*travel;
-  const angle = framed ? framed.yaw : .65;
+  const angle = framed ? framed.yaw : (windmill ? (setting === 'dutch' ? -.35 : .35) : .65);
   camera.position.set(Math.sin(angle)*distance*Math.cos(tilt),
    focus + distance*Math.sin(tilt), Math.cos(angle)*distance*Math.cos(tilt));
   camera.lookAt(0, focus, 0);
   paint(camera, now);
   if (t < revealDuration) invalidate();
   else if (show.done) {
-   show.framing = {yaw: .65, pitch: .27, radius: distance};
+   show.framing = {yaw: windmill ? (setting === 'dutch' ? -.35 : .35) : .65, pitch: .27, radius: distance};
    show.done();
    show.done = null;
   }
@@ -598,9 +661,10 @@ export function createView(host,report,onPanel){
   show = null;
   invalidate();
  }
- motion.addEventListener('change', () => { if (motion.matches) skipShow(); invalidate(); });
+ motion.addEventListener('change', () => { if (motion.matches) skipShow(); status(); });
 
  function action(name){
+  if (name === 'windmill-blades') { windmillPaused = !windmillPaused; status(); return; }
   if (show) {
    const framed = show.framing;
    if (!framed) return;

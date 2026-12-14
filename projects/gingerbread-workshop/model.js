@@ -89,12 +89,13 @@ export function reflect(panel, item) {
   };
 }
 
-// All three kits use the same drawing paper. Only the height of the walls
+// These kits use the same drawing paper. Only the height of the walls
 // and the rise above the eaves change when we fold it into a house.
 export const models = [
   {id: 'cottage-7', name: 'Peppermint Cottage', wall: 2.6, rise: 1.2},
   {id: 'aframe-7', name: 'Starry Cabin', wall: 0.85, rise: 3.6},
-  {id: 'lodge-7', name: 'Maple Lodge', wall: 3.25, rise: 0.65}
+  {id: 'lodge-7', name: 'Maple Lodge', wall: 3.25, rise: 0.65},
+  {id: 'windmill-7', name: 'Sugar Windmill', wall: 4.4, rise: 1.8}
 ];
 
 export function getKit(id = models[0].id) {
@@ -128,13 +129,15 @@ export function panelPose(panel, kit) {
   }
   const {wall, rise} = getKit(kit);
   const peak = wall + rise;
+  const roofDepth = kit === 'windmill-7' ? 2 : 2.2;
+  const facadeDepth = kit === 'windmill-7' ? 2.025 : 2;
   return {
-    front: {origin: [-2, peak, 2], across: [4, 0, 0], down: [0, -peak, 0]},
-    back: {origin: [2, peak, -2], across: [-4, 0, 0], down: [0, -peak, 0]},
+    front: {origin: [-2, peak, facadeDepth], across: [4, 0, 0], down: [0, -peak, 0]},
+    back: {origin: [2, peak, -facadeDepth], across: [-4, 0, 0], down: [0, -peak, 0]},
     left: {origin: [-2, wall, -2], across: [0, 0, 4], down: [0, -wall, 0]},
     right: {origin: [2, wall, 2], across: [0, 0, -4], down: [0, -wall, 0]},
-    'roof-left': {origin: [0, peak, -2.2], across: [0, 0, 4.4], down: [-2.2, -rise * 1.1, 0]},
-    'roof-right': {origin: [0, peak, 2.2], across: [0, 0, -4.4], down: [2.2, -rise * 1.1, 0]},
+    'roof-left': {origin: [0, peak, -roofDepth], across: [0, 0, roofDepth * 2], down: [-2.2, -rise * 1.1, 0]},
+    'roof-right': {origin: [0, peak, roofDepth], across: [0, 0, -roofDepth * 2], down: [2.2, -rise * 1.1, 0]},
     floor: {origin: [-2, .015, -2], across: [4, 0, 0], down: [0, 0, 4]}
   }[panel.id];
 }
@@ -157,9 +160,20 @@ export function panelLayout(panel, kit) {
     if (!panel.gable) return y * panel.h / height;
     return y <= eave ? y * 120 / eave : 120 + (y - eave) * 260 / (wall * 100);
   }
-  const outline = panel.gable
+  let outline = panel.gable
     ? [[0, height], [width, height], [width, eave], [width / 2, 0], [0, eave]]
     : [[0, height], [width, height], [width, 0], [0, 0]];
+  // Dutch stepped gables stand in front of the sloping roof. Keep legacy
+  // drawing coordinates intact so saved decorations retain their positions.
+  const dutch = kit === 'windmill-7' && panel.gable;
+  if (dutch) outline = [[0,height],[width,height],[width,eave],
+    [width,eave*.58],[width*.82,eave*.58],[width*.82,eave*.108],
+    [width*.66,eave*.108],[width*.66,eave*.10],[width*.58,eave*.10],
+    [width*.58,0],[width*.42,0],[width*.42,eave*.10],
+    [width*.34,eave*.10],[width*.34,eave*.108],[width*.18,eave*.108],
+    [width*.18,eave*.58],[0,eave*.58],[0,eave]];
+  const facadeWindows = dutch ? [height-325,height-195].flatMap(y =>
+    [45,width-115].map(x => ({x,y,width:70,height:90}))) : [];
   const path = 'M' + outline.map(point => point.join(' ')).join('L') + 'Z';
 
   // Built-in features use physical panel units. They do not move or stretch
@@ -174,14 +188,14 @@ export function panelLayout(panel, kit) {
     window = {x: width / 2 - 59 * scale, y: height * .4 - 43 * scale,
       width: 118 * scale, height: 86 * scale, trim: 7 * scale};
   }
-  return {width, height, project, unproject, outline, path, door, window,
+  return {width, height, project, unproject, outline, path, door, window, facadeWindows,
     projectX: x => x * width / panel.w, unprojectX: x => x * panel.w / width};
 }
 
 export const defaultEnvironment = {scenery: 'woods', night: false, snow: true};
 
 export function validEnvironment({scenery, night, snow}) {
-  return (scenery === undefined || ['woods', 'beach', 'meadow'].includes(scenery)) &&
+  return (scenery === undefined || ['woods', 'beach', 'meadow', 'dutch'].includes(scenery)) &&
     (night === undefined || typeof night === 'boolean') &&
     (snow === undefined || typeof snow === 'boolean');
 }

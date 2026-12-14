@@ -98,7 +98,7 @@ test('candy cane angles travel with a house and mirror with the cane', () => {
 });
 
 test('every cabin kit round-trips with the environment independent of its panel artwork', () => {
-  const environment = {scenery: 'meadow', night: true, snow: false};
+  const environment = {scenery: 'dutch', night: true, snow: false};
   for (const {id: kit} of models) {
     const original = {kit, design: example, environment};
     assert.deepEqual(decodeHouse(encodeHouse(example, kit, undefined, environment), true), original);

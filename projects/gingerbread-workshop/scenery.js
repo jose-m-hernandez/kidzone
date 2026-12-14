@@ -45,7 +45,7 @@ export function createScenery(scene) {
     ctx.setTransform(sky.width / width, 0, 0, 1, 0, 0);
     ctx.shadowBlur = 0;
     const wash = ctx.createLinearGradient(0, 0, 0, sky.height);
-    const blue = {woods: '#579dd2', beach: '#26b4db', meadow: '#89bbed'};
+    const blue = {woods: '#579dd2', beach: '#26b4db', meadow: '#89bbed', dutch: '#82bde0'};
     wash.addColorStop(0, night ? '#101936' : blue[current]);
     wash.addColorStop(.48, night ? '#574f88' : '#c0e4f3');
     wash.addColorStop(.8, night ? '#e9a99b' : '#fff1db');

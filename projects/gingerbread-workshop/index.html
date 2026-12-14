@@ -60,6 +60,10 @@
       <canvas width="144" height="72" aria-hidden="true" hidden></canvas>
       Candy Meadow
     </button>
+    <button type="button" data-scenery="dutch" aria-pressed="false" disabled>
+      <canvas width="144" height="72" aria-hidden="true" hidden></canvas>
+      Tulip Canal
+    </button>
   </div>
   <div id="panel" class="piece" role="group" aria-label="Your gingerbread piece"></div>
   <div class="paper"><svg id="editor" tabindex="0" role="application" aria-label="Panel decorator. Arrow keys move the marker; Space places candy or icing. Drag to draw icing." viewBox="-20 -20 440 420"><defs>
@@ -93,7 +97,7 @@
     House name
     <input id="house-name" type="text" maxlength="60" placeholder="Name your house" autocomplete="off">
   </label>
-  <div class="view-tools" id="house-tools" role="group" aria-label="House view"><button id="outside" aria-pressed="true">Outside</button><button id="inside" aria-pressed="false"><span aria-hidden="true">🚪</span> Step inside</button><button id="snow" aria-pressed="true">❄ Snow</button><button id="night" aria-pressed="false">☾ Night</button><button id="roof" aria-pressed="false">Lift roof</button></div>
+  <div class="view-tools" id="house-tools" role="group" aria-label="House view"><button id="outside" aria-pressed="true">Outside</button><button id="inside" aria-pressed="false"><span aria-hidden="true">🚪</span> Step inside</button><button id="snow" aria-pressed="true">❄ Snow</button><button id="night" aria-pressed="false">☾ Night</button><button id="windmill-blades" hidden>Pause blades</button><button id="roof" aria-pressed="false">Lift roof</button></div>
 <div id="scene" tabindex="0" role="application" aria-label="3D house. Outside: drag or use arrows to rotate, plus and minus to zoom. Inside: arrows to step and turn."><p id="loading">Setting the little table…</p></div><div class="view-tools" id="navigation"><button id="turn-left" aria-label="Turn left">↶ Turn</button><button id="turn-right" aria-label="Turn right">Turn ↷</button><button id="forward">Tilt up</button><button id="backward">Tilt down</button><button id="zoom-in" aria-label="Zoom in">＋</button><button id="zoom-out" aria-label="Zoom out">−</button></div><p class="hint" id="view-help">Drag to turn. Tap a piece to decorate it. Lift the roof to reach the floor.</p><p id="view-status" class="quiet-status" role="status">Outside · roof on</p>
   <div id="room-palette" class="room-palette" role="group" aria-label="Room colors" hidden>
     <label>Quilt<select id="quilt-color"></select></label>

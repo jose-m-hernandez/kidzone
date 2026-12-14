@@ -10,7 +10,7 @@ The current scope for a placed decoration is Remove one and Undo.
 
 ## What works today
 
-- **Start making.** A fresh visit opens Peppermint Cottage with a gumdrop selected. **New house** offers Peppermint Cottage, Starry Cabin and Maple Lodge, each blank or decorated. Choosing a model starts a new build. There is no shape switch during editing.
+- **Start making.** A fresh visit opens Peppermint Cottage with a gumdrop selected. **New house** offers Peppermint Cottage, Starry Cabin, Maple Lodge and Sugar Windmill, each blank or decorated. Choosing a model starts a new build. There is no shape switch during editing.
 - **Decorate.** The flat piece and 3D house sit side by side on desktop. Seven illustrated tiles select a piece and face the camera toward it. Directional stamps can be rotated before placement. Each kit has its own wall, gable and roof proportions. Fixed artwork disables the color palette. Remove one takes out a single candy or whole icing stroke. Undo and redo operate by piece.
 - **Mirror.** Starry Cabin starts with independent mirroring enabled for the side walls and roof. Linked placements undo together. A separate roof-copy action previews replacement before committing it.
 - **Explore.** Turn the house, lift the roof or step inside. See through wall windows, light the room at night and change quilt and rug colors while the room is visible.
@@ -92,11 +92,19 @@ then use Undo to restore it. Check that the gumdrop stays in place.
 
 ## Ideas to review with Desiree
 
-These are **review candidates**. The existing three structures and three
-settings remain the choices in the game. Pick a structure for its silhouette
+These are **review candidates**. Sugar Windmill now joins the original three structures; the three
+existing settings remain available alongside the new Tulip Canal setting. Pick a structure for its silhouette
 and decorating surfaces, and a setting for how it reads in a thumbnail.
 
 ### Next structure
+
+**Desiree’s choice (December 13): Sugar Windmill.** Added as a fourth house
+choice, with four broad turning cookie blades, vanilla lattice piping and
+a peppermint hub. Desiree then requested a Dutch-style house: stepped gables
+and shuttered windows now accompany the sails, with pause and reduced motion. Existing choices and saved kits remain available. The Bakery
+below remains an earlier proposal; Desiree chose a Dutch tulip-and-canal setting, now available as Tulip Canal,
+then added distant mountains and a canal winding through rolling hills.
+
 
 **Front-runner: Gingerbread Bakery.** Use seven gingerbread pieces: four walls,
 two roof slopes, and one floor. Keep the shopfront flat. A wide display window,
@@ -125,6 +133,9 @@ Build work waits for Jose’s review with Desiree.
 
 ### Fourth setting
 
+**Selected by Desiree:** Tulip Canal, a Dutch setting with tulip rows, a little
+canal and an arched bridge. The following shortlist is retained as earlier ideas.
+
 Keep the first pass small. A ground treatment, a sky, and a few repeated
 props can give the thumbnail a recognizable identity.
 
@@ -145,7 +156,7 @@ props can give the thumbnail a recognizable identity.
 
 **Pair to discuss first.** Gingerbread Bakery and Gingerbread Village Square.
 The square could give the flat shopfront a place in town and work with the
-existing houses. The fourth setting is still open.
+existing houses. Desiree subsequently chose Tulip Canal: tulip beds, a little canal and an arched footbridge.
 
 ### Panel and save format check
 
