@@ -22,7 +22,7 @@ The artifact stays private until the owner shares it.
 
 Downloaded pictures, viewer ZIPs and house files are named after the house. The JSON and ZIP contents still leave the name out.
 
-Short sound effects follow decorating, the assembly and the camera. **Sound** in the header turns them off, and the choice is remembered in this browser. They are synthesized by `sounds.js`; there are no audio files.
+Short sound effects follow decorating, the assembly and the camera. The speaker button in the header turns them off, and the choice is remembered in this browser. They are synthesized by `sounds.js`; there are no audio files.
 
 ## Play
 

@@ -932,6 +932,9 @@ function showWelcome(first) {
 
   $('welcome-note').textContent = '';
   welcome.showModal();
+  // On a touch screen, focus in the text box would raise the keyboard over the shapes.
+  const touch = matchMedia('(pointer: coarse)').matches;
+  (touch || $('idea').hidden ? $('welcome-title') : $('idea-text')).focus();
 }
 welcome.oncancel = event => {
   if ($('back-to-house').hidden) event.preventDefault();
@@ -1354,7 +1357,7 @@ adaptPage(document);
 const soundButton = $('sound');
 function showSound() {
   soundButton.setAttribute('aria-pressed', String(sounds.on));
-  soundButton.textContent = sounds.on ? '🔊 Sound' : '🔇 Sound';
+  soundButton.firstElementChild.textContent = sounds.on ? '🔊' : '🔇';
 }
 soundButton.onclick = () => {
   sounds.set(!sounds.on);

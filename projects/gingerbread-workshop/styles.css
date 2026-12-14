@@ -22,6 +22,9 @@ header a { color: var(--berry); font-weight: 700; text-decoration: none }
 header a:hover { text-decoration: underline }
 .house-navigation { margin-inline-start: auto; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px }
 #my-houses { color: var(--berry); font-weight: 700 }
+/* A small icon that stays quiet whether sound is on or off. */
+#sound, #sound[aria-pressed=true] { min-width: 44px; padding-inline: 8px; background: transparent; border-color: transparent; color: inherit; font-size: 18px }
+#sound:enabled:hover { background: #fbe9dd }
 #saved-houses { width: min(600px, 94vw) }
 #saved-houses .heading { margin: 0 }
 #saved-houses h2 { margin: 0 }

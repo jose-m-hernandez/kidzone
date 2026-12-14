@@ -41,7 +41,7 @@
     Gingerbread Workshop
   </h1>
   <div class="house-navigation">
-    <button id="sound" type="button" aria-pressed="true">🔊 Sound</button>
+    <button id="sound" type="button" aria-pressed="true" aria-label="Sound" title="Sound"><span aria-hidden="true">🔊</span></button>
     <button id="my-houses" aria-haspopup="dialog" aria-controls="saved-houses"><span aria-hidden="true">🏘️</span> My houses</button>
     <button id="new-house"><span aria-hidden="true">＋</span> New house</button>
   </div>
@@ -178,7 +178,7 @@
   </div>
 </dialog>
 <dialog id="welcome" aria-labelledby="welcome-title">
-  <h2 id="welcome-title">Choose your house</h2>
+  <h2 id="welcome-title" tabindex="-1">Choose your house</h2>
   <div id="idea" hidden>
     <h3 id="idea-title"><span aria-hidden="true">✨</span> Describe your house</h3>
     <p class="hint" id="idea-note">Ask a grown-up to help. Your words are sent to Claude, using your Claude account. Leave out names and private details.</p>
