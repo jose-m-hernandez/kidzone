@@ -9,7 +9,7 @@ export const SAVE_KEY = 'kidzone.gingerbread-workshop.creations.v1';
 const houseAdjectives = ['Cozy', 'Frosted', 'Twinkling', 'Candied', 'Snowy', 'Sunny'];
 const houseNames = ['Cookie Corner', 'Sugar Nook', 'Candy Cabin', 'Icing Lodge', 'Gumdrop Grove', 'Gingerbread Hideaway'];
 
-export function duplicateHouseName(names, random = Math.random) {
+export function suggestHouseName(names, random = Math.random) {
   const used = new Set(names.map(name => name.trim().toLowerCase()));
   const available = houseAdjectives.flatMap(adjective => houseNames.map(name => `${adjective} ${name}`))
     .filter(name => !used.has(name.toLowerCase()));

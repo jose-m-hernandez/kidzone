@@ -2,7 +2,7 @@ import {archive} from './archive.js';
 import {starter} from './starters.js';
 import {encodeHouse, maxDecorations, readHouse} from './house-file.js';
 import {download, postcard} from './keepsakes.js';
-import {SAVE_KEY,readLibrary,writeCreations,duplicateHouseName} from './saves.js';
+import {SAVE_KEY,readLibrary,writeCreations,suggestHouseName} from './saves.js';
 import {candyParts} from './candy.js';
 import {tools} from './tools.js';
 import {panelLayout,partner,models,kitPanels,createDesign,contains,decorationScale,oppositeRoof,mirrorRoof,isCandyCane,canRotateStamp,roomPalettes,defaultRoom,defaultEnvironment,validRoom} from './model.js';
@@ -790,7 +790,7 @@ function startHouse(shape, candidate, showFirstAction = false, nextRoom = defaul
   $('quilt-color').value = room.quilt;
   $('rug-color').value = room.rug;
   edits = createHistory(design, activePanels);
-  houseName.value = savedEntry?.name ?? '';
+  houseName.value = savedEntry?.name ?? suggestHouseName(creations.map(entry => entry.name));
   setHouseScenery(environment?.scenery ?? defaultEnvironment.scenery);
   setHouseLighting(environment?.night ?? defaultEnvironment.night);
   setHouseSnow(environment?.snow ?? defaultEnvironment.snow);
@@ -1066,7 +1066,7 @@ function saveHouse(copy = false) {
       return false;
     }
     const currentHouse = JSON.parse(snapshot());
-    const name = copy ? duplicateHouseName([currentHouse.name, ...latest.map(entry => entry.name)]) : currentHouse.name;
+    const name = copy ? suggestHouseName([currentHouse.name, ...latest.map(entry => entry.name)]) : currentHouse.name;
     const entry = {
       id: existing?.id ?? crypto.randomUUID(),
       ...currentHouse,

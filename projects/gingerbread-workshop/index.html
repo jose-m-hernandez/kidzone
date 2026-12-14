@@ -42,8 +42,11 @@
   </div>
 </header>
 <main>
-<section id="decorate" class="studio" aria-label="Decorating table">
-  <a href="#tools" id="active-tool"></a>
+<section id="decorate" class="studio" aria-labelledby="decorate-title">
+  <div class="heading workshop-heading">
+    <h2 id="decorate-title">Decorate</h2>
+    <a href="#tools" id="active-tool"></a>
+  </div>
   <div id="scenery" role="group" aria-label="Scenery">
     <button type="button" data-scenery="woods" aria-pressed="true" disabled>
       <canvas width="144" height="72" aria-hidden="true" hidden></canvas>
@@ -81,14 +84,15 @@
   <p id="status" class="quiet-status" role="status" aria-live="polite"></p>
 </section>
 
-<section id="house" class="preview" aria-label="Your little house">
-  <div class="heading">
-    <label class="house-name" for="house-name">
-      House name
-      <input id="house-name" type="text" maxlength="60" placeholder="Name your house" autocomplete="off">
-    </label>
+<section id="house" class="preview" aria-labelledby="preview-title">
+  <div class="heading workshop-heading">
+    <h2 id="preview-title">Preview</h2>
     <button id="explore" aria-expanded="false" aria-controls="navigation room-palette house-tools">Explore</button>
   </div>
+  <label class="house-name" for="house-name">
+    House name
+    <input id="house-name" type="text" maxlength="60" placeholder="Name your house" autocomplete="off">
+  </label>
   <div class="view-tools" id="house-tools" role="group" aria-label="House view"><button id="outside" aria-pressed="true">Outside</button><button id="inside" aria-pressed="false"><span aria-hidden="true">🚪</span> Step inside</button><button id="snow" aria-pressed="true">❄ Snow</button><button id="night" aria-pressed="false">☾ Night</button><button id="roof" aria-pressed="false">Lift roof</button></div>
 <div id="scene" tabindex="0" role="application" aria-label="3D house. Outside: drag or use arrows to rotate, plus and minus to zoom. Inside: arrows to step and turn."><p id="loading">Setting the little table…</p></div><div class="view-tools" id="navigation"><button id="turn-left" aria-label="Turn left">↶ Turn</button><button id="turn-right" aria-label="Turn right">Turn ↷</button><button id="forward">Tilt up</button><button id="backward">Tilt down</button><button id="zoom-in" aria-label="Zoom in">＋</button><button id="zoom-out" aria-label="Zoom out">−</button></div><p class="hint" id="view-help">Drag to turn. Tap a piece to decorate it. Lift the roof to reach the floor.</p><p id="view-status" class="quiet-status" role="status">Outside · roof on</p>
   <div id="room-palette" class="room-palette" role="group" aria-label="Room colors" hidden>
@@ -150,20 +154,18 @@
 </dialog>
 <dialog id="unsaved" aria-labelledby="unsaved-title">
   <h2 id="unsaved-title">Keep your changes?</h2>
-  <p>Your changes could not be saved. You can duplicate this house, download a backup, or discard the changes.</p>
+  <p id="recovery-status" role="status"></p>
   <div class="actions">
+    <button id="recover-file"><span aria-hidden="true">📄</span> Download backup (.json)</button>
     <button id="keep-copy">Duplicate</button>
-    <button id="discard">Discard</button>
+    <button id="discard">Discard changes</button>
     <button id="stay" autofocus>Cancel</button>
   </div>
-  <p id="recovery-status" role="status"></p>
-  <button id="recover-file"><span aria-hidden="true">📄</span> Download editable house (.json)</button>
 </dialog>
 <dialog id="welcome" aria-labelledby="welcome-title">
   <h2 id="welcome-title">Choose your house</h2>
-  <p>Choose a shape. Start from scratch or add icing and candy.</p>
-  <div id="models"></div>
   <label><input type="checkbox" id="starter"> Start with icing and candy</label>
+  <div id="models"></div>
   <div class="actions">
     <button id="browse-saves"><span aria-hidden="true">🏘️</span> My houses</button>
     <button id="browse-file">Open a file</button>

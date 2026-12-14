@@ -45,7 +45,7 @@ the other slope and selects it so Undo restores its previous design.
 
 **See it come together** traces icing in the direction you drew it as
 the pieces land in puffs of powdered sugar. After assembly, drag to turn the finished house or use the turn, tilt and zoom buttons to frame it. Arrow keys turn and tilt; +/− zoom. Snow and smoke stay frozen. These photo adjustments leave the decorating view and saved house unchanged. Choose **Take a picture** for a 1600 × 1200 postcard or return to decorating.
-The optional **House name** appears in My houses and starts the editable postcard greeting.
+A fresh house gets a suggested **House name** you can change or clear. The name appears in My houses and starts the editable postcard greeting.
 Download the PNG with your greeting or attach it in Messages or email. When the
 browser supports PNG file sharing, **Share picture** opens the device’s share
 sheet with that PNG. The viewer ZIP is a separate download.

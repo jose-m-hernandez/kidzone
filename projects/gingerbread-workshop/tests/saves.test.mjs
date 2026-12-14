@@ -1,7 +1,7 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {createDesign,addDecoration} from '../model.js';
-import {readLibrary,readCreations,writeCreations,duplicateHouseName} from '../saves.js';
+import {readLibrary,readCreations,writeCreations,suggestHouseName} from '../saves.js';
 test('saved artwork retains panel, size, color, and layer order',()=>{
  let raw=null;const storage={getItem:()=>raw,setItem:(_,value)=>{raw=value;}};
  const design=createDesign();addDecoration(design,'front',{tool:'poop',size:2,color:'#ce5262',points:[[200,190]]});addDecoration(design,'back',{tool:'candy-cane-flipped',size:.5,color:'#fff3d5',points:[[200,190]]});
@@ -48,9 +48,9 @@ test('the browser library preserves scenery and day/night lighting for each hous
  assert.equal(raw, saved);
 });
 
-test('duplicate house names skip names already in use regardless of case', () => {
- const first = duplicateHouseName([], () => 0);
- const second = duplicateHouseName([first.toUpperCase()], () => 0);
+test('suggested house names skip names already in use regardless of case', () => {
+ const first = suggestHouseName([], () => 0);
+ const second = suggestHouseName([first.toUpperCase()], () => 0);
  assert.ok(first);
  assert.ok(second);
  assert.notEqual(first, second);

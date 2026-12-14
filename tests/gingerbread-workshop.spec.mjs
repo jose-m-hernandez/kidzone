@@ -553,6 +553,8 @@ test('the finished house waits for a camera click', async ({page}) => {
   await page.emulateMedia({reducedMotion: 'no-preference'});
   await page.goto('/projects/gingerbread-workshop/');
   const name = page.getByRole('textbox', {name: 'House name'});
+  await expect(name).not.toHaveValue('');
+  expect(await page.evaluate(() => localStorage.getItem('kidzone.gingerbread-workshop.creations.v1'))).toBeNull();
   await name.fill('The Snowdrop House');
   await expect(page.locator('#manual-save-status')).toHaveText('Saved in this browser');
   await page.reload();

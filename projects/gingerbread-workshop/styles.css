@@ -23,7 +23,6 @@ header a:hover { text-decoration: underline }
 .house-navigation { margin-inline-start: auto; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px }
 #my-houses { color: var(--berry); font-weight: 700 }
 #saved-houses { width: min(600px, 94vw) }
-#saved-houses .saved-creations { grid-template-columns: minmax(0, 1fr) }
 #saved-houses .heading { margin: 0 }
 #saved-houses h2 { margin: 0 }
 #house-files summary {
@@ -178,14 +177,18 @@ footer { margin: auto; padding-block: 15px }
 #scene { background: #e8ede6; position: relative }
 #scene canvas { display: block; width: 100%; height: 100% }
 #loading { padding: 20px }
-#navigation, .edit-bar { margin: 12px 0 }
+#house, #decorate { padding-bottom: 12px }
+#navigation { margin: 8px 0 0 }
+#view-help { margin-block: 6px }
+.edit-bar { margin: 8px 0 0 }
+.edit-bar:has(+ .panel-options > :not([hidden])) { margin-bottom: 6px }
 .edit-bar { gap: 14px; flex-wrap: wrap }
 .edit-bar p { flex: 1 1 200px; margin: 0 }
 /* The tray belongs below both views when there is room for them side by side.
    Its source order keeps the tools directly after the editor on a phone. */
 #explore { display: none }
 .preview { grid-area: 1 / 2 }
-.supplies, .saved-creations { grid-column: 1 / -1; display: grid; gap: 16px }
+.supplies { grid-column: 1 / -1; display: grid; gap: 16px }
 .supplies { grid-template-columns: minmax(0, 1fr) 270px }
 .tools { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 7px }
 .tools button {
@@ -232,6 +235,37 @@ footer { margin: auto; padding-block: 15px }
 }
 .palette button, .palette button:enabled:not([aria-pressed=true]):hover { background: var(--swatch) }
 .palette button[aria-pressed=true] { box-shadow: 0 0 0 3px #513525 }
+@media (forced-colors: none) {
+  :is(.tools, .piece) button {
+    --crumbs:
+      radial-gradient(circle at 3px 5px, #82452525 0 .7px, transparent 1.2px) 0 0 / 13px 11px,
+      radial-gradient(circle at 5px 7px, #fff3cf70 0 .8px, transparent 1.4px) 0 0 / 17px 15px;
+    background: var(--crumbs), linear-gradient(#ffe9c2, #f0c991);
+    border-color: #aa754a;
+    box-shadow: inset 0 1px #fff0cf, inset 0 -3px #a3623b3d;
+    color: #512e1c;
+  }
+  :is(.tools, .piece) button[aria-pressed=true] {
+    background: var(--crumbs), linear-gradient(#e1a966, #bd773e);
+    border-color: #8e522e;
+    box-shadow: inset 0 0 0 2px #fff1d3, inset 0 -4px #91512660;
+    color: #321b10;
+  }
+  @media (hover: hover) {
+    :is(.tools, .piece) button:not([aria-pressed=true]):hover {
+      border-color: #854923;
+      background: var(--crumbs), linear-gradient(#fff1d4, #f3ce9a);
+    }
+  }
+  .palette button, .palette button:enabled:not([aria-pressed=true]):hover {
+    background:
+      radial-gradient(ellipse at 33% 24%, #ffffffa0, transparent 52%),
+      linear-gradient(var(--swatch), color-mix(in srgb, var(--swatch), #573221 28%));
+  }
+  .palette button[aria-pressed=true] {
+    box-shadow: 0 0 0 2px #513525, inset 0 0 0 2px #fff1d3;
+  }
+}
 #decoration-sizing { min-width: 0 }
 :is(#decoration-sizing, #stamp-orientation) label { display: flex; justify-content: space-between; gap: 5px }
 :is(#decoration-size, #rotate-stamp) { display: block; width: 100%; height: 44px; margin: 6px 0 0; accent-color: var(--berry) }
@@ -242,15 +276,14 @@ footer { margin: auto; padding-block: 15px }
   gap: 6px;
 }
 #flip-cane { padding-inline: 7px }
-.saved-creations { grid-template-columns: 1fr 1.4fr; gap: 12px 24px; --accent: var(--pine) }
-.saved-creations h2, .saved-creations p { grid-column: 1 / -1; margin: 0 }
+.saved-creations { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; --accent: var(--pine) }
+.saved-creations p { margin: 0 }
 .save-row { display: flex; align-items: end; flex-wrap: wrap; gap: 8px; min-width: 0 }
 .save-row > div:first-child { flex: 1 1 180px; min-width: 0 }
 .save-row label { display: block; margin-bottom: 6px }
 .save-row :is(input, select, button) { min-block-size: 46px }
 :is(#delete-creation, .delete-saved-house) { color: #922e3b }
 #save-status { overflow-wrap: anywhere }
-#save-status:empty { display: none }
 
 .first-action {
   margin: -4px 0 12px;
@@ -267,7 +300,6 @@ footer { margin: auto; padding-block: 15px }
   .supplies { grid-template-columns: minmax(0, 1fr) }
   .settings { display: grid; grid-template-columns: 1fr 1fr; gap: 0 22px }
   .palette { max-width: 300px }
-  .saved-creations { grid-template-columns: minmax(0, 1fr) }
 }
 @media (max-width: 900px) {
   section { padding: 14px }
@@ -315,55 +347,57 @@ dialog {
   color: inherit;
   border: 1px solid var(--line);
   border-radius: 18px;
-  padding: 20px;
+  padding: clamp(12px, 2.5vw, 18px);
 }
+dialog h2, #show-title { font-size: 21px; line-height: 1.2; margin: 0 0 8px }
+dialog .heading h2, #show-title { margin: 0 }
+dialog > p { margin-block: 8px }
+dialog :is(#file-status, #save-status, #recovery-status, #export-status, #welcome-note):empty { display: none }
 dialog::backdrop { background: #30190eb3 }
-.roof-samples { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-block: 16px }
+.roof-samples { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-block: 10px }
 .roof-samples figure { margin: 0; min-width: 0 }
 .roof-samples figcaption { font-weight: 700; margin-bottom: 6px }
 .roof-samples svg { display: block; width: 100%; background: radial-gradient(#d89651, #9b5025); border-radius: 6px; overflow: hidden }
-dialog .actions { justify-content: end }
+dialog .actions { justify-content: end; margin-top: 8px }
 #mirror:enabled { color: var(--pine); border-color: var(--pine) }
 
 #house-footer {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  min-block-size: 48px;
+  min-block-size: 44px;
 }
-#picture-preview canvas { width: 100%; max-height: 55vh; object-fit: contain }
-dialog .actions { margin-top: 14px }
-#file-status:empty { display: none }
 
 #open-preview { display: block; width: 100%; max-height: 40vh; background: radial-gradient(#d89651, #9b5025); border-radius: 8px }
-#greeting { display: block; margin: 6px 0 12px }
+#greeting { display: block; margin: 4px 0 6px }
 #link-pair:not([hidden]) { display: flex; align-items: center; gap: 6px; min-height: 44px; color: var(--pine); font-weight: 600 }
-.panel-options { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-height: 44px }
+.panel-options { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px }
+.panel-options:not(:has(> :not([hidden]))) { display: none }
 .panel-options .first-action { margin: 0 }
 label:has(input[type=checkbox]) { cursor: pointer }
 :is(#paired, #starter) { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--pine); vertical-align: middle; cursor: pointer }
 #welcome label:has(#starter) { display: inline-flex; gap: 8px; align-items: center; min-height: 44px }
 #welcome { width: min(640px, 94vw); text-align: center }
 #welcome .actions { justify-content: center }
-#welcome-note:empty { display: none }
-#models { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(5px, 2vw, 16px); margin: 20px 0 }
-#models button { padding: 6px 2px 14px; background: #fff5e2; color: #66391f; font: bold clamp(15px, 3vw, 21px) Georgia, serif; border-radius: 18px }
+#models { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(5px, 2vw, 16px); margin: 4px 0 10px }
+#models button { padding: 6px 2px 14px; background: #fff5e2; color: #66391f; font: bold clamp(14px, 2.6vw, 19px) Georgia, serif; border-radius: 18px }
 #models button:is(:hover,:focus-visible) { border-color: var(--pine); background: #e5f2e9 }
 #models svg { display: block; width: 100%; margin-bottom: 6px }
 #night[aria-pressed=true] { background: #273457; border-color: #273457; color: #fff2bf }
-#show { width: min(96vw, 1100px); padding: clamp(10px, 2vw, 22px); text-align: center }
-#show #scene { height: auto; aspect-ratio: 1460 / 950; margin-top: 12px }
+#show { width: min(96vw, 1100px, 104vh); text-align: center }
+#show #scene { height: auto; aspect-ratio: 1460 / 950; margin-top: 6px }
 #show .actions { justify-content: center }
 #snapshot:not([hidden]) { display: inline-flex; align-items: center; gap: 8px }
 
-#show { width: min(96vw, 1100px, 104vh) }
 #show:has(#postcard:not([hidden])) { width: min(95vw, 660px) }
-#picture-preview canvas { display: block; max-height: 45vh; margin: 8px auto }
+#picture-preview canvas { display: block; width: 100%; max-height: 45vh; object-fit: contain; margin: 4px auto }
 #show-heading { flex-wrap: wrap; text-align: start }
-#postcard .actions { margin-block: 10px }
+#postcard .actions { margin-top: 8px }
+#postcard .hint { margin-top: 6px }
+#show > .actions:not(:has(> button:not([hidden]))) { display: none }
 .preview-actions:has(button:not([hidden])) {
   display: flex;
   justify-content: flex-end;
-  margin-bottom: 8px;
+  margin-bottom: 4px;
 }
 #photo-framing { margin-top: 8px }
 #photo-framing summary {
@@ -374,13 +408,6 @@ label:has(input[type=checkbox]) { cursor: pointer }
   font-weight: 600;
   cursor: pointer;
 }
-#photo-framing .actions {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  max-width: 320px;
-  margin-inline: auto;
-}
-#export-status:empty { display: none }
 
 .room-palette:not([hidden]) { display:flex; gap:10px; margin-top:8px; }
 .room-palette label { display:grid; grid-template-columns:auto minmax(115px,1fr); align-items:center; gap:6px; flex:1; }
@@ -389,9 +416,14 @@ label:has(input[type=checkbox]) { cursor: pointer }
   .room-palette { flex-direction: column }
   .room-palette label { grid-template-columns: 3rem minmax(0, 1fr) }
 }
-#house .heading { flex-wrap: wrap; align-items: end }
-.house-name { flex: 1 1 180px; min-width: 0 }
-.house-name input { display: block; margin-top: 4px }
+.workshop-heading h2 { font-size: 19px }
+.house-name {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
 #scenery {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
