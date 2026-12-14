@@ -2,8 +2,8 @@ import {addDecoration, nextLayer, panels, partner, reflect} from './model.js';
 
 // The editor owns one history per open house. Each piece has its own timeline,
 // but all pieces share layer numbers so a redo cannot collide with a new stamp.
-export function createHistory(design) {
-  const timelines = new Map(panels.map(({id}) => [id, {past: [], future: []}]));
+export function createHistory(design, panelList = panels) {
+  const timelines = new Map(panelList.map(({id}) => [id, {past: [], future: []}]));
   let layer = nextLayer(design);
 
   function record(id, edit) {
@@ -11,7 +11,7 @@ export function createHistory(design) {
     past.push(edit);
     // Branching on either piece invalidates a shared redo on both.
     for (const old of future) {
-      if (old.pair) timelines.get(partner(id)).future.length = 0;
+      if (old.pair) timelines.get(partner(id, panelList)).future.length = 0;
     }
     future.length = 0;
   }
@@ -19,12 +19,12 @@ export function createHistory(design) {
   // A single stamp or stroke only needs one saved item. For a whole-piece
   // change, keep the displaced list so Undo can put it back in one step.
   function add(id, item, mirror = false) {
-    if (!addDecoration(design, id, item, layer)) return false;
+    if (!addDecoration(design, id, item, layer, panelList)) return false;
     const placed = design[id].at(-1);
     layer++;
-    const other = mirror && partner(id);
+    const other = mirror && partner(id, panelList);
     if (other) {
-      const copy = reflect(panels.find(p => p.id === id), placed);
+      const copy = reflect(panelList.find(p => p.id === id), placed);
       copy.layer = layer++;
       design[other].push(copy);
       const edit = {kind: 'add', pair: {[id]: placed, [other]: copy}};
@@ -43,11 +43,20 @@ export function createHistory(design) {
     record(id, {kind: 'replace', before, after});
   }
 
+  function remove(id, index) {
+    const before = design[id];
+    if (!Number.isInteger(index) || index < 0 || index >= before.length) return false;
+    const after = before.filter((_, position) => position !== index);
+    design[id] = after;
+    record(id, {kind: 'replace', before, after});
+    return true;
+  }
+
   // A mirrored stroke is one edit shared by two timelines. Never pop a
   // newer, independent decoration off the opposite wall by mistake.
   function available(id, from) {
     const edit = timelines.get(id)[from].at(-1);
-    return !!edit && (!edit.pair || timelines.get(partner(id))[from].at(-1) === edit);
+    return !!edit && (!edit.pair || timelines.get(partner(id, panelList))[from].at(-1) === edit);
   }
 
   function move(id, from, to) {
@@ -64,7 +73,7 @@ export function createHistory(design) {
   }
 
   return {
-    add, replace,
+    add, replace, remove,
     undo: id => move(id, 'past', 'future'),
     redo: id => move(id, 'future', 'past'),
     canUndo: id => available(id, 'past'),

@@ -2,7 +2,7 @@
 
 A self-contained, static gingerbread-house decorator. Decorate flat walls,
 roof panels, and the floor with icing, gumdrops, peppermints, lollipops, candy
-corn, red-and-white candy canes facing either direction, poop emojis,
+corn, red-and-white candy canes, sugar snowflakes, poop emojis,
 gingerbread-person cutouts, chocolate Kisses, chocolate bars, pale-blue sugar stars, and rectangular or arched frosting windows, then inspect
 an assembled 3D house. The room includes a bed, bedside table, and lamp.
 
@@ -25,9 +25,11 @@ Icing appears on the 3D house as you draw. You can start a drag on the paper
 and move onto the piece; leaving and re-entering starts a new icing segment.
 Use Decoration size (50–200%) before placing any candy or window. For icing,
 it adjusts line thickness. Each placed decoration keeps its own size in 2D and 3D. New decorations
-layer over earlier decorations, including over thicker candy. Undo reveals
+layer over earlier decorations, including over thicker candy. Use **Rotate decoration** to turn the next directional stamp. **Flip** reverses a candy cane’s hook. The placement preview shows both changes. Undo reveals
 the previous layer. Walls still hide decorations on the far side of the house.
-Undo and clear apply only to the current panel. Redo restores the latest undone decoration or clear for that panel; a new edit in the panel clears redo. Use the visible buttons or keep the piece focused for Space/Enter placement. Outside, drag or use
+Use **Remove one** and tap a candy or icing stroke to remove it. On a keyboard,
+use the arrow keys to choose a decoration, Enter or Space to remove it, and
+Escape to exit. Undo restores the removed decoration. Undo and clear apply only to the current panel. Redo restores the latest undone decoration or clear for that panel; a new edit in the panel clears redo. Use the visible buttons or keep the piece focused for Space/Enter placement. Outside, drag or use
 arrows to orbit; +/− zoom. Inside, drag to look, use left/right to turn and
 up/down to step. All navigation also has visible buttons. Walls and furniture
 block walking. Lift the roof to inspect the room from above.
@@ -41,24 +43,31 @@ slope now and after copying. Candy canes turn around and icing follows
 the reflected path. Cancel keeps both pieces unchanged. Confirming replaces
 the other slope and selects it so Undo restores its previous design.
 
-**Watch it come together** traces icing in the direction you drew it as
+**See it come together** traces icing in the direction you drew it as
 the pieces land in puffs of powdered sugar. After assembly, drag to turn the finished house or use the turn, tilt and zoom buttons to frame it. Arrow keys turn and tilt; +/− zoom. Snow and smoke stay frozen. These photo adjustments leave the decorating view and saved house unchanged. Choose **Take a picture** for a 1600 × 1200 postcard or return to decorating.
-Download the PNG with your greeting or a view-only HTML5 ZIP from the postcard. Download an editable JSON house file from **My houses**. Without WebGL the postcard shows
+The optional **House name** appears in My houses and starts the editable postcard greeting.
+Download the PNG with your greeting or attach it in Messages or email. When the
+browser supports PNG file sharing, **Share picture** opens the device’s share
+sheet with that PNG. The viewer ZIP is a separate download.
+Extract the ZIP and open **Open my gingerbread house.html** on a computer in a browser with WebGL enabled. The single file includes the house, viewer, artwork, and both licenses. The browser compresses the ZIP when supported and otherwise downloads a larger stored ZIP. It opens directly from disk without a server or internet connection.
+Download an editable JSON house file from **My houses → House files and storage**. Without WebGL the postcard shows
 the selected flat piece. **Retake picture** returns to the same framing angle without replaying assembly. Adjust the view and take another picture; your greeting stays. Closing the card restores your original view.
 
-Before switching houses, save your changes, discard them or cancel.
-**Download editable house (.json)** in **My houses** also works if browser
-storage is full. Check the download before discarding your edits.
+Completed edits, scenery, day/night lighting and snow save to your current house. Reload to resume it. **My houses**
+lets you open another house or delete the current one. **Duplicate** opens a copy with a playful generated name you can change. Future edits go to the copy, and the original stays in the list. **New house** keeps the previous saved house. The browser holds
+up to 20 houses. If a save fails, download an editable JSON backup before
+discarding changes. Houses stay in this browser profile and can be erased by
+clearing browser data. There is no sync, upload, analytics or sharing.
 
-Open **My houses** at the top left to use Save a copy, Open saved house, or Delete saved house. The popup appears after you start decorating (including changing room colors), or immediately if this browser already has saved houses. Done or Escape returns to the table. Saving is still manual. A status beside My houses says Not saved yet until you save a browser copy or open one, and returns to Not saved yet after edits. A JSON download does not mark the house as saved in this browser.
+If the library cannot be read, the workshop leaves the original data intact.
+In DevTools on the same site and browser profile, run this read-only console
+command to recover the raw library, even if the format is incompatible:
 
-Use Save a copy to keep up to 20 designs in this browser on this device. My houses lists each copy by model icon and model name, with the last saved time for new copies. Older copies without a recorded timestamp say Date not recorded and show a stable short copy code to distinguish them; their stored names and artwork are preserved, without a migration. Saving is still manual and creates a new copy.
-Open saved house restores a copy; save again to keep edits as a new version.
-Delete saved house removes that saved copy without changing the current design.
-Saved-house lists stay in sync between tabs; saving or deleting rereads the
-latest stored list so it does not overwrite another tab’s copies.
-Unsaved changes reset on reload. Browser data clearing or private browsing can
-remove saves; there is no sync, printing, audio, upload, analytics, or sharing. The house is a visual
+```js
+localStorage.getItem("kidzone.gingerbread-workshop.creations.v1")
+```
+
+The house is a visual
 sketch, not a measured cutting template. Windows and doors are painted
 features; use Step inside to enter. Panels have no modeled material thickness.
 Use **Snow** to turn falling snow on or off. The snow-covered cookie path
@@ -135,7 +144,7 @@ and frosting windows placed on walls let you see through the cookie from
 either side. Roof and floor stamps remain decorative. Lighting is part of
 the preview and postcard, and does not change the saved house.
 
-**Watch it come together** plays a short assembly of your seven decorated
+**See it come together** plays a short assembly of your seven decorated
 pieces. Skip to the end, or return to the same view at any time. With
 reduced motion enabled, the finished house appears immediately.
 

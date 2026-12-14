@@ -1,10 +1,20 @@
-import {models,validRoom} from './model.js';
+import {models,kitPanels,validRoom,validEnvironment} from './model.js';
 import {validateDesign} from './design.js';
 
-/** @typedef {{id: string, name: string, kit?: string, design: import('./model.js').Design}} Creation */
+/** @typedef {{id: string, name: string, kit?: string, scenery?: string, night?: boolean, snow?: boolean, design: import('./model.js').Design}} Creation */
 /** @typedef {{version: 1, creations: Creation[]}} Library */
 
 export const SAVE_KEY = 'kidzone.gingerbread-workshop.creations.v1';
+
+const houseAdjectives = ['Cozy', 'Frosted', 'Twinkling', 'Candied', 'Snowy', 'Sunny'];
+const houseNames = ['Cookie Corner', 'Sugar Nook', 'Candy Cabin', 'Icing Lodge', 'Gumdrop Grove', 'Gingerbread Hideaway'];
+
+export function duplicateHouseName(names, random = Math.random) {
+  const used = new Set(names.map(name => name.trim().toLowerCase()));
+  const available = houseAdjectives.flatMap(adjective => houseNames.map(name => `${adjective} ${name}`))
+    .filter(name => !used.has(name.toLowerCase()));
+  return available[Math.floor(random() * available.length)];
+}
 
 /** @returns {Library} */
 export function validateLibrary(value) {
@@ -21,18 +31,24 @@ export function validateLibrary(value) {
     if (entry.room !== undefined && !validRoom(entry.room)) {
       throw new Error('Invalid room palette.');
     }
-    validateDesign(entry.design);
+    if (!validEnvironment(entry)) throw new Error('Invalid saved environment.');
+    validateDesign(entry.design, kitPanels(entry.kit));
   }
   return value;
 }
 
-export function readCreations(storage) {
+export function readLibrary(storage) {
   const raw = storage.getItem(SAVE_KEY);
-  return raw ? validateLibrary(JSON.parse(raw)).creations : [];
+  return raw === null ? {version: 1, creations: []} : validateLibrary(JSON.parse(raw));
 }
 
-export function writeCreations(storage, creations) {
-  // Validate before replacing the previous library so a bad edit cannot erase it.
-  const library = validateLibrary({version: 1, creations});
+export function readCreations(storage) {
+  return readLibrary(storage).creations;
+}
+
+export function writeCreations(storage, creations, activeId) {
+  const library = {...readLibrary(storage), creations};
+  if (activeId !== undefined) library.activeId = activeId;
+  validateLibrary(library);
   storage.setItem(SAVE_KEY, JSON.stringify(library));
 }

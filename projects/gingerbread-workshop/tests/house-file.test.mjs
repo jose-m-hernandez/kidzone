@@ -1,6 +1,11 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
+import {candyParts} from '../candy.js';
+import {createDesign, models, panels, kitPanels, panelLayout, reflect} from '../model.js';
+import {createHistory} from '../history.js';
+import {offset, revealDuration} from '../assembly.js';
+import {readLibrary, writeCreations} from '../saves.js';
 import {decodeHouse, encodeHouse, readHouse} from '../house-file.js';
 
 const example = JSON.parse(await readFile(new URL('../examples/star-cottage.json', import.meta.url), 'utf8'));
@@ -69,5 +74,89 @@ test('room values must match the selectable colors for each furnishing', () => {
     assert.throws(() => encodeHouse(example, 'cottage-7', room), /room palette/i);
     const input = {...JSON.parse(encodeHouse(example)), room};
     assert.throws(() => decodeHouse(JSON.stringify(input), true), /room palette/i);
+  }
+});
+
+test('candy cane angles travel with a house and mirror with the cane', () => {
+  const design = createDesign();
+  const panel = panels.find(piece => piece.id === 'front');
+  const cane = {tool: 'candy-cane', color: '#ffffff', points: [[150, 200]], rotation: 90};
+  const mirrored = reflect(panel, cane);
+  assert.equal(mirrored.rotation, 270);
+  assert.deepEqual(reflect(panel, mirrored), cane);
+  const [originalPoint] = candyParts(cane.tool, cane.color)[0].points;
+  const [turnedPoint] = candyParts(cane.tool, cane.color, cane.rotation)[0].points;
+  assert.ok(Math.abs(turnedPoint[0] + originalPoint[1]) < 1e-9);
+  assert.ok(Math.abs(turnedPoint[1] - originalPoint[0]) < 1e-9);
+  design.front.push(cane, mirrored, {...cane, rotation: 15}, {tool: 'snowflake', color: '#ffffff', points: [[250, 200]], rotation: 30},
+    {tool: 'arched-window', color: '#ffffff', points: [[250, 220]], rotation: 15});
+  assert.deepEqual(decodeHouse(encodeHouse(design)), design);
+  for (const invalid of [{...cane, rotation: 360}, {...cane, tool: 'gumdrop'}]) {
+    design.front = [invalid];
+    assert.throws(() => encodeHouse(design), /Invalid saved decoration/);
+  }
+});
+
+test('every cabin kit round-trips with the environment independent of its panel artwork', () => {
+  const environment = {scenery: 'meadow', night: true, snow: false};
+  for (const {id: kit} of models) {
+    const original = {kit, design: example, environment};
+    assert.deepEqual(decodeHouse(encodeHouse(example, kit, undefined, environment), true), original);
+  }
+  for (const invalid of [null, {scenery: 'unknown'}, {night: 1}, {snow: 'false'}, {other: true}]) {
+    assert.throws(() => encodeHouse(example, 'cottage-7', undefined, invalid));
+  }
+});
+
+test('an L-shaped kit uses its own six walls and four horizontal or sloped panels', () => {
+  const wallHeight = 2.6;
+  const outline = [[-2, -2], [-2, 2], [0, 2], [0, 0], [2, 0], [2, -2]];
+  const walls = outline.map(([x, z], i) => {
+    const [nextX, nextZ] = outline[(i + 1) % outline.length];
+    return {
+      id: `wall-${i + 1}`, name: `Wall ${i + 1}`, w: 400, h: 260, role: 'wall',
+      pose: {origin: [x, wallHeight, z], across: [nextX - x, 0, nextZ - z], down: [0, -wallHeight, 0]}
+    };
+  });
+  const horizontal = (id, role, y, z, width, depth) => ({
+    id, name: id, role, w: width * 100, h: depth * 100,
+    pose: {origin: [-2, y, z], across: [width, 0, 0], down: [0, 0, depth]}
+  });
+  const kit = {
+    id: 'lodge-l-test', name: 'Kitchen Wing', wall: wallHeight, rise: 0,
+    panels: [...walls, horizontal('main-roof', 'roof', wallHeight, -2, 4, 2),
+      horizontal('wing-roof', 'roof', wallHeight, 0, 2, 2),
+      horizontal('main-floor', 'floor', 0, -2, 4, 2),
+      horizontal('wing-floor', 'floor', 0, 0, 2, 2)]
+  };
+  models.push(kit);
+  try {
+    const parts = kitPanels(kit.id);
+    assert.equal(parts.filter(panel => panel.role === 'wall').length, 6);
+    assert.equal(parts.length, 10);
+    const innerWall = panelLayout(walls[2], kit.id);
+    assert.equal(innerWall.width, 200);
+    assert.equal(innerWall.projectX(200), 100);
+    assert.equal(innerWall.unprojectX(100), 200);
+    assert.throws(() => panelLayout({...walls[0], pose: {...walls[0].pose, down: [0, -2, 1]}}, kit.id), /perpendicular/);
+    assert.deepEqual(offset('wall-6', revealDuration), [0, 0, 0]);
+
+    const design = createDesign(parts);
+    const history = createHistory(design, parts);
+    const stamp = {tool: 'star', color: '#fff3d5', points: [[200, 130]]};
+    assert.equal(history.add('wall-6', stamp), true);
+    assert.equal(history.remove('wall-6', 0), true);
+    history.undo('wall-6');
+    assert.deepEqual(design['wall-6'][0], {...stamp, layer: 1});
+    assert.deepEqual(decodeHouse(encodeHouse(design, kit.id), true), {kit: kit.id, design});
+
+    let raw = null;
+    const storage = {getItem: () => raw, setItem: (_, value) => { raw = value; }};
+    const entry = {id: 'wing', name: 'Kitchen Wing', kit: kit.id, design};
+    writeCreations(storage, [entry], entry.id);
+    assert.deepEqual(readLibrary(storage).creations, [entry]);
+    assert.throws(() => encodeHouse(design, 'cottage-7'));
+  } finally {
+    models.pop();
   }
 });

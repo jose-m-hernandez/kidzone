@@ -9,12 +9,14 @@ const flights = {
   'roof-left':  [2300, -1.5, 2.4, 0],
   'roof-right': [2750,  1.5, 2.4, 0]
 };
+const defaultFlight = [1500, 0, 1.65, 0];
+const flightFor = id => Object.hasOwn(flights, id) ? flights[id] : defaultFlight;
 const duration = 1400;
 export const revealDuration = 4700;
 
 // A half-second plume fits between the last landing and the still frame.
 export function sugarProgress(id, elapsed) {
-  return progress(elapsed - flights[id][0] - duration, 500);
+  return progress(elapsed - flightFor(id)[0] - duration, 500);
 }
 
 // Cinematic reveal order is derived from the saved design. Do not add replay,
@@ -38,7 +40,7 @@ export function progress(elapsed, span) {
 }
 
 export function offset(id, elapsed) {
-  const [start, x, y, z] = flights[id];
+  const [start, x, y, z] = flightFor(id);
   const remaining = 1 - progress(elapsed - start, duration);
   return [x * remaining, y * remaining, z * remaining];
 }

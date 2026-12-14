@@ -1,23 +1,24 @@
 // Panel units stay the same when the editor resizes. The 3D view maps them
 // onto a house face by dividing x by its width and y by its height.
 export const panels = /** @type {const} */ ([
- {id:'front',name:'Front wall',w:400,h:380,gable:true},
- {id:'back',name:'Back wall',w:400,h:380,gable:true},
- {id:'left',name:'Left wall',w:400,h:260},
- {id:'right',name:'Right wall',w:400,h:260},
- {id:'roof-left',name:'Left roof',w:440,h:257},
- {id:'roof-right',name:'Right roof',w:440,h:257},
- {id:'floor',name:'Floor',w:400,h:400}
+ {id:'front',name:'Front wall',w:400,h:380,gable:true,role:'wall'},
+ {id:'back',name:'Back wall',w:400,h:380,gable:true,role:'wall'},
+ {id:'left',name:'Left wall',w:400,h:260,role:'wall',mirror:'right',side:'L',window:true},
+ {id:'right',name:'Right wall',w:400,h:260,role:'wall',mirror:'left',side:'R',window:true},
+ {id:'roof-left',name:'Left roof',w:440,h:257,role:'roof',mirror:'roof-right',side:'L',chimney:false},
+ {id:'roof-right',name:'Right roof',w:440,h:257,role:'roof',mirror:'roof-left',side:'R',chimney:true},
+ {id:'floor',name:'Floor',w:400,h:400,role:'floor'}
 ]);
 
 /**
- * @typedef {typeof panels[number]['id']} PanelId
+ * @typedef {string} PanelId
  * @typedef {[number, number]} Point
  * @typedef {object} Decoration
  * @property {import('./tools.js').ToolId} tool
  * @property {string} color Six hexadecimal digits prefixed with #.
  * @property {Point[]} points At least one point, including for a dot of icing.
  * @property {number} [size] Scale from 0.5 to 2. Older saves default to 1.
+ * @property {number} [rotation] Clockwise angle in degrees for directional stamps.
  * @property {number} [layer] Drawing order across panels, absent in older saves.
  */
 
@@ -26,9 +27,9 @@ export const panels = /** @type {const} */ ([
 // The sloping edges meet at (200, 0) and reach the walls at y = 120.
 export function contains(panel,x,y){return x>=0&&x<=panel.w&&y>=0&&y<=panel.h&&(!panel.gable||y>=120*Math.abs(x-200)/200);}
 /** @returns {Design} */
-export function createDesign() {
+export function createDesign(panelList = panels) {
   // Make a fresh array for every panel so drawing on one never changes another.
-  return /** @type {Design} */ (Object.fromEntries(panels.map(p => [p.id, []])));
+  return /** @type {Design} */ (Object.fromEntries(panelList.map(p => [p.id, []])));
 }
 /**
  * @param {Design} design
@@ -36,8 +37,8 @@ export function createDesign() {
  * @param {Decoration} item
  * @param {number} [layer] History can reserve layers for undone edits.
  */
-export function addDecoration(design, id, item, layer = nextLayer(design)) {
-  const panel = panels.find(p => p.id === id);
+export function addDecoration(design, id, item, layer = nextLayer(design), panelList = panels) {
+  const panel = panelList.find(p => p.id === id);
   if (!panel || !item.points.length || !item.points.every(([x, y]) => contains(panel, x, y))) {
     return false;
   }
@@ -56,15 +57,26 @@ export function nextLayer(design){return 1+Math.max(0,...Object.values(design).f
 
 // Each slope is drawn looking at it from outside. Their horizontal axes
 // point in opposite directions, while both run downhill from the ridge.
-export function oppositeRoof(id) {
-  if (id === 'roof-left') return 'roof-right';
-  if (id === 'roof-right') return 'roof-left';
-  return null;
+export function oppositeRoof(id, panelList = panels) {
+  const panel = panelList.find(piece => piece.id === id);
+  return panel?.role === 'roof' ? panel.mirror ?? null : null;
 }
 
 export function mirrorRoof(panel, items) {
-  if (!oppositeRoof(panel.id)) throw new Error('Choose a roof piece.');
+  if (panel.role !== 'roof' || !panel.mirror) throw new Error('Choose a paired roof piece.');
   return items.map(item => reflect(panel, item));
+}
+
+export function isCandyCane(tool) {
+  return tool === 'candy-cane' || tool === 'candy-cane-flipped';
+}
+
+const rotatableStamps = new Set([
+  'lollipop', 'candy-corn', 'snowflake', 'poop', 'gingerbread-person',
+  'chocolate-bar', 'star', 'frosting-window', 'arched-window'
+]);
+export function canRotateStamp(tool) {
+  return isCandyCane(tool) || rotatableStamps.has(tool);
 }
 
 export function reflect(panel, item) {
@@ -72,6 +84,7 @@ export function reflect(panel, item) {
     ...item,
     tool: item.tool === 'candy-cane' ? 'candy-cane-flipped'
       : item.tool === 'candy-cane-flipped' ? 'candy-cane' : item.tool,
+    ...(item.rotation ? {rotation: 360 - item.rotation} : {}),
     points: item.points.map(([x, y]) => [panel.w - x, y])
   };
 }
@@ -84,21 +97,57 @@ export const models = [
   {id: 'lodge-7', name: 'Maple Lodge', wall: 3.25, rise: 0.65}
 ];
 
-export function partner(id) {
-  if (id === 'left') return 'right';
-  if (id === 'right') return 'left';
-  return oppositeRoof(id);
+export function getKit(id = models[0].id) {
+  const model = models.find(kit => kit.id === id);
+  if (!model) throw new Error('Unknown model.');
+  return model;
+}
+
+export function kitPanels(id) {
+  return getKit(id).panels ?? panels;
+}
+
+export function partner(id, panelList = panels) {
+  return panelList.find(panel => panel.id === id)?.mirror ?? null;
+}
+
+// Pose vectors are the full horizontal and vertical edges of a cookie.
+// Authored panels can supply their own orthogonal edges and position.
+export function panelPose(panel, kit) {
+  if (panel.pose) {
+    const {origin, across, down} = panel.pose;
+    if (![origin, across, down].every(vector => Array.isArray(vector) &&
+        vector.length === 3 && vector.every(Number.isFinite))) {
+      throw new Error(`Invalid pose for panel ${panel.id}.`);
+    }
+    const area = Math.hypot(...across) * Math.hypot(...down);
+    const dot = across.reduce((sum, value, index) => sum + value * down[index], 0);
+    if (!area || Math.abs(dot) > area * 1e-9) throw new Error(`Panel ${panel.id} needs perpendicular edges.`);
+    if (panel.gable) throw new Error(`Authored panel ${panel.id} must use a rectangular outline.`);
+    return panel.pose;
+  }
+  const {wall, rise} = getKit(kit);
+  const peak = wall + rise;
+  return {
+    front: {origin: [-2, peak, 2], across: [4, 0, 0], down: [0, -peak, 0]},
+    back: {origin: [2, peak, -2], across: [-4, 0, 0], down: [0, -peak, 0]},
+    left: {origin: [-2, wall, -2], across: [0, 0, 4], down: [0, -wall, 0]},
+    right: {origin: [2, wall, 2], across: [0, 0, -4], down: [0, -wall, 0]},
+    'roof-left': {origin: [0, peak, -2.2], across: [0, 0, 4.4], down: [-2.2, -rise * 1.1, 0]},
+    'roof-right': {origin: [0, peak, 2.2], across: [0, 0, -4.4], down: [2.2, -rise * 1.1, 0]},
+    floor: {origin: [-2, .015, -2], across: [4, 0, 0], down: [0, 0, 4]}
+  }[panel.id];
 }
 
 // Files keep the original panel coordinates. On screen, 100 drawing units
 // equal one 3D unit in BOTH directions, so a circle stays round. A gable
 // needs two scales because the wall and the triangle meet at the eaves.
 export function panelLayout(panel, kit) {
-  const {wall, rise} = models.find(model => model.id === kit);
+  const {wall, rise} = getKit(kit);
   const eave = rise * 100;
-  const height = panel.gable ? eave + wall * 100
-    : oppositeRoof(panel.id) ? Math.hypot(220, 110 * rise)
-    : panel.id === 'floor' ? panel.h : wall * 100;
+  const {across, down} = panelPose(panel, kit);
+  const width = Math.hypot(...across) * 100;
+  const height = Math.hypot(...down) * 100;
 
   function project(y) {
     if (!panel.gable) return y * height / panel.h;
@@ -108,10 +157,33 @@ export function panelLayout(panel, kit) {
     if (!panel.gable) return y * panel.h / height;
     return y <= eave ? y * 120 / eave : 120 + (y - eave) * 260 / (wall * 100);
   }
-  const path = panel.gable
-    ? `M0 ${eave}L200 0L400 ${eave}V${height}H0Z`
-    : `M0 0H${panel.w}V${height}H0Z`;
-  return {height, project, unproject, path};
+  const outline = panel.gable
+    ? [[0, height], [width, height], [width, eave], [width / 2, 0], [0, eave]]
+    : [[0, height], [width, height], [width, 0], [0, 0]];
+  const path = 'M' + outline.map(point => point.join(' ')).join('L') + 'Z';
+
+  // Built-in features use physical panel units. They do not move or stretch
+  // with the legacy coordinates used to store decoration anchors.
+  const door = panel.gable || panel.door
+    ? {x: width / 2 - 40, y: height - 134, width: 80, height: 134, trim: 6,
+       knobX: width / 2 + 21, knobY: height - 56, knobRadius: 5}
+    : null;
+  let window = null;
+  if (panel.window) {
+    const scale = Math.min(1, height / 120);
+    window = {x: width / 2 - 59 * scale, y: height * .4 - 43 * scale,
+      width: 118 * scale, height: 86 * scale, trim: 7 * scale};
+  }
+  return {width, height, project, unproject, outline, path, door, window,
+    projectX: x => x * width / panel.w, unprojectX: x => x * panel.w / width};
+}
+
+export const defaultEnvironment = {scenery: 'woods', night: false, snow: true};
+
+export function validEnvironment({scenery, night, snow}) {
+  return (scenery === undefined || ['woods', 'beach', 'meadow'].includes(scenery)) &&
+    (night === undefined || typeof night === 'boolean') &&
+    (snow === undefined || typeof snow === 'boolean');
 }
 
 export const roomPalettes = {

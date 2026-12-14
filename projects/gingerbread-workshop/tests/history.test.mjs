@@ -82,3 +82,25 @@ test('paired wall and roof edits undo from either piece without losing solo work
     assert.equal(edits.canRedo(b), false);
   }
 });
+
+test('removing one decoration preserves layers and the mirrored partner through undo and redo', () => {
+  const house = createDesign();
+  const edits = createHistory(house);
+  edits.add('left', star, true);
+  edits.add('left', {...star, tool: 'icing', points: [[120, 130], [180, 180]]});
+  edits.add('left', {...star, tool: 'gumdrop'});
+  const before = structuredClone(house);
+  assert.equal(edits.remove('left', 1), true);
+  assert.deepEqual(house.left, [before.left[0], before.left[2]]);
+  assert.deepEqual(house.right, before.right);
+  edits.undo('left');
+  assert.deepEqual(house, before);
+  edits.redo('left');
+  assert.deepEqual(house.left, [before.left[0], before.left[2]]);
+  edits.undo('left');
+  edits.undo('left');
+  edits.undo('left');
+  edits.undo('left');
+  assert.deepEqual(house.left, []);
+  assert.deepEqual(house.right, []);
+});

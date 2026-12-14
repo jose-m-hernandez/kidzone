@@ -1,10 +1,9 @@
 import * as THREE from './vendor/three.module.js';
-import {decorationScale, panelLayout} from './model.js';
+import {decorationScale} from './model.js';
 
 // A cutout in the cookie lets the actual room show through. The inverse
 // mask puts a faint tint only on the panes, leaving the frame solid.
-export function windowLayer(wall, panel, kit) {
-  const paper = panelLayout(panel, kit);
+export function windowLayer(wall, paper) {
   const makeMask = () => {
     const canvas = document.createElement('canvas');
     canvas.width = canvas.height = 512;
@@ -31,39 +30,35 @@ export function windowLayer(wall, panel, kit) {
     ctx.fillStyle = 'black';
     ctx.fillRect(0, 0, 512, 512);
     ctx.fillStyle = 'white';
-    if (!panel.gable) {
-      // Preserve the vanilla crossbars painted into the two side walls.
-      for (const x of [186, 262]) for (const y of [126, 211]) ctx.fillRect(x, y, 64, 73);
-    }
-
-    // A pane crossing the eaves spans two different texture scales.
-    const bands = panel.gable ? [[0,120], [120,panel.h]] : [[0,panel.h]];
-    for (const [top, bottom] of bands) {
-      const y = top * 512 / panel.h;
-      const h = (bottom - top) * 512 / panel.h;
-      const scale = h / (paper.project(bottom) - paper.project(top));
-      ctx.save();
-      ctx.beginPath();
-      ctx.rect(0, y, 512, h);
-      ctx.clip();
-      ctx.setTransform(512 / panel.w, 0, 0, scale, 0, y - paper.project(top)*scale);
-      for (const item of windows) {
-        const [x, anchor] = item.points[0];
-        const size = decorationScale(item);
-        ctx.save();
-        ctx.translate(x, paper.project(anchor));
-        ctx.scale(size, size);
-        ctx.beginPath();
-        if (item.tool === 'arched-window') {
-          ctx.arc(0, -4, 21, Math.PI, 2*Math.PI);
-          ctx.lineTo(21, 25);
-          ctx.lineTo(-21, 25);
-        } else ctx.rect(-21, -25, 42, 50);
-        ctx.fill();
-        ctx.restore();
+    ctx.save();
+    ctx.scale(512 / paper.width, 512 / paper.height);
+    if (paper.window) {
+      const {x, y, width, height, trim} = paper.window;
+      const paneWidth = width / 2 - trim;
+      const paneHeight = height / 2 - trim;
+      for (const left of [x + trim / 2, x + width / 2 + trim / 2]) {
+        for (const top of [y + trim / 2, y + height / 2 + trim / 2]) {
+          ctx.fillRect(left, top, paneWidth, paneHeight);
+        }
       }
+    }
+    for (const item of windows) {
+      const [x, anchor] = item.points[0];
+      const size = decorationScale(item);
+      ctx.save();
+      ctx.translate(paper.projectX(x), paper.project(anchor));
+      ctx.rotate((item.rotation ?? 0) * Math.PI / 180);
+      ctx.scale(size, size);
+      ctx.beginPath();
+      if (item.tool === 'arched-window') {
+        ctx.arc(0, -4, 21, Math.PI, 2*Math.PI);
+        ctx.lineTo(21, 25);
+        ctx.lineTo(-21, 25);
+      } else ctx.rect(-21, -25, 42, 50);
+      ctx.fill();
       ctx.restore();
     }
+    ctx.restore();
     const inverse = cookie.image.getContext('2d');
     inverse.fillStyle = 'white';
     inverse.fillRect(0, 0, 512, 512);

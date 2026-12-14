@@ -1,0 +1,109 @@
+{
+  "version": 1,
+  "creations": [
+    {
+      "id": "legacy-gable-stroke",
+      "name": "Gable stroke cottage",
+      "kit": "cottage-7",
+      "updatedAt": "2026-11-02T18:14:00.000Z",
+      "design": {
+        "front": [
+          {"tool":"icing","color":"#fff3d5","points":[[60,300],[100,240],[140,200],[200,130],[260,200],[300,240],[340,300]],"size":1,"layer":1},
+          {"tool":"icing","color":"#ce5262","points":[[200,20],[200,60]],"size":0.75}
+        ],
+        "back": [],
+        "left": [],
+        "right": [],
+        "roof-left": [],
+        "roof-right": [],
+        "floor": []
+      }
+    },
+    {
+      "id": "legacy-mixed-sizes",
+      "name": "Mixed sizes",
+      "kit": "aframe-7",
+      "updatedAt": "2026-11-09T09:30:00.000Z",
+      "design": {
+        "front": [
+          {"tool":"gumdrop","color":"#65a596","points":[[80,250]],"size":0.5,"layer":1},
+          {"tool":"gumdrop","color":"#edbd59","points":[[120,250]],"size":1.75,"layer":2},
+          {"tool":"mint","color":"#ce5262","points":[[300,260]],"size":2,"layer":3}
+        ],
+        "back": [],
+        "left": [
+          {"tool":"lollipop","color":"#fff3d5","points":[[30,40]],"size":1.25,"layer":4}
+        ],
+        "right": [],
+        "roof-left": [
+          {"tool":"star","color":"#ce5262","points":[[100,80]],"size":0.5}
+        ],
+        "roof-right": [],
+        "floor": [
+          {"tool":"chocolate-bar","color":"#684333","points":[[200,200]],"size":1.5,"layer":1}
+        ]
+      }
+    },
+    {
+      "id": "legacy-overlap-layers",
+      "name": "Overlapping layers",
+      "kit": "lodge-7",
+      "updatedAt": "2026-11-15T21:05:00.000Z",
+      "design": {
+        "front": [
+          {"tool":"icing","color":"#fff3d5","points":[[100,250],[200,230],[300,250]],"size":1,"layer":5},
+          {"tool":"frosting-window","color":"#65a596","points":[[200,300]],"size":1,"layer":2},
+          {"tool":"arched-window","color":"#edbd59","points":[[150,220]],"size":1,"layer":2}
+        ],
+        "back": [],
+        "left": [],
+        "right": [
+          {"tool":"candy-corn","color":"#ce5262","points":[[60,200]],"size":1,"layer":2}
+        ],
+        "roof-left": [],
+        "roof-right": [
+          {"tool":"candy-cane","color":"#ce5262","points":[[200,120]],"size":1,"layer":5},
+          {"tool":"candy-cane-flipped","color":"#ce5262","points":[[260,140]],"size":1,"layer":5}
+        ],
+        "floor": []
+      }
+    },
+    {
+      "id": "legacy-no-layers",
+      "name": "No layers yet",
+      "kit": "cottage-7",
+      "updatedAt": "2026-11-20T12:00:00.000Z",
+      "design": {
+        "front": [],
+        "back": [
+          {"tool":"chocolate","color":"#684333","points":[[200,190]],"size":1},
+          {"tool":"gingerbread-person","color":"#edbd59","points":[[120,240]],"size":1.5}
+        ],
+        "left": [],
+        "right": [],
+        "roof-left": [],
+        "roof-right": [],
+        "floor": [
+          {"tool":"gumdrop","color":"#ce5262","points":[[40,360]]},
+          {"tool":"icing","color":"#65a596","points":[[350,50]]}
+        ]
+      }
+    },
+    {
+      "id": "legacy-no-timestamp",
+      "name": "Copy without a timestamp",
+      "kit": "aframe-7",
+      "design": {
+        "front": [],
+        "back": [],
+        "left": [],
+        "right": [],
+        "roof-left": [
+          {"tool":"star","color":"#ce5262","points":[[120,90]],"size":1,"layer":1}
+        ],
+        "roof-right": [],
+        "floor": []
+      }
+    }
+  ]
+}

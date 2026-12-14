@@ -38,7 +38,7 @@ test('decorations reveal by layer and stable legacy order', () => {
 
 import {decorationFlight} from '../assembly.js';
 import {Mesh, LineCurve3, Vector3, MeshStandardMaterial} from '../vendor/three.module.js';
-import {piping, cornerIcing} from '../view.js';
+import {piping, cornerIcing, panelFrame} from '../view.js';
 
 test('stamps and single dots grow around their anchor', () => {
   const mesh = new Mesh();
@@ -87,5 +87,16 @@ test('corner icing meets the underside of every roof without breaking through', 
       }
       assert.ok(topVertices > 12);
     }
+  }
+});
+
+test('raised stamps use the panel pose on legacy and authored surfaces', () => {
+  const custom = {id: 'shop-wall', role: 'wall', w: 200, h: 260,
+    pose: {origin: [1, 2.6, 0], across: [0, 0, -2], down: [0, -2.6, 0]}};
+  for (const panel of [...panels, custom]) {
+    const {orientation, normal, point} = panelFrame(panel, 'cottage-7');
+    assert.ok(orientation.toArray().every(Number.isFinite));
+    assert.ok(new Vector3(0, 0, 1).applyQuaternion(orientation).distanceTo(normal) < 1e-9);
+    assert.ok(point(.5, .5, .04).clone().sub(point(.5, .5)).distanceTo(normal.clone().multiplyScalar(.04)) < 1e-9);
   }
 });

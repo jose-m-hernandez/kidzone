@@ -1,8 +1,8 @@
 import {validateDesign} from './design.js';
-import {panels, models, validRoom} from './model.js';
+import {kitPanels, models, validRoom, validEnvironment} from './model.js';
 
 // Browser libraries and portable houses have separate versions. A file
-// represents one seven-piece kit and contains no library or session metadata.
+// represents one registered kit and contains no library or session metadata.
 const format = 'kidzone-gingerbread';
 
 const maxBytes = 1024 * 1024;
@@ -12,9 +12,8 @@ const maxBytes = 1024 * 1024;
 // checkHouse below enforces it on both download and open, so changing it changes
 // what a house file may contain: review both sides together.
 export const maxDecorations = 500;
-const header = ['format', 'version', 'kit', 'design', 'room'];
-const fields = ['tool', 'points', 'color', 'size', 'layer'];
-const ids = panels.map(panel => panel.id);
+const header = ['format', 'version', 'kit', 'design', 'room', 'environment'];
+const fields = ['tool', 'points', 'color', 'size', 'layer', 'rotation'];
 
 function checkKeys(record, allowed) {
   if (!record || typeof record !== 'object' || Array.isArray(record) ||
@@ -23,7 +22,9 @@ function checkKeys(record, allowed) {
   }
 }
 
-function checkHouse(design) {
+function checkHouse(design, kit) {
+  const panels = kitPanels(kit);
+  const ids = panels.map(panel => panel.id);
   checkKeys(design, ids);
   let items = 0;
   let samples = 0;
@@ -42,16 +43,25 @@ function checkHouse(design) {
       if (item.layer > 10000000) throw new Error('Unsupported layer.');
     }
   }
-  return validateDesign(design);
+  return validateDesign(design, panels);
 }
 
-export function encodeHouse(design, kit = models[0].id, room) {
+function checkEnvironment(environment) {
+  checkKeys(environment, ['scenery', 'night', 'snow']);
+  if (!validEnvironment(environment)) throw new Error('Invalid house environment.');
+}
+
+export function encodeHouse(design, kit = models[0].id, room, environment) {
   if (!models.some(model => model.id === kit)) throw new Error('Unknown model.');
-  const checked = checkHouse(design);
+  const checked = checkHouse(design, kit);
   const house = {format, version: 1, kit, design: checked};
   if (room !== undefined) {
    if (!validRoom(room)) throw new Error('Invalid room palette.');
    house.room = {...room};
+  }
+  if (environment !== undefined) {
+    checkEnvironment(environment);
+    house.environment = {...environment};
   }
   const json = JSON.stringify(house);
   if (new TextEncoder().encode(json).length > maxBytes) throw new Error('House file too large.');
@@ -65,11 +75,13 @@ export function decodeHouse(json, withKit = false) {
   if (house.format !== format || house.version !== 1 || !models.some(model => model.id === house.kit)) {
     throw new Error('Unsupported house format.');
   }
-  const design = checkHouse(house.design);
+  const design = checkHouse(house.design, house.kit);
   if (house.room !== undefined && !validRoom(house.room)) throw new Error('Invalid room palette.');
+  if (house.environment !== undefined) checkEnvironment(house.environment);
   if (!withKit) return design;
   const result = {design, kit: house.kit};
   if (house.room !== undefined) result.room = {...house.room};
+  if (house.environment !== undefined) result.environment = {...house.environment};
   return result;
 }
 

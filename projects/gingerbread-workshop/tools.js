@@ -8,6 +8,7 @@ export const tools = /** @type {const} */ ([
   { id: 'lollipop', label: 'Lollipop', icon: '🍭', kind: 'stamp', colorMode: 'fixed' },
   { id: 'candy-corn', label: 'Candy corn', icon: '▲', kind: 'stamp', colorMode: 'fixed' },
   { id: 'candy-cane', label: 'Candy cane', icon: '⌁', kind: 'stamp', colorMode: 'fixed' },
+  { id: 'snowflake', label: 'Sugar snowflake', icon: '❄', kind: 'stamp', colorMode: 'fixed' },
   { id: 'candy-cane-flipped', label: 'Flipped candy cane', icon: '↔', kind: 'stamp', colorMode: 'fixed' },
   { id: 'poop', label: 'Poop emoji', icon: '💩', kind: 'stamp', colorMode: 'fixed' },
   { id: 'gingerbread-person', label: 'Gingerbread man', icon: '♟', kind: 'stamp', colorMode: 'palette' },

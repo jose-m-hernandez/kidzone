@@ -25,10 +25,6 @@
 </head>
 <body>
 <header>
-  <div id="house-access" hidden>
-    <button id="my-houses" aria-haspopup="dialog" aria-controls="saved-houses" hidden>My houses</button>
-    <p id="manual-save-status" role="status" aria-live="polite"></p>
-  </div>
   <h1>
     <svg class="cookie" viewBox="0 0 48 48" aria-hidden="true">
       <path d="M6 21 24 5l18 16v20H6Z" fill="#b56a36" stroke="#824226" stroke-width="3" stroke-linejoin="round"/>
@@ -40,39 +36,29 @@
     </svg>
     Gingerbread Workshop
   </h1>
-  <button id="new-house">New house</button>
+  <div class="house-navigation">
+    <button id="my-houses" aria-haspopup="dialog" aria-controls="saved-houses"><span aria-hidden="true">🏘️</span> My houses</button>
+    <button id="new-house"><span aria-hidden="true">＋</span> New house</button>
+  </div>
 </header>
 <main>
-<section id="house" class="preview" aria-labelledby="preview-title">
-  <div class="heading">
-    <h2 id="preview-title">Your little house</h2>
-    <select id="scenery" aria-label="Scenery">
-      <option value="woods">🌲 Snowy Woods</option>
-      <option value="beach">🏖️ Peppermint Beach</option>
-      <option value="meadow">🌼 Candy Meadow</option>
-    </select>
-    <button id="explore" aria-expanded="false" aria-controls="scenery navigation room-palette house-tools">Explore</button>
+<section id="decorate" class="studio" aria-label="Decorating table">
+  <a href="#tools" id="active-tool"></a>
+  <div id="scenery" role="group" aria-label="Scenery">
+    <button type="button" data-scenery="woods" aria-pressed="true" disabled>
+      <canvas width="144" height="72" aria-hidden="true" hidden></canvas>
+      Snowy Woods
+    </button>
+    <button type="button" data-scenery="beach" aria-pressed="false" disabled>
+      <canvas width="144" height="72" aria-hidden="true" hidden></canvas>
+      Peppermint Beach
+    </button>
+    <button type="button" data-scenery="meadow" aria-pressed="false" disabled>
+      <canvas width="144" height="72" aria-hidden="true" hidden></canvas>
+      Candy Meadow
+    </button>
   </div>
-  <div class="view-tools" id="house-tools" role="group" aria-label="House view"><button id="outside" aria-pressed="true">Outside</button><button id="inside" aria-pressed="false">Step inside</button><button id="snow" aria-pressed="true">❄ Snow</button><button id="night" aria-pressed="false">☾ Night</button><button id="roof" aria-pressed="false">Lift roof</button></div>
-<div id="scene" tabindex="0" role="application" aria-label="3D house. Outside: drag or use arrows to rotate, plus and minus to zoom. Inside: arrows to step and turn."><p id="loading">Setting the little table…</p></div><div class="view-tools" id="navigation"><button id="turn-left" aria-label="Turn left">↶ Turn</button><button id="turn-right" aria-label="Turn right">Turn ↷</button><button id="forward">Step forward</button><button id="backward">Step back</button><button id="zoom-in" aria-label="Zoom in">＋</button><button id="zoom-out" aria-label="Zoom out">−</button></div><p class="hint" id="view-help">Drag to turn the house. Use + / − to look closer.</p><p id="view-status" role="status">Outside · roof on</p>
-  <div id="room-palette" class="room-palette" role="group" aria-label="Room colors" hidden>
-    <label>Quilt<select id="quilt-color"></select></label>
-    <label>Rug<select id="rug-color"></select></label>
-  </div>
-</section>
-
-
-<section id="decorate" class="studio" aria-labelledby="studio-title">
-  <div class="heading">
-    <h2 id="studio-title">Decorating table</h2>
-    <a href="#tools" id="active-tool"></a>
-  </div>
-  <div class="piece">
-    <label for="panel">Your gingerbread piece</label>
-    <select id="panel"></select>
-  </div>
-  <p id="first-action" class="first-action" role="status">Put a gumdrop over the door.</p>
-  <label id="link-pair" hidden><input type="checkbox" id="paired"> <span id="pair-label"></span></label>
+  <div id="panel" class="piece" role="group" aria-label="Your gingerbread piece"></div>
   <div class="paper"><svg id="editor" tabindex="0" role="application" aria-label="Panel decorator. Arrow keys move the marker; Space places candy or icing. Drag to draw icing." viewBox="-20 -20 440 420"><defs>
     <radialGradient id="baked" cx="46%" cy="40%" r="70%">
       <stop stop-color="#d89651"/><stop offset="1" stop-color="#9b5025"/>
@@ -83,11 +69,36 @@
     </pattern>
     <clipPath id="panel-clip"><path id="clip-shape"/></clipPath></defs><g id="art" clip-path="url(#panel-clip)"></g><g id="stamp-preview" aria-hidden="true" pointer-events="none" opacity=".56" clip-path="url(#panel-clip)"></g><g id="marker" pointer-events="none"><circle r="12" fill="none" stroke="#292b36" stroke-width="2" stroke-dasharray="3 3"/><path d="M-5 0H5M0-5V5" stroke="#292b36"/></g></svg></div>
   <div class="edit-bar">
-    <div class="actions"><button id="undo">↶ Undo</button><button id="redo" disabled>↷ Redo</button><button id="clear">Clear this piece</button>
-      <button id="mirror" hidden>Mirror to other roof</button></div>
+    <div class="actions"><button id="undo">↶ Undo</button><button id="redo" disabled>↷ Redo</button><button id="clear"><span aria-hidden="true">🧹</span> Clear this piece</button><button id="remove-decoration" aria-pressed="false" disabled><span aria-hidden="true">🗑️</span> Remove one</button></div>
     <p class="hint" id="edit-help">Drag for icing or tap for candy. On a keyboard, use arrows and Space.</p>
   </div>
-  <p id="status" role="status" aria-live="polite"></p>
+  <div class="panel-options">
+    <p id="first-action" class="first-action" role="status">Put a gumdrop over the door.</p>
+    <label id="link-pair" hidden><input type="checkbox" id="paired"> <span id="pair-label"></span></label>
+    <button id="mirror" hidden><span aria-hidden="true">⇄</span> Mirror to other roof</button>
+  </div>
+  <p id="remove-status" class="quiet-status" role="status"></p>
+  <p id="status" class="quiet-status" role="status" aria-live="polite"></p>
+</section>
+
+<section id="house" class="preview" aria-label="Your little house">
+  <div class="heading">
+    <label class="house-name" for="house-name">
+      House name
+      <input id="house-name" type="text" maxlength="60" placeholder="Name your house" autocomplete="off">
+    </label>
+    <button id="explore" aria-expanded="false" aria-controls="navigation room-palette house-tools">Explore</button>
+  </div>
+  <div class="view-tools" id="house-tools" role="group" aria-label="House view"><button id="outside" aria-pressed="true">Outside</button><button id="inside" aria-pressed="false"><span aria-hidden="true">🚪</span> Step inside</button><button id="snow" aria-pressed="true">❄ Snow</button><button id="night" aria-pressed="false">☾ Night</button><button id="roof" aria-pressed="false">Lift roof</button></div>
+<div id="scene" tabindex="0" role="application" aria-label="3D house. Outside: drag or use arrows to rotate, plus and minus to zoom. Inside: arrows to step and turn."><p id="loading">Setting the little table…</p></div><div class="view-tools" id="navigation"><button id="turn-left" aria-label="Turn left">↶ Turn</button><button id="turn-right" aria-label="Turn right">Turn ↷</button><button id="forward">Tilt up</button><button id="backward">Tilt down</button><button id="zoom-in" aria-label="Zoom in">＋</button><button id="zoom-out" aria-label="Zoom out">−</button></div><p class="hint" id="view-help">Drag to turn. Tap a piece to decorate it. Lift the roof to reach the floor.</p><p id="view-status" class="quiet-status" role="status">Outside · roof on</p>
+  <div id="room-palette" class="room-palette" role="group" aria-label="Room colors" hidden>
+    <label>Quilt<select id="quilt-color"></select></label>
+    <label>Rug<select id="rug-color"></select></label>
+  </div>
+  <div class="actions" id="house-footer">
+    <p id="manual-save-status" role="status" aria-live="polite"></p>
+    <button id="reveal" disabled><span aria-hidden="true">▶</span> See it come together</button>
+  </div>
 </section>
 
 <section class="supplies" aria-label="Decorating supplies">
@@ -101,38 +112,47 @@
       <label for="decoration-size">Decoration size <output id="decoration-size-value" for="decoration-size">100%</output></label>
       <input id="decoration-size" type="range" min="50" max="200" step="25" value="100">
     </div>
-    <p class="hint" id="tool-hint" aria-live="polite"></p>
+    <div id="stamp-orientation">
+      <div>
+        <label for="rotate-stamp">Rotate decoration <output id="stamp-angle" for="rotate-stamp">0°</output></label>
+        <input id="rotate-stamp" type="range" min="0" max="345" step="15" value="0" disabled>
+      </div>
+      <button id="flip-cane" type="button" aria-label="Flip candy cane" aria-pressed="false" disabled>↔ Flip</button>
+    </div>
+    <p class="quiet-status" id="tool-hint" aria-live="polite"></p>
   </div>
 </section>
-<section class="keepsakes" aria-labelledby="keep-title">
-  <h2 id="keep-title">Make a card</h2>
-  <div class="actions">
-    <button id="reveal" disabled><span aria-hidden="true">▶</span> See it come together</button>
-  </div>
-  <p class="hint">Watch your house come together, then take a picture and add a greeting.</p>
-</section>
+
 
 </main>
 <dialog id="saved-houses" aria-labelledby="saved-title">
 <div class="saved-creations">
   <div class="heading"><h2 id="saved-title">My houses</h2><button id="close-houses" autofocus>Done</button></div>
-  <button id="save-creation">Save a copy</button>
   <div id="house-list" class="house-list" role="group" aria-label="Saved houses"></div>
-  <div class="actions"><button id="load-creation">Open saved house</button><button id="delete-creation">Delete saved house</button></div>
-  <div class="actions">
-    <button id="download-file"><span aria-hidden="true">📄</span> Download editable house (.json)</button>
-    <button id="open-file">Open house file</button>
-    <input type="file" id="house-file" accept=".json,application/json" hidden>
+  <div id="house-actions-fallback">
+    <div class="actions" id="current-house-actions" aria-label="Current house actions" role="group">
+      <button id="save-creation"><span aria-hidden="true">⎘</span> Duplicate</button>
+      <button id="delete-creation"><span aria-hidden="true">🗑️</span> Delete current house</button>
+    </div>
   </div>
+  <details id="house-files">
+    <summary>House files and storage</summary>
+    <div class="actions">
+      <button id="download-file"><span aria-hidden="true">📄</span> Download editable house (.json)</button>
+      <button id="open-file"><span aria-hidden="true">📂</span> Open house file</button>
+    </div>
+    <p class="hint">Edits save in this browser. Another browser or device has its own library. Clearing browser data can erase houses. Download an editable house file to keep a backup.</p>
+  </details>
+  <input type="file" id="house-file" accept=".json,application/json" hidden>
   <p id="file-status" role="status"></p>
-  <p class="hint">Save a copy before reloading. Houses stay in this browser on this device. Clearing browser data removes them.</p><p id="save-status" role="status" aria-live="polite"></p>
+  <p id="save-status" role="status" aria-live="polite"></p>
 </div>
 </dialog>
 <dialog id="unsaved" aria-labelledby="unsaved-title">
   <h2 id="unsaved-title">Keep your changes?</h2>
-  <p>Save a copy in this browser before switching houses.</p>
+  <p>Your changes could not be saved. You can duplicate this house, download a backup, or discard the changes.</p>
   <div class="actions">
-    <button id="keep-copy">Save a copy</button>
+    <button id="keep-copy">Duplicate</button>
     <button id="discard">Discard</button>
     <button id="stay" autofocus>Cancel</button>
   </div>
@@ -145,7 +165,7 @@
   <div id="models"></div>
   <label><input type="checkbox" id="starter"> Start with icing and candy</label>
   <div class="actions">
-    <button id="browse-saves">My houses</button>
+    <button id="browse-saves"><span aria-hidden="true">🏘️</span> My houses</button>
     <button id="browse-file">Open a file</button>
     <button id="back-to-house" hidden>Cancel</button>
   </div>
@@ -162,10 +182,40 @@
   </div>
 </dialog>
 <dialog id="show" aria-labelledby="show-title">
-  <h2 id="show-title" role="status">Building your house…</h2>
+  <div class="heading" id="show-heading">
+    <h2 id="show-title" role="status" tabindex="-1">Building your house…</h2>
+    <button id="finish-show" autofocus><span aria-hidden="true">←</span> Back to decorating</button>
+  </div>
   <div id="stage"></div>
-  <div id="photo-framing" hidden>
-    <p class="hint" id="photo-help">Drag to turn your house. Use the buttons or arrow keys to turn and tilt; + / − to zoom.</p>
+  <p class="hint" id="framing-hint" hidden>Drag the house to turn it.</p>
+  <div id="postcard" hidden>
+    <div id="picture-preview"></div>
+    <div class="preview-actions">
+      <button id="retake" hidden><span aria-hidden="true">↶</span> Retake</button>
+    </div>
+    <label for="greeting">Your greeting</label>
+    <input id="greeting" maxlength="60" value="My gingerbread house" autocomplete="off">
+    <p class="hint" id="picture-note"></p>
+    <div class="actions">
+      <button id="share-picture" type="button" hidden><span aria-hidden="true">↗</span> Share picture</button>
+      <button id="download-picture"><span aria-hidden="true">🖼️</span> Download picture (.png)</button>
+      <button id="zip"><span aria-hidden="true">📦</span> Download 3D viewer (.zip)</button>
+    </div>
+    <p id="export-status" role="status"></p>
+  </div>
+  <div class="actions">
+    <button id="skip"><span aria-hidden="true">⏭</span> Skip to the end</button>
+    <button id="snapshot" hidden>
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <path d="M3 7h4l2-3h6l2 3h4a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1Z"/>
+        <circle cx="12" cy="13" r="4"/>
+      </svg>
+      Take a picture
+    </button>
+  </div>
+  <details id="photo-framing" hidden>
+    <summary>Camera controls</summary>
+    <p class="hint" id="photo-help">Arrow keys turn and tilt. Use + or − to zoom.</p>
     <div class="actions" role="group" aria-label="Frame your picture">
       <button data-photo-action="turn-left">↶ Turn left</button>
       <button data-photo-action="turn-right">Turn right ↷</button>
@@ -174,30 +224,7 @@
       <button data-photo-action="zoom-in">＋ Zoom in</button>
       <button data-photo-action="zoom-out">− Zoom out</button>
     </div>
-  </div>
-  <div id="postcard" hidden>
-    <div id="picture-preview"></div>
-    <label for="greeting">Your greeting</label>
-    <input id="greeting" maxlength="48" value="My gingerbread house" autocomplete="off">
-    <p class="hint" id="picture-note"></p>
-    <button id="retake" hidden>↶ Retake picture</button>
-    <div class="actions">
-      <button id="download-picture"><span aria-hidden="true">🖼️</span> Download picture (.png)</button>
-      <button id="zip"><span aria-hidden="true">📦</span> Download 3D viewer (.zip)</button>
-    </div>
-    <p id="export-status" role="status"></p>
-  </div>
-  <div class="actions">
-    <button id="skip">Skip to the end</button>
-    <button id="snapshot" hidden>
-      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-        <path d="M3 7h4l2-3h6l2 3h4a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1Z"/>
-        <circle cx="12" cy="13" r="4"/>
-      </svg>
-      Take a picture
-    </button>
-    <button id="finish-show" autofocus>Back to decorating</button>
-  </div>
+  </details>
 </dialog>
 <dialog id="mirror-dialog" aria-labelledby="mirror-title" aria-describedby="mirror-note">
   <h2 id="mirror-title">Mirror to other roof</h2>
