@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Gingerbread Workshop · Kidzone</title>
+  <meta name="claude:search" content="Decorate a gingerbread house with icing and candy, explore it in 3D and make a postcard. In Claude, describe a house and have it built. A creative building toy for children, with adult help.">
   <meta name="description" content="Pipe icing, add candy and watch your gingerbread house come together in 3D. Step inside or turn it into a postcard.">
   <link rel="canonical" href="https://jose-m-hernandez.github.io/kidzone/projects/gingerbread-workshop/">
   <meta property="og:type" content="website">
@@ -15,12 +16,15 @@
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="A gingerbread cottage with pink gumdrops, peppermint roof tiles and white icing among snowy evergreens.">
+  <meta property="og:image:alt" content="A gingerbread castle with candy-colored turrets, frosted windows and a purple roof among snowy evergreens.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Gingerbread Workshop">
   <meta name="twitter:description" content="Pipe icing, add candy and watch your gingerbread house come together in 3D. Step inside or turn it into a postcard.">
   <meta name="twitter:image" content="https://jose-m-hernandez.github.io/kidzone/projects/gingerbread-workshop/preview.jpg">
-  <meta name="twitter:image:alt" content="A gingerbread cottage with pink gumdrops, peppermint roof tiles and white icing among snowy evergreens.">
+  <meta name="twitter:image:alt" content="A gingerbread castle with candy-colored turrets, frosted windows and a purple roof among snowy evergreens.">
+  <meta name="theme-color" content="#a43742">
+  <link rel="artifact-thumbnail" href="preview.jpg">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath d='M6 21 24 5l18 16v20H6Z' fill='%23b56a36' stroke='%23824226' stroke-width='3' stroke-linejoin='round'/%3E%3Cpath d='M3 21 24 3l21 18' fill='none' stroke='%23a43742' stroke-width='5' stroke-linecap='round'/%3E%3Cpath d='M17 40V30a7 7 0 0 1 14 0v10' fill='%23743d29' stroke='%23fff5d8' stroke-width='3'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
@@ -37,6 +41,7 @@
     Gingerbread Workshop
   </h1>
   <div class="house-navigation">
+    <button id="sound" type="button" aria-pressed="true" aria-label="Sound" title="Sound"><span aria-hidden="true">🔊</span></button>
     <button id="my-houses" aria-haspopup="dialog" aria-controls="saved-houses"><span aria-hidden="true">🏘️</span> My houses</button>
     <button id="new-house"><span aria-hidden="true">＋</span> New house</button>
   </div>
@@ -143,13 +148,18 @@
       <button id="delete-creation"><span aria-hidden="true">🗑️</span> Delete current house</button>
     </div>
   </div>
+  <div class="actions">
+    <button id="copy-code"><span aria-hidden="true">📋</span> Copy house code</button>
+    <button id="paste-code"><span aria-hidden="true">📥</span> Paste house code</button>
+  </div>
+  <p class="hint">A house code holds your whole house as text. Keep it in a note, or send it to someone.</p>
   <details id="house-files">
     <summary>House files and storage</summary>
     <div class="actions">
       <button id="download-file"><span aria-hidden="true">📄</span> Download editable house (.json)</button>
       <button id="open-file"><span aria-hidden="true">📂</span> Open house file</button>
     </div>
-    <p class="hint">Edits save in this browser. Another browser or device has its own library. Clearing browser data can erase houses. Download an editable house file to keep a backup.</p>
+    <p class="hint">Edits save in this browser. Another browser or device has its own library. Clearing browser data can erase houses. Copy the house code to keep a backup.<span id="file-backup-hint"> You can also download an editable house file.</span></p>
   </details>
   <input type="file" id="house-file" accept=".json,application/json" hidden>
   <p id="file-status" role="status"></p>
@@ -161,13 +171,22 @@
   <p id="recovery-status" role="status"></p>
   <div class="actions">
     <button id="recover-file"><span aria-hidden="true">📄</span> Download backup (.json)</button>
+    <button id="recover-code"><span aria-hidden="true">📋</span> Copy house code</button>
     <button id="keep-copy">Duplicate</button>
     <button id="discard">Discard changes</button>
     <button id="stay" autofocus>Cancel</button>
   </div>
 </dialog>
 <dialog id="welcome" aria-labelledby="welcome-title">
-  <h2 id="welcome-title">Choose your house</h2>
+  <h2 id="welcome-title" tabindex="-1">Choose your house</h2>
+  <div id="idea" hidden>
+    <h3 id="idea-title"><span aria-hidden="true">✨</span> Describe your house</h3>
+    <p class="hint" id="idea-note">Ask a grown-up to help. Your words are sent to Claude, using your Claude account. Leave out names and private details.</p>
+    <textarea id="idea-text" rows="3" maxlength="200" aria-labelledby="idea-title" aria-describedby="idea-note" placeholder="A tall purple castle for a friendly dragon"></textarea>
+    <button id="build-idea">Build it</button>
+    <p id="idea-status" role="status"></p>
+    <h3>Or pick a shape</h3>
+  </div>
   <label><input type="checkbox" id="starter"> Start with icing and candy</label>
   <div id="models"></div>
   <div class="actions">
@@ -180,7 +199,7 @@
 <dialog id="open-dialog" aria-labelledby="open-title" aria-describedby="open-note">
   <h2 id="open-title">Open house</h2>
   <p id="open-summary"></p>
-  <svg id="open-preview" aria-hidden="true"></svg>
+  <div id="open-preview" class="piece-samples"></div>
   <p id="open-note"></p>
   <div class="actions">
     <button id="cancel-open" autofocus>Cancel</button>
@@ -242,6 +261,24 @@
   <div class="actions">
     <button id="cancel-mirror" autofocus>Cancel</button>
     <button id="apply-mirror">Copy decorations</button>
+  </div>
+</dialog>
+<dialog id="delete-dialog" aria-labelledby="delete-title" aria-describedby="delete-note">
+  <h2 id="delete-title">Delete this house?</h2>
+  <p id="delete-note"></p>
+  <div class="actions">
+    <button id="cancel-delete" autofocus>Cancel</button>
+    <button id="confirm-delete">Delete house</button>
+  </div>
+</dialog>
+<dialog id="code-dialog" aria-labelledby="code-title" aria-describedby="code-note">
+  <h2 id="code-title">House code</h2>
+  <p id="code-note"></p>
+  <textarea id="code-text" rows="6" spellcheck="false" autocomplete="off" aria-labelledby="code-title"></textarea>
+  <p id="code-status" role="status"></p>
+  <div class="actions">
+    <button id="close-code">Done</button>
+    <button id="code-action"></button>
   </div>
 </dialog>
 <footer><a href="../../">← Kidzone</a><p>Decorations are a sketch, not a cutting or baking template.</p></footer><script type="module" src="./app.js"></script></body></html>

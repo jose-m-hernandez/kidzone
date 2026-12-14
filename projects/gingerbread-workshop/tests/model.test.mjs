@@ -1,3 +1,6 @@
+import {decodeHouse} from '../house-file.js';
+import {encodeHouse} from '../house-file.js';
+import {kitPanels} from '../model.js';
 import {test} from 'node:test';import assert from 'node:assert/strict';
 import {models,panelLayout,panels,contains,createDesign,addDecoration,undo,moveInside,validRoom,defaultRoom} from '../model.js';
 test('gingerbread gables reject the empty corners while keeping roof peak',()=>{assert.equal(contains(panels[0],0,0),false);assert.equal(contains(panels[0],200,0),true);assert.equal(contains(panels[0],0,120),true);});
@@ -63,4 +66,16 @@ test('the shallow cabin side windows shrink uniformly and stay on the wall', () 
   assert.ok(Math.abs(width / height - cottage.width / cottage.height) < 1e-8);
   assert.ok(y >= trim / 2 && y + height + trim / 2 <= cabin.height);
   assert.equal(x + width / 2, cabin.width / 2);
+});
+
+test('the windmill has one blade piece that older saves may lack', () => {
+  const pieces = kitPanels('windmill-7');
+  const blade = pieces.at(-1);
+  assert.equal(blade.id, 'blade');
+  assert.ok(contains(blade, 5, 2) && contains(blade, 47, 223));
+  assert.ok(!contains(blade, 5, 220) && !contains(blade, 95, 2));
+  const design = createDesign(pieces);
+  delete design.blade;
+  assert.deepEqual(decodeHouse(encodeHouse(design, 'windmill-7'), true).design.blade, []);
+  assert.equal(kitPanels('cottage-7').some(panel => panel.id === 'blade'), false);
 });

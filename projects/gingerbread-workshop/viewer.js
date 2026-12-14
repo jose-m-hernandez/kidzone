@@ -1,11 +1,11 @@
 import {createView} from './view.js';
-import {models, defaultRoom} from './model.js';
+import {getKit, defaultRoom} from './model.js';
 
 // The standalone page owns only a camera and its controls. It needs no
 // workshop history, storage, file picker or editing tools.
-export function mount({kit, design, room}, settings) {
+export function mount({kit, design, room, style}, settings) {
   const $ = id => document.getElementById(id);
-  const name = models.find(model => model.id === kit).name;
+  const name = getKit(kit).name;
   document.title = $('title').textContent = name;
   const view = createView($('scene'), ({mode, lifted, text, windmill, bladesTurning}) => {
     $('status').textContent = text;
@@ -17,8 +17,10 @@ export function mount({kit, design, room}, settings) {
     $('inside').onclick = () => view.action(mode === 'inside' ? 'outside' : 'inside');
     $('forward').textContent = mode === 'inside' ? 'Step forward' : 'Look down';
     $('backward').textContent = mode === 'inside' ? 'Step back' : 'Look up';
+    $('inside').disabled = Boolean(getKit(kit).round);
     $('zoom-in').disabled = $('zoom-out').disabled = mode === 'inside';
   });
+  view.setStyle(style);
   view.setModel(kit);
   view.setRoom(room ?? defaultRoom);
   view.setScenery(settings.scenery);

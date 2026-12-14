@@ -1,5 +1,8 @@
+import {hostSave} from './host.js';
+
 // Browser downloads never need a server or a stored copy.
-export function download(blob, filename) {
+export async function download(blob, filename) {
+  if (hostSave) return hostSave(blob, filename);
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
@@ -12,6 +15,13 @@ export function download(blob, filename) {
     // Let the browser start reading the blob before releasing it.
     setTimeout(() => URL.revokeObjectURL(url), 30000);
   }
+}
+
+// A download is named after its house, without characters that file systems
+// refuse. An unnamed house keeps the plain name.
+export function fileName(houseName, extension, fallback) {
+  const base = houseName.replace(/[\u0000-\u001f\u007f\\/:*?"<>|.]+/g, ' ').trim().replace(/\s+/g, '-').slice(0, 60);
+  return `${base || fallback}.${extension}`;
 }
 
 async function flatPicture(ctx, editor) {

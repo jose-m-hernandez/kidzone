@@ -1,5 +1,6 @@
-import {models,kitPanels,validRoom,validEnvironment} from './model.js';
+import {isKit,kitPanels,validRoom,validEnvironment} from './model.js';
 import {validateDesign} from './design.js';
+import {cleanStyle} from './parts.js';
 
 /** @typedef {{id: string, name: string, kit?: string, scenery?: string, night?: boolean, snow?: boolean, design: import('./model.js').Design}} Creation */
 /** @typedef {{version: 1, creations: Creation[]}} Library */
@@ -25,7 +26,7 @@ export function validateLibrary(value) {
     if (typeof entry.id !== 'string' || typeof entry.name !== 'string' || entry.name.length > 60 || !entry.design) {
       throw new Error('Invalid saved creation.');
     }
-    if (entry.kit !== undefined && !models.some(model => model.id === entry.kit)) {
+    if (entry.kit !== undefined && !isKit(entry.kit)) {
       throw new Error('Unknown house model.');
     }
     if (entry.room !== undefined && !validRoom(entry.room)) {
@@ -33,6 +34,7 @@ export function validateLibrary(value) {
     }
     if (!validEnvironment(entry)) throw new Error('Invalid saved environment.');
     validateDesign(entry.design, kitPanels(entry.kit));
+    if (entry.style !== undefined) entry.style = cleanStyle(entry.style);
   }
   return value;
 }

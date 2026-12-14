@@ -10,6 +10,46 @@ export const panels = /** @type {const} */ ([
  {id:'floor',name:'Floor',w:400,h:400,role:'floor'}
 ]);
 
+// One drawing that every windmill blade shows. It is wide at the outer tip and
+// narrow by the hub. Houses saved before blades could be decorated lack it.
+export const bladePanel = {id:'blade', name:'Blade', w:94, h:224, taper:26, role:'blade', optional:true};
+
+// A round tower unrolls into two pieces that keep their true size. The wall is
+// a rectangle as long as the circle, with its middle at the front. The cone roof
+// is a fan with the tip in the middle, so nothing squashes toward the top.
+export const tower = {radius: 1.4, wall: 3, eave: 1.7, rise: 1.8};
+const slant = Math.hypot(tower.eave, tower.rise) * 100;
+const spread = 2 * Math.PI * tower.eave * 100 / slant;
+const tip = Math.round(-slant * Math.cos(spread / 2));
+export const towerPanels = [
+  {id:'tower-wall', name:'Tower wall', w: Math.round(2 * Math.PI * tower.radius * 100), h: tower.wall * 100, role:'wrap', door:true},
+  {id:'tower-roof', name:'Tower roof', w: Math.round(2 * slant), h: tip + Math.round(slant), role:'cone',
+    sector: {x: Math.round(slant), y: tip, radius: slant, angle: spread}}
+];
+
+// Turrets that a description added share these two drawings, sized like a
+// typical turret and stretched to fit each one.
+export const turretSize = {radius: 0.5, wall: 4, eave: 0.7, rise: 1.6};
+function fan(eave, rise) {
+  const radius = Math.hypot(eave, rise) * 100, angle = 2 * Math.PI * eave * 100 / radius;
+  const y = Math.max(0, Math.round(-radius * Math.cos(angle / 2)));
+  return {w: Math.round(2 * radius), h: y + Math.round(radius), sector: {x: Math.round(radius), y, radius, angle}};
+}
+export const turretPanels = [
+  {id:'turret-wall', name:'Turret wall', w: Math.round(2 * Math.PI * turretSize.radius * 100), h: turretSize.wall * 100, role:'wrap', turret:'walls', optional:true},
+  {id:'turret-roof', name:'Turret roof', ...fan(turretSize.eave, turretSize.rise), role:'cone', turret:'roofs', optional:true}
+];
+
+// A mushroom: a round stem with the door, and a domed cap. The cap is drawn as
+// a disc seen from above, its middle at the top of the dome.
+export const mushroom = {radius: 1.1, wall: 1.9, eave: 2.2, rise: 1.7};
+const meridian = Math.round(Math.PI / 2 * Math.hypot(mushroom.eave, mushroom.rise) / Math.SQRT2 * 100);
+export const mushroomPanels = [
+  {id:'stem', name:'Stem', w: Math.round(2 * Math.PI * mushroom.radius * 100), h: mushroom.wall * 100, role:'wrap', door:true, dims: mushroom},
+  {id:'cap', name:'Cap', w: 2 * meridian, h: 2 * meridian, role:'cone', dome:true, color:'#c4495a', dims: mushroom,
+    sector: {x: meridian, y: meridian, radius: meridian, angle: 2 * Math.PI}}
+];
+
 /**
  * @typedef {string} PanelId
  * @typedef {[number, number]} Point
@@ -25,7 +65,14 @@ export const panels = /** @type {const} */ ([
 /** @typedef {Record<PanelId, Decoration[]>} Design */
 
 // The sloping edges meet at (200, 0) and reach the walls at y = 120.
-export function contains(panel,x,y){return x>=0&&x<=panel.w&&y>=0&&y<=panel.h&&(!panel.gable||y>=120*Math.abs(x-200)/200);}
+export function contains(panel,x,y){
+  if (panel.sector) {
+    const {x: cx, y: cy, radius, angle} = panel.sector;
+    return Math.hypot(x - cx, y - cy) <= radius + 1e-6 && Math.abs(Math.atan2(x - cx, y - cy)) <= angle / 2 + 1e-9;
+  }
+  if (panel.taper && Math.abs(x - panel.w / 2) > (panel.w - (panel.w - panel.taper) * y / panel.h) / 2 + 1e-9) return false;
+  return x>=0&&x<=panel.w&&y>=0&&y<=panel.h&&(!panel.gable||y>=120*Math.abs(x-200)/200);
+}
 /** @returns {Design} */
 export function createDesign(panelList = panels) {
   // Make a fresh array for every panel so drawing on one never changes another.
@@ -95,17 +142,44 @@ export const models = [
   {id: 'cottage-7', name: 'Peppermint Cottage', wall: 2.6, rise: 1.2},
   {id: 'aframe-7', name: 'Starry Cabin', wall: 0.85, rise: 3.6},
   {id: 'lodge-7', name: 'Maple Lodge', wall: 3.25, rise: 0.65},
-  {id: 'windmill-7', name: 'Sugar Windmill', wall: 4.4, rise: 1.8}
+  {id: 'windmill-7', name: 'Sugar Windmill', wall: 4.4, rise: 1.8},
+  {id: 'mushroom-7', name: 'Gumdrop Mushroom', wall: mushroom.wall, rise: mushroom.rise, round: true, panels: mushroomPanels},
+  {id: 'tower-7', name: 'Round Tower', wall: tower.wall, rise: tower.rise, round: true, panels: towerPanels}
 ];
 
-export function getKit(id = models[0].id) {
+// A custom house keeps the same pieces and footprint, with its own wall height
+// and roof rise. Both are written into the id, in hundredths, so saved houses,
+// house files and house codes carry the shape without any new field. The limits
+// stay within what the three kits already draw.
+export const shapeLimits = {wall: [0.85, 3.25], rise: [0.65, 3.6], total: 4.5};
+
+export function customKitId(wall, rise) {
+  const clamp = (value, [low, high]) => Math.round(Math.max(low, Math.min(high, Number(value) || low)) * 100);
+  const height = clamp(wall, shapeLimits.wall);
+  const roof = Math.min(clamp(rise, shapeLimits.rise), Math.round(shapeLimits.total * 100) - height);
+  return `custom-${height}-${roof}`;
+}
+
+function findKit(id) {
   const model = models.find(kit => kit.id === id);
+  if (model) return model;
+  const match = typeof id === 'string' && /^custom-(\d+)-(\d+)$/.exec(id);
+  if (!match) return null;
+  const wall = match[1] / 100, rise = match[2] / 100;
+  return customKitId(wall, rise) === id ? {id, name: 'Custom House', wall, rise} : null;
+}
+
+export const isKit = id => Boolean(findKit(id));
+
+export function getKit(id = models[0].id) {
+  const model = findKit(id);
   if (!model) throw new Error('Unknown model.');
   return model;
 }
 
 export function kitPanels(id) {
-  return getKit(id).panels ?? panels;
+  if (id?.startsWith('custom-')) return [...panels, ...turretPanels];
+  return getKit(id).panels ?? (id === 'windmill-7' ? [...panels, bladePanel] : panels);
 }
 
 export function partner(id, panelList = panels) {
@@ -138,14 +212,35 @@ export function panelPose(panel, kit) {
     right: {origin: [2, wall, 2], across: [0, 0, -4], down: [0, -wall, 0]},
     'roof-left': {origin: [0, peak, -roofDepth], across: [0, 0, roofDepth * 2], down: [-2.2, -rise * 1.1, 0]},
     'roof-right': {origin: [0, peak, roofDepth], across: [0, 0, -roofDepth * 2], down: [2.2, -rise * 1.1, 0]},
-    floor: {origin: [-2, .015, -2], across: [4, 0, 0], down: [0, 0, 4]}
+    floor: {origin: [-2, .015, -2], across: [4, 0, 0], down: [0, 0, 4]},
+    // Measured from the hub, for a blade pointing straight up.
+    blade: {origin: [-.47, 2.4, .12], across: [.94, 0, 0], down: [0, -2.24, 0]}
   }[panel.id];
 }
 
 // Files keep the original panel coordinates. On screen, 100 drawing units
 // equal one 3D unit in BOTH directions, so a circle stays round. A gable
 // needs two scales because the wall and the triangle meet at the eaves.
+// A curved piece is drawn at its own size, so drawing units are not remapped.
+function curvedLayout(panel) {
+  const {w: width, h: height, sector} = panel;
+  const outline = sector
+    // A whole disc has no point in the middle of its edge.
+    ? [...(panel.dome ? [] : [[sector.x, sector.y]]), ...Array.from({length: 49}, (_, step) => {
+      const turn = sector.angle * (step / 48 - .5);
+      return [sector.x + sector.radius * Math.sin(turn), sector.y + sector.radius * Math.cos(turn)];
+    })]
+    : [[0, height], [width, height], [width, 0], [0, 0]];
+  const door = panel.door
+    ? {x: width / 2 - 40, y: height - 134, width: 80, height: 134, trim: 6,
+       knobX: width / 2 + 21, knobY: height - 56, knobRadius: 5}
+    : null;
+  return {width, height, project: y => y, unproject: y => y, projectX: x => x, unprojectX: x => x,
+    outline, path: 'M' + outline.map(point => point.join(' ')).join('L') + 'Z', door, window: null, facadeWindows: []};
+}
+
 export function panelLayout(panel, kit) {
+  if (panel.role === 'wrap' || panel.role === 'cone') return curvedLayout(panel);
   const {wall, rise} = getKit(kit);
   const eave = rise * 100;
   const {across, down} = panelPose(panel, kit);
@@ -163,6 +258,10 @@ export function panelLayout(panel, kit) {
   let outline = panel.gable
     ? [[0, height], [width, height], [width, eave], [width / 2, 0], [0, eave]]
     : [[0, height], [width, height], [width, 0], [0, 0]];
+  if (panel.taper) {
+    const inset = (panel.w - panel.taper) / 2;
+    outline = [[inset, height], [width - inset, height], [width, 0], [0, 0]];
+  }
   // Dutch stepped gables stand in front of the sloping roof. Keep legacy
   // drawing coordinates intact so saved decorations retain their positions.
   const dutch = kit === 'windmill-7' && panel.gable;

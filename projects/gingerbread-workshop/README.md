@@ -6,6 +6,24 @@ corn, red-and-white candy canes, sugar snowflakes, poop emojis,
 gingerbread-person cutouts, chocolate Kisses, chocolate bars, pale-blue sugar stars, and rectangular or arched frosting windows, then inspect
 an assembled 3D house. The room includes a bed, bedside table, and lamp.
 
+## Claude artifact
+
+The same files run as a Claude artifact, with no build step and no second copy. `host.js` is the only file that knows about Claude (a unit test checks this): saving goes through the artifact host, download buttons hide where the viewer may not save, the gallery link is absolute, and the postcard is an image that can be pressed and held. Keep anything new that needs Claude behind `host.js`.
+
+The published artifact does not follow the repository; republish after a change:
+
+1. Publish from files, each at its path relative to this folder: `index.html`, `styles.css`, every `*.js` here, `vendor/*.js`, `KIDZONE-LICENSE.txt` and `vendor/THREE-LICENSE.txt`. Leave out tests, examples and images.
+2. Declare the `downloads` and `sample` capabilities (once; a republish keeps them).
+3. In the artifact, check decorating, reload, a house code round trip, the postcard and the viewer ZIP.
+
+The artifact stays private until the owner shares it.
+
+**Describe your house** is part of the New house dialog, and appears only where Claude can be asked; a first visit there opens on it. **Build it** opens the new house on the 3D view and saves it beside the others. `ideas.js` writes the request and checks the reply. Claude chooses the wall height, roof rise, scenery, snow, paint colors, decorations and extra solids (`parts.js`: boxes, cylinders, cones, pyramids, domes, spheres and rings) for towers, porches and the like. The footprint stays fixed. Turrets (tall cylinders and the cones on them) get a **Turret wall** and **Turret roof** piece, one drawing each shown on every turret; other solids cannot be edited by hand. A custom shape is stored in the kit id (`custom-<wall>-<rise>`, in hundredths), so a website build without this change refuses such a house.
+
+Downloaded pictures, viewer ZIPs and house files are named after the house. The JSON and ZIP contents still leave the name out.
+
+Short sound effects follow decorating, the assembly and the camera. The speaker button in the header turns them off, and the choice is remembered in this browser. They are synthesized by `sounds.js`; there are no audio files.
+
 ## Play
 
 Serve the repository with `node server.mjs` and open
@@ -50,7 +68,7 @@ Download the PNG with your greeting or attach it in Messages or email. When the
 browser supports PNG file sharing, **Share picture** opens the device’s share
 sheet with that PNG. The viewer ZIP is a separate download.
 Extract the ZIP and open **Open my gingerbread house.html** on a computer in a browser with WebGL enabled. The single file includes the house, viewer, artwork, and both licenses. The browser compresses the ZIP when supported and otherwise downloads a larger stored ZIP. It opens directly from disk without a server or internet connection.
-Download an editable JSON house file from **My houses → House files and storage**. Without WebGL the postcard shows
+**My houses → Copy house code** shows the house as text to keep in a note or send; **Paste house code** opens it again. The code holds what the house file holds, without the house name. Download an editable JSON house file from **My houses → House files and storage**. Without WebGL the postcard shows
 the selected flat piece. **Retake picture** returns to the same framing angle without replaying assembly. Adjust the view and take another picture; your greeting stays. Closing the card restores your original view.
 
 Completed edits, scenery, day/night lighting and snow save to your current house. Reload to resume it. **My houses**
@@ -148,13 +166,13 @@ the preview and postcard, and does not change the saved house.
 pieces. Skip to the end, or return to the same view at any time. With
 reduced motion enabled, the finished house appears immediately.
 
-The **New house** chooser offers Peppermint Cottage, Starry Cabin, Maple Lodge, and Sugar Windmill. Each can start blank or with editable icing and candy. Step inside or lift the roof to change the quilt and rug colors.
+The **New house** chooser shows five house shapes as drawings: Gumdrop Mushroom, Starry Cabin, Maple Lodge, Sugar Windmill, and Round Tower. A first visit still starts on a blank Peppermint Cottage, and saved cottages open as before. Each can start blank or with editable icing and candy. Step inside or lift the roof to change the quilt and rug colors. The windmill also has a **Blade** piece: one drawing that all four blades show and carry as they turn.
 
 Use the Quilt and Rug selectors to match the room colors. Choices remain temporary in the camera view, but are included with browser copies and portable house files.
 
 ## Link preview
 
-`preview.jpg` is an original 1200 × 630 render of the decorated Peppermint Cottage starter in Snowy Woods, captured at the end of assembly with the workshop renderer. It uses the project license in [KIDZONE-LICENSE.txt](KIDZONE-LICENSE.txt). The static image contains no saved artwork or greeting.
+`preview.jpg` (1200 × 630) is the link preview and the artifact thumbnail, and `screenshot.jpg` is its crop for the gallery card. Both are original renders of a turret house in Snowy Woods made with the workshop renderer, under the project license in [KIDZONE-LICENSE.txt](KIDZONE-LICENSE.txt). They contain no saved artwork or greeting.
 
 ## Sugar Windmill
 

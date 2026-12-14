@@ -28,9 +28,9 @@
         "file-upload"
       ],
       "safety": {
-        "privacy": "Automatically saved houses, their names, and their recorded save times stay in this browser. Selected JSON house files are read locally. No accounts, server uploads, or analytics. Share picture opens the device share sheet only on request and passes one PNG.",
+        "privacy": "Automatically saved houses, their names, and their recorded save times stay in this browser. Selected JSON house files and pasted house codes are read locally. Copy house code puts the house on the clipboard only on request, without its name. A downloaded file is named after its house. Sound effects are made in the browser; the choice to mute them is stored in this browser. No accounts, server uploads, or analytics on the website. In the Claude artifact only, Describe your house sends the typed words to Claude when Build it is pressed. Share picture opens the device share sheet only on request and passes one PNG.",
         "adultHelp": "An adult can help choose where to share a postcard, navigate the 3D house, and turn the sketch into a physical craft.",
-        "notes": "ZIP export reads only this workshop’s static files from the same site. HTML5 ZIP and editable JSON downloads omit house names. Only PNG includes the editable greeting, which starts with the house name when supplied. Snow, smoke and windmill blades pause offscreen. Windmill blades have a pause control and freeze for postcard framing. Reduced motion freezes weather and blades and skips the optional assembly animation. No countdowns, losing or sound. Not a baking template."
+        "notes": "ZIP export reads only this workshop’s static files from the same site. HTML5 ZIP and editable JSON downloads omit house names. Only PNG includes the editable greeting, which starts with the house name when supplied. Snow, smoke and windmill blades pause offscreen. Windmill blades have a pause control and freeze for postcard framing. Reduced motion freezes weather and blades and skips the optional assembly animation. No countdowns or losing. Short sound effects follow the maker's own actions and can be turned off. Not a baking template."
       },
       "runtime": {
         "type": "static",

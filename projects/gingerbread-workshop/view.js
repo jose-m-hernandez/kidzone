@@ -1,11 +1,12 @@
 import {furnish} from './furniture.js';
+import {partsReach, turrets} from './parts.js';
 import {createWeather, puff} from './weather.js';
 import {sugarProgress, offset, progress, revealDuration, decorationFlight, decorationRevealOrder} from './assembly.js';
 import {windowLayer} from './windows.js';
 import {createScenery} from './scenery.js';
 import {candyParts} from './candy.js';
 import * as THREE from './vendor/three.module.js';
-import {panelLayout,panelPose,kitPanels,getKit,models,moveInside,decorationScale,validRoom} from './model.js';
+import {panelLayout,panelPose,kitPanels,getKit,models,moveInside,decorationScale,validRoom,tower,turretSize,mushroom} from './model.js';
 // The tube is open at both ends. Match each hemisphere to its end ring
 // so the piping has a smooth finish even when viewed along the stroke.
 const dome = new THREE.SphereGeometry(1, 12, 5, 0, Math.PI*2, 0, Math.PI/2);
@@ -53,7 +54,84 @@ export function cornerIcing(x, z, wall, rise) {
  return geometry;
 }
 
+// Where a spot on a curved piece lands, and which way it faces. x and y are
+// fractions of the drawing.
+function curvedFrame(panel, profile, dims = panel.dims ?? (panel.turret ? turretSize : tower), matrix = new THREE.Matrix4()) {
+ const paper = panelLayout(panel, profile);
+ const {sector} = panel;
+ const slant = Math.hypot(dims.eave, dims.rise);
+ const turned = new THREE.Quaternion(), moved = new THREE.Vector3(), scaled = new THREE.Vector3();
+ matrix.decompose(moved, turned, scaled);
+ function place(x, y) {
+  let around, radius, height, normal;
+  if (panel.dome) {
+   const dx = x * panel.w - sector.x, dy = y * panel.h - sector.y;
+   const lean = Math.min(1, Math.hypot(dx, dy) / sector.radius) * Math.PI / 2;
+   around = Math.atan2(dx, dy);
+   radius = dims.eave * Math.sin(lean);
+   height = dims.wall + dims.rise * Math.cos(lean);
+   const out = Math.sin(lean) / dims.eave, up = Math.cos(lean) / dims.rise;
+   normal = new THREE.Vector3(Math.sin(around) * out, up, Math.cos(around) * out).normalize();
+  } else if (sector) {
+   const dx = x * panel.w - sector.x, dy = y * panel.h - sector.y;
+   const down = Math.min(1, Math.hypot(dx, dy) / sector.radius);
+   around = Math.max(-.5, Math.min(.5, Math.atan2(dx, dy) / sector.angle)) * Math.PI * 2;
+   radius = dims.eave * down;
+   height = dims.wall + dims.rise * (1 - down);
+   normal = new THREE.Vector3(Math.sin(around) * dims.rise / slant, dims.eave / slant, Math.cos(around) * dims.rise / slant);
+  } else {
+   around = (x - .5) * Math.PI * 2;
+   radius = dims.radius;
+   height = dims.wall * (1 - y);
+   normal = new THREE.Vector3(Math.sin(around), 0, Math.cos(around));
+  }
+  const position = new THREE.Vector3(Math.sin(around) * radius, height, Math.cos(around) * radius).applyMatrix4(matrix);
+  return {around, position, normal: normal.applyQuaternion(turned)};
+ }
+ const point = (x, y, offset = 0) => {
+  const {position, normal} = place(x, y);
+  return position.addScaledVector(normal, offset);
+ };
+ const normalAt = (x, y) => place(x, y).normal;
+ const orientAt = (x, y) => {
+  const {around, normal} = place(x, y);
+  const right = new THREE.Vector3(Math.cos(around), 0, -Math.sin(around)).applyQuaternion(turned);
+  return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(right, normal.clone().cross(right), normal));
+ };
+ // The whole piece is looked at from the front.
+ const normal = panel.dome ? new THREE.Vector3(0, .75, .66) : sector ? new THREE.Vector3(0, dims.eave / slant, dims.rise / slant) : new THREE.Vector3(0, 0, 1);
+ return {paper, normal, orientation: orientAt(.5, sector ? .8 : .5), point, normalAt, orientAt};
+}
+
+// A grid bent around the tower, textured with the flat drawing.
+function curvedGeometry(panel, frame) {
+ const {sector} = panel, {paper} = frame;
+ const across = 72, down = sector ? 20 : 4;
+ const positions = [], uvs = [], index = [];
+ for (let j = 0; j <= down; j++) for (let i = 0; i <= across; i++) {
+  let x = i / across, y = j / down;
+  if (sector) {
+   const turn = sector.angle * (x - .5), reach = sector.radius * y;
+   x = (sector.x + reach * Math.sin(turn)) / panel.w;
+   y = (sector.y + reach * Math.cos(turn)) / panel.h;
+  }
+  positions.push(...frame.point(x, y).toArray());
+  uvs.push(x * panel.w / paper.width, 1 - y * panel.h / paper.height);
+ }
+ for (let j = 0; j < down; j++) for (let i = 0; i < across; i++) {
+  const a = j * (across + 1) + i, b = a + across + 1;
+  index.push(a, b, a + 1, a + 1, b, b + 1);
+ }
+ const geometry = new THREE.BufferGeometry();
+ geometry.setIndex(index);
+ geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+ geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+ geometry.computeVertexNormals();
+ return geometry;
+}
+
 export function panelFrame(panel, profile) {
+ if (panel.role === 'wrap' || panel.role === 'cone') return curvedFrame(panel, profile);
  const paper = panelLayout(panel, profile);
  const pose = panelPose(panel, profile);
  const origin = new THREE.Vector3(...pose.origin);
@@ -69,9 +147,91 @@ export function panelFrame(panel, profile) {
  return {paper, normal, orientation, surfacePoint, point};
 }
 
+// Depth of field, like a close-up photo of a model village: the house is sharp
+// and what lies well in front of it or behind it softens.
+function createLensBlur(renderer, scene) {
+ const size = new THREE.Vector2();
+ const target = new THREE.WebGLRenderTarget(1, 1, {type: THREE.HalfFloatType, samples: 4, depthTexture: new THREE.DepthTexture(1, 1)});
+ const uniforms = {
+  picture: {value: target.texture}, depths: {value: target.depthTexture}, texel: {value: new THREE.Vector2()},
+  near: {value: .05}, end: {value: 100}, focus: {value: 10}, sharp: {value: 3}, radius: {value: 6}
+ };
+ const material = new THREE.ShaderMaterial({
+  uniforms, depthWrite: false, depthTest: false,
+  vertexShader: `
+   varying vec2 spot;
+   void main() { spot = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`,
+  fragmentShader: `
+   uniform sampler2D picture, depths;
+   uniform vec2 texel;
+   uniform float near, end, focus, sharp, radius;
+   varying vec2 spot;
+   float distanceAt(vec2 at) { return near * end / (end - texture2D(depths, at).x * (end - near)); }
+   float softness(float away) {
+    // The sky is only a little soft, so clouds and moon keep their shape.
+    if (away > end * 0.98) return 0.3;
+    return max(clamp((away - focus - sharp) / 9.0, 0.0, 1.0), clamp((focus - sharp * 0.8 - away) / 3.0, 0.0, 1.0));
+   }
+   void main() {
+    float away = distanceAt(spot), soft = softness(away);
+    vec3 total = texture2D(picture, spot).rgb;
+    float weight = 1.0;
+    for (int i = 1; i < 32; i++) {
+     float turn = float(i) * 2.39996, reach = sqrt(float(i) / 32.0);
+     vec2 at = spot + vec2(cos(turn), sin(turn)) * reach * radius * soft * texel;
+     float other = distanceAt(at);
+     // A sharp thing in front must not smear onto the blur behind it.
+     float counts = other < away - 0.5 ? softness(other) : 1.0;
+     total += texture2D(picture, at).rgb * counts;
+     weight += counts;
+    }
+    gl_FragColor = vec4(total / weight, 1.0);
+    #include <tonemapping_fragment>
+    #include <colorspace_fragment>
+   }`
+ });
+ const screen = new THREE.Scene(), eye = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+ screen.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), material));
+ const middle = new THREE.Vector3();
+ return {
+  render(lens, spread) {
+   renderer.getDrawingBufferSize(size);
+   if (target.width !== size.x || target.height !== size.y) target.setSize(size.x, size.y);
+   uniforms.texel.value.set(1 / size.x, 1 / size.y);
+   uniforms.radius.value = size.y * .018;
+   uniforms.near.value = lens.near;
+   uniforms.end.value = lens.far;
+   lens.updateMatrixWorld();
+   lens.matrixWorldInverse.copy(lens.matrixWorld).invert();
+   uniforms.focus.value = -middle.set(0, 1.5, 0).applyMatrix4(lens.matrixWorldInverse).z;
+   uniforms.sharp.value = 3 * spread;
+   // Standing further back is like a longer shot: less blur.
+   uniforms.radius.value *= Math.min(1, 10 / uniforms.focus.value) ** 2;
+   renderer.setRenderTarget(target);
+   renderer.render(scene, lens);
+   renderer.setRenderTarget(null);
+   renderer.render(screen, eye);
+  }
+ };
+}
+
 export function createView(host,report,onPanel){
  const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setClearColor('#e8ede6');renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1;host.replaceChildren(renderer.domElement);
- const scene=new THREE.Scene(), camera=new THREE.PerspectiveCamera(48,1,.05,100);const skyLight=new THREE.HemisphereLight(0xfff4d9,0x8e9d95,2.4);scene.add(skyLight);const sun=new THREE.DirectionalLight(0xffe5c5,3);sun.position.set(3,7,5);scene.add(sun);
+ const scene=new THREE.Scene(), camera=new THREE.PerspectiveCamera(48,1,.05,100);const skyLight=new THREE.HemisphereLight(0xfff4d9,0x8e9d95,2.4);scene.add(skyLight);const sun=new THREE.DirectionalLight(0xffe5c5,3);sun.position.set(-5,6,4);scene.add(sun);
+ // Without a graphics card, shadows and lens blur would freeze the page for
+ // seconds, so a software renderer gets the plain picture.
+ const gl = renderer.getContext();
+ const info = gl.getExtension('WEBGL_debug_renderer_info');
+ const software = /swiftshader|llvmpipe|software/i.test(info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : '');
+ const fancy = !software;
+ renderer.shadowMap.enabled = fancy;
+ renderer.shadowMap.type = THREE.PCFShadowMap;
+ sun.castShadow = true;
+ sun.shadow.mapSize.setScalar(matchMedia('(max-width: 600px)').matches ? 1024 : 2048);
+ Object.assign(sun.shadow.camera, {left: -9, right: 9, top: 11, bottom: -7, near: 1, far: 24});
+ sun.shadow.bias = -.0004;
+ sun.shadow.normalBias = .025;
+ sun.shadow.radius = 3;
  const scenery = createScenery(scene);
  const weather = createWeather(scene);
  let weatherTime = 0, lastFrame = null, weatherFrame = 0;
@@ -87,9 +247,20 @@ export function createView(host,report,onPanel){
   weatherFrame = 0;
   invalidate();
  }
+ const lensBlur = createLensBlur(renderer, scene);
+ // Everything on the house casts and catches shadows. New pieces are picked up
+ // on the next frame. Window glass is see-through, so it does neither.
+ function shadows() {
+  house.traverse(part => {
+   if (!part.isMesh || part.userData.shaded) return;
+   part.userData.shaded = true;
+   part.castShadow = part.receiveShadow = !part.material.transparent;
+  });
+ }
  function paint(lens, now = performance.now()) {
   for (const sail of sails) sail.rotation.z = sail.userData.startAngle - bladeTime * .28;
-  scenery.frame(lens);
+  scenery.frame(lens, weatherTime);
+  shadows();
   // A still frame may be the last draw until the camera button is pressed.
   // Use the final weather positions even between throttled updates.
   const still = motion.matches || (show && show.elapsed >= revealDuration);
@@ -97,7 +268,9 @@ export function createView(host,report,onPanel){
    weatherFrame = now;
    weather.draw(weatherTime, lens, !lifted && (!show || show.elapsed >= 4150));
   }
-  renderer.render(scene, lens);
+  // Indoors everything is close, so the whole room stays sharp.
+  if (!fancy || (mode === 'inside' && !show)) renderer.render(scene, lens);
+  else lensBlur.render(lens, far);
  }
  const house=new THREE.Group();scene.add(house);const decorations=new THREE.Group();house.add(decorations);const roof=new THREE.Group();house.add(roof);
  const mintTextures=new Map();
@@ -126,6 +299,7 @@ export function createView(host,report,onPanel){
  let specs, headroom;
  let windmill = false, windmillPaused = false, bladeTime = 0;
  let sails = [];
+ let bladeCandy = [];
  const shell = new THREE.Group();
  house.add(shell);
  const vec=a=>new THREE.Vector3(...a);
@@ -155,12 +329,72 @@ export function createView(host,report,onPanel){
  }
  const cookieBump = new THREE.CanvasTexture(crumbCanvas);
 
- function bakePanel(id, paper, canvas) {
+ // A shade lighter or darker than a paint color, for the baked-cookie look.
+ // Work in screen colors, and keep very dark paint from turning black at night.
+ const shadeOf = (hex, amount = 0) => {
+  const hsl = new THREE.Color(hex).getHSL({}, THREE.SRGBColorSpace);
+  const lightness = Math.max(.4, hsl.l) + amount;
+  return '#' + new THREE.Color().setHSL(hsl.h, hsl.s, lightness, THREE.SRGBColorSpace).getHexString();
+ };
+ let style, far = 1, turretFrames = {};
+ const extras = new THREE.Group(), topExtras = new THREE.Group();
+ house.add(extras, topExtras);
+ // Unit solids standing on their base, so size and tilt read the same for all.
+ function solid(shape) {
+  if (shape === 'box') return new THREE.BoxGeometry(1, 1, 1).translate(0, .5, 0);
+  if (shape === 'cylinder') return new THREE.CylinderGeometry(.5, .5, 1, 24).translate(0, .5, 0);
+  if (shape === 'cone') return new THREE.ConeGeometry(.5, 1, 24).translate(0, .5, 0);
+  if (shape === 'pyramid') return new THREE.ConeGeometry(Math.SQRT1_2, 1, 4).rotateY(Math.PI / 4).translate(0, .5, 0);
+  if (shape === 'dome') return new THREE.SphereGeometry(.5, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, 2, 1);
+  if (shape === 'sphere') return new THREE.SphereGeometry(.5, 24, 16).translate(0, .5, 0);
+  return new THREE.TorusGeometry(.4, .1, 10, 32).translate(0, .5, 0);
+ }
+ function buildExtras(wall) {
+  for (const group of [extras, topExtras]) {
+   for (const mesh of group.children) { mesh.geometry.dispose(); mesh.material.map?.dispose(); mesh.material.dispose(); }
+   group.clear();
+  }
+  const painted = new Set();
+  // Turrets are cookie pieces: baked like a wall, in the part's own color.
+  for (const panel of activePanels.filter(panel => panel.turret)) {
+   for (const frame of turretFrames[panel.id]) {
+    painted.add(frame.part);
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = 512;
+    bakePanel(panel.id, frame.paper, canvas, frame.part.color);
+    const texture = new THREE.CanvasTexture(canvas);
+    texture.colorSpace = THREE.SRGBColorSpace;
+    const mesh = new THREE.Mesh(curvedGeometry(panel, frame), new THREE.MeshStandardMaterial({map: texture, side: THREE.DoubleSide, roughness: 1}));
+    mesh.userData.panel = panel.id;
+    extras.add(mesh);
+   }
+  }
+  for (const part of style?.parts ?? []) {
+   if (painted.has(part)) continue;
+   const mesh = new THREE.Mesh(solid(part.shape), new THREE.MeshStandardMaterial({color: shadeOf(part.color), emissive: shadeOf(part.color), emissiveIntensity: .08, roughness: .85}));
+   mesh.scale.set(...part.size);
+   mesh.position.set(...part.at);
+   mesh.rotation.set(...(part.tilt ?? [0, 0, 0]).map(THREE.MathUtils.degToRad));
+   // Parts standing on the roof lift away with it.
+   const onRoof = part.at[1] >= wall - .1 && Math.abs(part.at[0]) < 2 && Math.abs(part.at[2]) < 2;
+   (onRoof ? topExtras : extras).add(mesh);
+  }
+  topExtras.visible = roof.visible;
+ }
+ function setStyle(next) { style = next; }
+
+ function bakePanel(id, paper, canvas, color) {
   const ctx = canvas.getContext('2d');
   const warmth = ctx.createRadialGradient(235, 200, 10, 256, 256, 360);
   warmth.addColorStop(0, paper.facadeWindows.length ? '#bd7750' : id === 'floor' ? '#dfb783' : '#d89651');
   warmth.addColorStop(1, paper.facadeWindows.length ? '#803c2b' : '#9b5025');
-  ctx.fillStyle = warmth;
+  const paint = color ?? style?.paint?.[id.startsWith('roof') ? 'roof' : id === 'floor' ? 'floor' : 'walls'];
+  if (paint) {
+   const coat = ctx.createRadialGradient(235, 200, 10, 256, 256, 360);
+   coat.addColorStop(0, shadeOf(paint, .06));
+   coat.addColorStop(1, shadeOf(paint, -.1));
+   ctx.fillStyle = coat;
+  } else ctx.fillStyle = warmth;
   ctx.fillRect(0, 0, 512, 512);
   ctx.save();
   ctx.globalCompositeOperation = 'overlay';
@@ -193,7 +427,7 @@ export function createView(host,report,onPanel){
   }
   if (paper.door) {
    const {x, y, width, height, trim, knobX, knobY, knobRadius} = paper.door;
-   ctx.fillStyle = '#77472f';
+   ctx.fillStyle = style?.paint?.door ?? '#77472f';
    ctx.fillRect(x, y, width, height);
    ctx.strokeStyle = '#fff3d5';
    ctx.lineWidth = trim;
@@ -227,7 +461,10 @@ export function createView(host,report,onPanel){
   parent.add(trim);
  }
 
+ const beforeFurniture = house.children.length;
  const {quilt, rug, shade} = furnish(house);
+ // The room is square, so a round house goes without it for now.
+ const furnishings = house.children.slice(beforeFurniture);
  const glow = new THREE.PointLight('#ffd68c',2,3);
  glow.position.set(-1.3,1.2,-.5);
  house.add(glow);
@@ -261,12 +498,18 @@ export function createView(host,report,onPanel){
  windmill = profile === 'windmill-7';
  windmillPaused = false; bladeTime = 0; sails = [];
  const {wall, rise} = model;
- activePanels = kitPanels(profile);
+ // Turret pieces exist only where this house has turrets.
+ activePanels = kitPanels(profile).filter(panel => !panel.turret || turrets(style)[panel.turret].length);
+ turretFrames = {};
  const peak = wall + rise;
- headroom = Math.max(0, peak - 3.9) * .55;
+ const reach = partsReach(style);
+ headroom = Math.max(0, Math.max(peak, reach.top) - 3.9) * .55;
+ far = 1 + Math.min(.5, Math.max(0, reach.top - 4.5) * .09 + Math.max(0, reach.side - 2.2) * .18);
+ cream.color.set(style?.paint?.trim ?? '#fff3d5');
  for (const surface of Object.values(specs ?? {})) surface.windows?.dispose();
  // Only the cookie shell changes. Keep the camera, furniture and event
  // listeners alive, and release the old panel textures before rebuilding.
+ for (const candy of bladeCandy) candy.removeFromParent();
  for (const group of [shell, roof]) {
   for (const mesh of group.children) {
    mesh.geometry.dispose();
@@ -280,22 +523,42 @@ export function createView(host,report,onPanel){
  specs = Object.create(null);
  for (const panel of activePanels) {
   const {id, role} = panel;
-  const s = specs[id] = {...panelFrame(panel, profile), roof: role === 'roof', floor: role === 'floor'};
+  if (role === 'blade') { specs[id] = panelFrame(panel, profile); continue; }
+  if (panel.turret) {
+   // One frame per turret; the piece is faced and revealed using the first.
+   turretFrames[id] = turrets(style)[panel.turret].map(part => {
+    const [width, height] = part.size;
+    const dims = panel.turret === 'walls' ? {radius: width / 2, wall: height} : {eave: width / 2, rise: height, wall: 0};
+    if (panel.turret === 'walls') Object.assign(dims, {eave: width / 2, rise: height});
+    const matrix = new THREE.Matrix4().compose(new THREE.Vector3(...part.at),
+     new THREE.Quaternion().setFromEuler(new THREE.Euler(...(part.tilt ?? [0, 0, 0]).map(THREE.MathUtils.degToRad))),
+     new THREE.Vector3(1, 1, 1));
+    return {...curvedFrame(panel, profile, dims, matrix), part};
+   });
+   specs[id] = {...turretFrames[id][0], roof: false, floor: false};
+   continue;
+  }
+  const s = specs[id] = {...panelFrame(panel, profile), roof: role === 'roof' || role === 'cone', floor: role === 'floor'};
   const {paper, surfacePoint} = s;
+  const curved = role === 'wrap' || role === 'cone';
 
   // The mesh and its UVs use the same physical outline as the SVG. Only
   // stored decoration anchors pass through the legacy eave projection.
+  let geometry;
+  if (curved) geometry = curvedGeometry(panel, s);
+  else {
   const shape = new THREE.Shape(paper.outline.map(([x, y]) => new THREE.Vector2(x / paper.width, 1 - y / paper.height)));
-  const geometry = new THREE.ShapeGeometry(shape);
+  geometry = new THREE.ShapeGeometry(shape);
   const pos = geometry.attributes.position;
   for (let i = 0; i < pos.count; i++) {
    const point = surfacePoint(pos.getX(i), 1 - pos.getY(i));
    pos.setXYZ(i, point.x, point.y, point.z);
   }
   geometry.computeVertexNormals();
+  }
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = 512;
-  bakePanel(id, paper, canvas);
+  bakePanel(id, paper, canvas, panel.color);
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
   const m=new THREE.Mesh(geometry,new THREE.MeshStandardMaterial({map:texture,bumpMap:cookieBump,bumpScale:.018,side:THREE.DoubleSide,roughness:1}));(s.roof?roof:shell).add(m);
@@ -305,7 +568,7 @@ export function createView(host,report,onPanel){
    s.windows.light(night);
   }
   if (panel.chimney) weather.mount(m, peak, rise);
-  if (s.roof) {
+  if (role === 'roof') {
    // The two sloping ends and the eave lift with this half of the roof.
    if (!windmill) for (const x of [0, 1]) pipe(roof, id, s.point(x, 0), s.point(x, 1));
    pipe(roof, id, s.point(0, 1), s.point(1, 1));
@@ -336,7 +599,9 @@ export function createView(host,report,onPanel){
    const sail = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({map:texture, roughness:1}));
    sail.position.set(0, 3.9, 2.26);
    sail.rotation.z = Math.PI / 4 + blade * Math.PI / 2;
+   // It flies in with the front wall, but tapping it opens the blade.
    sail.userData.panel = 'front';
+   sail.userData.pick = 'blade';
    sail.userData.startAngle = sail.rotation.z;
    sails.push(sail);
    shell.add(sail);
@@ -348,6 +613,31 @@ export function createView(host,report,onPanel){
   const texture = new THREE.CanvasTexture(canvas); texture.colorSpace = THREE.SRGBColorSpace;
   const hub = new THREE.Mesh(new THREE.CylinderGeometry(.28,.28,.18,32), new THREE.MeshStandardMaterial({map:texture,roughness:1}));
   hub.rotation.x = Math.PI/2; hub.position.set(0,3.9,2.46); hub.userData.panel = 'front'; shell.add(hub);
+ }
+ buildExtras(wall);
+ for (const part of furnishings) part.visible = !model.round;
+ if (model.id === 'mushroom-7') {
+  const {radius, wall: top, eave} = mushroom;
+  const ring = (size, thick, height) => {
+   const mesh = new THREE.Mesh(new THREE.TorusGeometry(size, thick, 10, 64).rotateX(Math.PI / 2), cream);
+   mesh.position.y = height;
+   return mesh;
+  };
+  const rim = ring(eave, .09, top), base = ring(radius + .03, .07, .05);
+  // The pale underside of the cap, seen from below.
+  const gills = new THREE.Mesh(new THREE.CircleGeometry(eave, 64).rotateX(Math.PI / 2), cream);
+  gills.position.y = top;
+  rim.userData.panel = gills.userData.panel = 'cap'; base.userData.panel = 'stem';
+  roof.add(rim, gills); shell.add(base);
+ } else if (model.round) {
+  // A rim where the roof meets the wall, a cherry on the tip, and a floor.
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(tower.radius + .03, .07, 10, 64).rotateX(Math.PI / 2), cream);
+  rim.position.y = tower.wall;
+  const base = rim.clone(); base.geometry = rim.geometry.clone(); base.position.y = .05;
+  rim.userData.panel = 'tower-roof'; base.userData.panel = 'tower-wall';
+  roof.add(rim); shell.add(base);
+  const knob = new THREE.Mesh(new THREE.SphereGeometry(.16, 20, 14), cream);
+  knob.position.y = tower.wall + tower.rise + .08; knob.userData.panel = 'tower-roof'; roof.add(knob);
  }
  // The original gabled shell has icing specific to its ridge and corners.
  if (!model.panels) {
@@ -423,19 +713,27 @@ export function createView(host,report,onPanel){
   invalidate();
  }
  function update(design){
-  for(const old of [...decorations.children]){decorations.remove(old);old.traverse(child=>{if(child.geometry!==dome){child.geometry?.dispose();child.material?.dispose();}});}
+  for(const old of [...decorations.children, ...bladeCandy]){old.removeFromParent();old.traverse(child=>{if(child.geometry!==dome){child.geometry?.dispose();child.material?.dispose();}});}
   const revealRank=new Map(decorationRevealOrder(design,activePanels).map((entry,index)=>[entry.item,index]));
   for(const p of activePanels){
    const s = specs[p.id];
    s.windows?.update(design[p.id]);
-   for(const item of design[p.id]){
+   const blades = p.role === 'blade' ? sails : [null];
+   const faces = turretFrames[p.id] ?? [s];
+   for(const item of design[p.id]) for(const face of faces) for(const blade of blades){
     // Decoration visibility follows its panel when the roof is lifted.
     let mesh;
     const size = decorationScale(item);
     const parts = item.tool === 'icing' || item.tool === 'chocolate' ? []
      : candyParts(item.tool, item.color, item.rotation);
     if(item.tool==='icing'){
-     const points=item.points.map(([x,y])=>s.point(x/p.w,y/p.h,.035*size));
+     // A straight line between two far points would cut through a curved wall.
+     const line = !face.orientAt ? item.points : item.points.flatMap(([x, y], n) => {
+      if (!n) return [[x, y]];
+      const [ax, ay] = item.points[n - 1], steps = Math.max(1, Math.ceil(Math.hypot(x - ax, y - ay) / 12));
+      return Array.from({length: steps}, (_, k) => [ax + (x - ax) * (k + 1) / steps, ay + (y - ay) * (k + 1) / steps]);
+     });
+     const points=line.map(([x,y])=>face.point(x/p.w,y/p.h,.035*size));
      const radius = .035*size;
      if (points.length === 1 || points.every(point => point.equals(points[0]))) {
       mesh = new THREE.Mesh(new THREE.SphereGeometry(radius,12,10), frosting(item.color));
@@ -448,19 +746,19 @@ export function createView(host,report,onPanel){
     }else if(item.tool==='chocolate'){
      const profile=[[0,-.15],[.12,-.15],[.16,-.10],[.145,-.04],[.10,.03],[.055,.11],[.018,.18],[0,.21]];
      mesh=new THREE.Mesh(new THREE.LatheGeometry(profile.map(([r,y])=>new THREE.Vector2(r,y)),24),new THREE.MeshStandardMaterial({color:'#603728',roughness:.42}));
-     const [x,y]=item.points[0];mesh.position.copy(s.point(x/p.w,y/p.h,.17*size));
-     mesh.quaternion.copy(s.orientation);
+     const [x,y]=item.points[0];mesh.position.copy(face.point(x/p.w,y/p.h,.17*size));
+     mesh.quaternion.copy(face.orientAt?.(x/p.w,y/p.h) ?? face.orientation);
     }else if(parts.length){
      mesh=new THREE.Group();
-     const [x,y]=item.points[0];mesh.position.copy(s.point(x/p.w,y/p.h,.035*size));
-     mesh.quaternion.copy(s.orientation);
+     const [x,y]=item.points[0];mesh.position.copy(face.point(x/p.w,y/p.h,.035*size));
+     mesh.quaternion.copy(face.orientAt?.(x/p.w,y/p.h) ?? face.orientation);
      parts.forEach((part,i)=>{
       const shape=new THREE.Shape(part.points.map(([x,y])=>new THREE.Vector2(x/100,-y/100)));
       const piece=new THREE.Mesh(new THREE.ExtrudeGeometry(shape,{depth:.045,bevelEnabled:false}),material(part.color));piece.position.z=i*.002;mesh.add(piece);
      });
     }else{
-     const [x,y]=item.points[0];mesh=new THREE.Mesh(item.tool==='mint'?new THREE.CylinderGeometry(.11,.11,.055,20):new THREE.SphereGeometry(.12,14,10),item.tool==='mint'?new THREE.MeshStandardMaterial({map:mintTexture(item.color),roughness:.8}):new THREE.MeshStandardMaterial({map:gumdropTexture(item.color),roughness:.38}));mesh.position.copy(s.point(x/p.w,y/p.h,.08*size));
-     if(item.tool==='mint')mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),s.normal);else mesh.scale.setScalar(1);
+     const [x,y]=item.points[0];mesh=new THREE.Mesh(item.tool==='mint'?new THREE.CylinderGeometry(.11,.11,.055,20):new THREE.SphereGeometry(.12,14,10),item.tool==='mint'?new THREE.MeshStandardMaterial({map:mintTexture(item.color),roughness:.8}):new THREE.MeshStandardMaterial({map:gumdropTexture(item.color),roughness:.38}));mesh.position.copy(face.point(x/p.w,y/p.h,.08*size));
+     if(item.tool==='mint')mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),face.normalAt?.(x/p.w,y/p.h) ?? face.normal);else mesh.scale.setScalar(1);
     }
     if(item.tool!=='icing')mesh.scale.multiplyScalar(size);
     // Test against the house, but do not let an older candy's depth hide new art.
@@ -469,7 +767,14 @@ export function createView(host,report,onPanel){
     mesh.userData.panel=p.id;
     mesh.userData.roof=!!s.roof;
     mesh.userData.revealRank=revealRank.get(item) ?? 0;
-    mesh.visible=!s.roof||!lifted;decorations.add(mesh);
+    mesh.visible=!s.roof||!lifted;
+    if (blade) {
+     // The blade reveals as one piece, so its candy has no flight of its own.
+     mesh.userData.panel = 'front';
+     mesh.userData.pick = p.id;
+     blade.add(mesh);
+     bladeCandy.push(mesh);
+    } else decorations.add(mesh);
    }
   }invalidate();
  }
@@ -529,6 +834,7 @@ export function createView(host,report,onPanel){
  function setRoofLifted(value) {
   lifted = value;
   roof.visible = !lifted;
+  topExtras.visible = !lifted;
   for (const mesh of decorations.children) {
    if (mesh.userData.roof) mesh.visible = !lifted;
   }
@@ -542,7 +848,7 @@ export function createView(host,report,onPanel){
   setRoofLifted(panel.floor);
   yaw = panel.floor ? 0 : Math.atan2(panel.normal.x, panel.normal.z);
   pitch = panel.floor ? 1.54 : panel.roof ? Math.asin(panel.normal.y) : .16;
-  radius = 9.7;
+  radius = 9.7 * far;
   status();
  }
 
@@ -551,7 +857,7 @@ export function createView(host,report,onPanel){
   setRoofLifted(false);
   yaw = windmill ? (setting === 'dutch' ? -.35 : .35) : .65;
   pitch = .27;
-  radius = 9.7;
+  radius = 9.7 * far;
   status();
  }
  // The modal owns the controls while these transforms are active. Snapshot
@@ -601,7 +907,7 @@ export function createView(host,report,onPanel){
   const floorId = activePanels.find(panel => panel.role === 'floor')?.id ?? activePanels[0].id;
   const decorationRoots=[...decorations.children].sort((a,b)=>(a.userData.revealRank||0)-(b.userData.revealRank||0));
   show = {
-   clouds: activePanels.map(({id}) => ({
+   clouds: activePanels.filter(panel => panel.role !== 'blade').map(({id}) => ({
     id, anchors: [.08,.35,.65,.92].map(u => specs[id].point(u, 1, .07))
    })),
    pieces: roots.map(mesh => ({
@@ -630,7 +936,7 @@ export function createView(host,report,onPanel){
   drawSugar(t);
   // Frame the exploded house first, then ease toward the finished cottage.
   const framed = show.framing;
-  const distance = framed ? framed.radius : (15.8 - 6.25*travel) * (setting === 'dutch' ? 1.13 : 1) * Math.max(1, 1.24 / camera.aspect);
+  const distance = framed ? framed.radius : (15.8 - 6.25*travel) * far * (setting === 'dutch' ? 1.13 : 1) * Math.max(1, 1.24 / camera.aspect);
   const focus = 3.1 - 1.32*travel + headroom;
   const tilt = framed ? framed.pitch : .46 - .19*travel;
   const angle = framed ? framed.yaw : (windmill ? (setting === 'dutch' ? -.35 : .35) : .65);
@@ -675,8 +981,8 @@ export function createView(host,report,onPanel){
    invalidate();
    return;
   }
-  if(name==='outside'){mode='outside';}else if(name==='inside'){mode='inside';position={x:1.25,z:1.35};insideYaw=.5;insidePitch=0;}else if(name==='roof'){setRoofLifted(!lifted);}
-  else if(name==='zoom-in')radius=Math.max(5.3,radius-.7);else if(name==='zoom-out')radius=Math.min(16,radius+.7);
+  if(name==='outside'){mode='outside';}else if(name==='inside'){if(furnishings.some(part=>!part.visible))return;mode='inside';position={x:1.25,z:1.35};insideYaw=.5;insidePitch=0;}else if(name==='roof'){setRoofLifted(!lifted);}
+  else if(name==='zoom-in')radius=Math.max(5.3,radius-.7);else if(name==='zoom-out')radius=Math.min(16*far,radius+.7);
   else if(name==='turn-left'){if(mode==='inside')insideYaw+=.18;else yaw-=.18;}else if(name==='turn-right'){if(mode==='inside')insideYaw-=.18;else yaw+=.18;}
   else if (name === 'forward' || name === 'backward') {
    if (mode === 'inside') {
@@ -703,7 +1009,7 @@ export function createView(host,report,onPanel){
   for (const {object} of picker.intersectObject(house, true)) {
    let node = object, id;
    while (node && node.visible) {
-    id ??= node.userData.panel;
+    id ??= node.userData.pick ?? node.userData.panel;
     node = node.parent;
    }
    if (node) continue;
@@ -768,5 +1074,5 @@ export function createView(host,report,onPanel){
  }).observe(host);
  document.addEventListener('visibilitychange', visibilityChanged);
  status();
- return {beginShow,skipShow,endShow,setNight,setRoom,setScenery,setSnow,home,setModel,update,action,facePanel,capture,drawSceneryPreviews};
+ return {setStyle,beginShow,skipShow,endShow,setNight,setRoom,setScenery,setSnow,home,setModel,update,action,facePanel,capture,drawSceneryPreviews};
 }
