@@ -1,4 +1,4 @@
-import {panels, contains} from './model.js';
+import {panels, contains, canRotateStamp} from './model.js';
 import {tools} from './tools.js';
 
 const toolIds = new Set(tools.map(tool => tool.id));
@@ -18,6 +18,7 @@ function validDecoration(panel, item) {
     Array.isArray(item.points) && item.points.length > 0 &&
     item.points.every(point => validPoint(panel, point)) &&
     (item.size === undefined || (Number.isFinite(item.size) && item.size >= 0.5 && item.size <= 2)) &&
+    (item.rotation === undefined || (canRotateStamp(item.tool) && Number.isInteger(item.rotation) && item.rotation >= 0 && item.rotation < 360)) &&
     (item.layer === undefined || (Number.isSafeInteger(item.layer) && item.layer >= 1));
 }
 
@@ -26,8 +27,8 @@ function validDecoration(panel, item) {
  * This checks existing saves. A future file importer also needs resource limits.
  * @returns {import('./model.js').Design}
  */
-export function validateDesign(design) {
-  for (const panel of panels) {
+export function validateDesign(design, panelList = panels) {
+  for (const panel of panelList) {
     const items = design?.[panel.id];
     if (!Array.isArray(items)) throw new Error('Invalid saved panel.');
     for (const item of items) {

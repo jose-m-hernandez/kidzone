@@ -5,7 +5,7 @@ import {windowLayer} from './windows.js';
 import {createScenery} from './scenery.js';
 import {candyParts} from './candy.js';
 import * as THREE from './vendor/three.module.js';
-import {panelLayout,panels,models,moveInside,decorationScale,validRoom} from './model.js';
+import {panelLayout,panelPose,kitPanels,getKit,models,moveInside,decorationScale,validRoom} from './model.js';
 // The tube is open at both ends. Match each hemisphere to its end ring
 // so the piping has a smooth finish even when viewed along the stroke.
 const dome = new THREE.SphereGeometry(1, 12, 5, 0, Math.PI*2, 0, Math.PI/2);
@@ -51,6 +51,22 @@ export function cornerIcing(x, z, wall, rise) {
  }
  geometry.computeVertexNormals();
  return geometry;
+}
+
+export function panelFrame(panel, profile) {
+ const paper = panelLayout(panel, profile);
+ const pose = panelPose(panel, profile);
+ const origin = new THREE.Vector3(...pose.origin);
+ const across = new THREE.Vector3(...pose.across);
+ const down = new THREE.Vector3(...pose.down);
+ const normal = down.clone().cross(across).normalize();
+ const orientation = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(
+  across.clone().normalize(), down.clone().normalize().negate(), normal
+ ));
+ const surfacePoint = (x, y, offset = 0) =>
+  origin.clone().addScaledVector(across, x).addScaledVector(down, y).addScaledVector(normal, offset);
+ const point = (x, y, offset = 0) => surfacePoint(x, paper.project(y * panel.h) / paper.height, offset);
+ return {paper, normal, orientation, surfacePoint, point};
 }
 
 export function createView(host,report,onPanel){
@@ -136,7 +152,7 @@ export function createView(host,report,onPanel){
  }
  const cookieBump = new THREE.CanvasTexture(crumbCanvas);
 
- function bakePanel(id, outline, canvas) {
+ function bakePanel(id, paper, canvas) {
   const ctx = canvas.getContext('2d');
   const warmth = ctx.createRadialGradient(235, 200, 10, 256, 256, 360);
   warmth.addColorStop(0, id === 'floor' ? '#dfb783' : '#d89651');
@@ -149,7 +165,7 @@ export function createView(host,report,onPanel){
   ctx.restore();
   // Trace the real outline so the toasted rim follows the sloped gables.
   ctx.beginPath();
-  for (const [x, y] of outline) ctx.lineTo(x*512, y*512);
+  for (const [x, y] of paper.outline) ctx.lineTo(x * 512 / paper.width, y * 512 / paper.height);
   ctx.closePath();
   ctx.strokeStyle = '#71300e55';
   ctx.lineJoin = 'round';
@@ -157,8 +173,34 @@ export function createView(host,report,onPanel){
    ctx.lineWidth = width;
    ctx.stroke();
   }
-   if(id==='front'||id==='back'){ctx.fillStyle='#77472f';ctx.fillRect(205,512-180,102,180);ctx.strokeStyle='#fff1d3';ctx.lineWidth=9;ctx.strokeRect(205,512-180,102,185);ctx.fillStyle='#edbd59';ctx.beginPath();ctx.arc(282,433,7,0,7);ctx.fill();}
-   if(id==='left'||id==='right'){ctx.fillStyle='#a8c7ba';ctx.fillRect(180,120,152,170);ctx.strokeStyle='#fff1d3';ctx.lineWidth=12;ctx.strokeRect(180,120,152,170);ctx.beginPath();ctx.moveTo(256,120);ctx.lineTo(256,290);ctx.moveTo(180,205);ctx.lineTo(332,205);ctx.stroke();}
+  ctx.setTransform(512 / paper.width, 0, 0, 512 / paper.height, 0, 0);
+  if (paper.door) {
+   const {x, y, width, height, trim, knobX, knobY, knobRadius} = paper.door;
+   ctx.fillStyle = '#77472f';
+   ctx.fillRect(x, y, width, height);
+   ctx.strokeStyle = '#fff3d5';
+   ctx.lineWidth = trim;
+   ctx.strokeRect(x, y, width, height);
+   ctx.fillStyle = '#edbd59';
+   ctx.beginPath();
+   ctx.arc(knobX, knobY, knobRadius, 0, Math.PI * 2);
+   ctx.fill();
+  }
+  if (paper.window) {
+   const {x, y, width, height, trim} = paper.window;
+   const centerX = x + width / 2, centerY = y + height / 2;
+   ctx.fillStyle = '#a8c7ba';
+   ctx.fillRect(x, y, width, height);
+   ctx.strokeStyle = '#fff3d5';
+   ctx.lineWidth = trim;
+   ctx.strokeRect(x, y, width, height);
+   ctx.beginPath();
+   ctx.moveTo(centerX, y);
+   ctx.lineTo(centerX, y + height);
+   ctx.moveTo(x, centerY);
+   ctx.lineTo(x + width, centerY);
+   ctx.stroke();
+  }
  }
 
  function pipe(parent, id, start, end) {
@@ -196,8 +238,11 @@ export function createView(host,report,onPanel){
   for (const surface of Object.values(specs)) surface.windows?.light(night);
   invalidate();
  }
+ let activePanels;
  function setModel(profile) {
- const {wall, rise} = models.find(model => model.id === profile);
+ const model = getKit(profile);
+ const {wall, rise} = model;
+ activePanels = kitPanels(profile);
  const peak = wall + rise;
  headroom = Math.max(0, peak - 3.9) * .55;
  for (const surface of Object.values(specs ?? {})) surface.windows?.dispose();
@@ -213,58 +258,48 @@ export function createView(host,report,onPanel){
   }
   group.clear();
  }
- specs={
- front:{tl:[-2,peak,2],u:[4,0,0],v:[0,-peak,0],g:true},
- back:{tl:[2,peak,-2],u:[-4,0,0],v:[0,-peak,0],g:true},
- left:{tl:[-2,wall,-2],u:[0,0,4],v:[0,-wall,0]},
- right:{tl:[2,wall,2],u:[0,0,-4],v:[0,-wall,0]},
- 'roof-left':{tl:[0,peak,-2.2],u:[0,0,4.4],v:[-2.2,-rise*1.1,0],roof:true},
- 'roof-right':{tl:[0,peak,2.2],u:[0,0,-4.4],v:[2.2,-rise*1.1,0],roof:true},
- floor:{tl:[-2,.015,-2],u:[4,0,0],v:[0,0,4]}
- };
- for(const [id,s] of Object.entries(specs)){
-  s.normal=vec(s.v).cross(vec(s.u)).normalize();s.point=(x,y,offset=0)=>vec(s.tl).addScaledVector(vec(s.u),x).addScaledVector(vec(s.v),y).addScaledVector(s.normal,offset);
-  // Keep the door and every decoration attached as the eaves move.
-  // The triangle and rectangle have separate vertical scales.
-  if (s.g) {
-   const panel = panels.find(p => p.id === id);
-   const paper = panelLayout(panel, profile);
-   s.point = (x, y, offset = 0) => {
-    const height = peak - paper.project(y * panel.h) / 100;
-    return vec(s.tl).addScaledVector(vec(s.u), x).setY(height).addScaledVector(s.normal, offset);
-   };
+ specs = Object.create(null);
+ for (const panel of activePanels) {
+  const {id, role} = panel;
+  const s = specs[id] = {...panelFrame(panel, profile), roof: role === 'roof', floor: role === 'floor'};
+  const {paper, surfacePoint} = s;
+
+  // The mesh and its UVs use the same physical outline as the SVG. Only
+  // stored decoration anchors pass through the legacy eave projection.
+  const shape = new THREE.Shape(paper.outline.map(([x, y]) => new THREE.Vector2(x / paper.width, 1 - y / paper.height)));
+  const geometry = new THREE.ShapeGeometry(shape);
+  const pos = geometry.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+   const point = surfacePoint(pos.getX(i), 1 - pos.getY(i));
+   pos.setXYZ(i, point.x, point.y, point.z);
   }
-  const outline=s.g?[[0,1],[1,1],[1,120/380],[.5,0],[0,120/380]]:[[0,1],[1,1],[1,0],[0,0]];
-  const shape=new THREE.Shape(outline.map(([x,y])=>new THREE.Vector2(x,1-y)));const geometry=new THREE.ShapeGeometry(shape);
-  // Three.js triangulation can cross the eave. Split explicitly there.
-  if (s.g) {
-   const vertices = outline.map(([x,y]) => [x,1-y,0]);
-   geometry.setAttribute('position', new THREE.Float32BufferAttribute(vertices.flat(),3));
-   geometry.setAttribute('uv', new THREE.Float32BufferAttribute(outline.flat(),2));
-   geometry.setIndex([0,1,2,0,2,4,4,2,3]);
-  }
-  const pos=geometry.attributes.position;const uv=geometry.attributes.uv;
-  for(let i=0;i<pos.count;i++){let x=pos.getX(i),y=pos.getY(i);const p=s.point(x,1-y);pos.setXYZ(i,p.x,p.y,p.z);uv.setXY(i,x,y);}geometry.computeVertexNormals();
-  const canvas=document.createElement('canvas');canvas.width=512;canvas.height=512;bakePanel(id, outline, canvas);const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;
+  geometry.computeVertexNormals();
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 512;
+  bakePanel(id, paper, canvas);
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
   const m=new THREE.Mesh(geometry,new THREE.MeshStandardMaterial({map:texture,bumpMap:cookieBump,bumpScale:.018,side:THREE.DoubleSide,roughness:1}));(s.roof?roof:shell).add(m);
   m.userData.panel = id;
-  if (!s.roof && id !== 'floor') {
-   s.windows = windowLayer(m, panels.find(panel => panel.id === id), profile);
+  if (!s.roof && !s.floor) {
+   s.windows = windowLayer(m, paper);
    s.windows.light(night);
   }
-  if (id === 'roof-right') weather.mount(m, peak, rise);
+  if (panel.chimney) weather.mount(m, peak, rise);
   if (s.roof) {
    // The two sloping ends and the eave lift with this half of the roof.
    for (const x of [0, 1]) pipe(roof, id, s.point(x, 0), s.point(x, 1));
    pipe(roof, id, s.point(0, 1), s.point(1, 1));
   }
  }
- // Icing along the eaves and ridge makes the undecorated kit feel welcoming.
- pipe(roof, 'roof-right', vec([0,peak,-2.2]), vec([0,peak,2.2]));
- for (const x of [-2,2]) for (const z of [-2,2]) {
-  const seam = new THREE.Mesh(cornerIcing(x, z, wall, rise), cream);
-  seam.userData.panel = z > 0 ? 'front' : 'back';
-  shell.add(seam);
+ // The original gabled shell has icing specific to its ridge and corners.
+ if (!model.panels) {
+  pipe(roof, 'roof-right', vec([0,peak,-2.2]), vec([0,peak,2.2]));
+  for (const x of [-2,2]) for (const z of [-2,2]) {
+   const seam = new THREE.Mesh(cornerIcing(x, z, wall, rise), cream);
+   seam.userData.panel = z > 0 ? 'front' : 'back';
+   shell.add(seam);
+  }
  }
  }
  setModel(models[0].id);
@@ -324,15 +359,18 @@ export function createView(host,report,onPanel){
   report({mode, lifted, text});
   invalidate();
  }
- function update(design,panels){
+ function update(design){
   for(const old of [...decorations.children]){decorations.remove(old);old.traverse(child=>{if(child.geometry!==dome){child.geometry?.dispose();child.material?.dispose();}});}
-  const revealRank=new Map(decorationRevealOrder(design,panels).map((entry,index)=>[entry.item,index]));
-  for(const p of panels){
+  const revealRank=new Map(decorationRevealOrder(design,activePanels).map((entry,index)=>[entry.item,index]));
+  for(const p of activePanels){
    const s = specs[p.id];
    s.windows?.update(design[p.id]);
    for(const item of design[p.id]){
     // Decoration visibility follows its panel when the roof is lifted.
-    let mesh;const size=decorationScale(item);
+    let mesh;
+    const size = decorationScale(item);
+    const parts = item.tool === 'icing' || item.tool === 'chocolate' ? []
+     : candyParts(item.tool, item.color, item.rotation);
     if(item.tool==='icing'){
      const points=item.points.map(([x,y])=>s.point(x/p.w,y/p.h,.035*size));
      const radius = .035*size;
@@ -348,12 +386,12 @@ export function createView(host,report,onPanel){
      const profile=[[0,-.15],[.12,-.15],[.16,-.10],[.145,-.04],[.10,.03],[.055,.11],[.018,.18],[0,.21]];
      mesh=new THREE.Mesh(new THREE.LatheGeometry(profile.map(([r,y])=>new THREE.Vector2(r,y)),24),new THREE.MeshStandardMaterial({color:'#603728',roughness:.42}));
      const [x,y]=item.points[0];mesh.position.copy(s.point(x/p.w,y/p.h,.17*size));
-     mesh.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(vec(s.u).normalize(),vec(s.v).normalize().negate(),s.normal));
-    }else if(candyParts(item.tool,item.color).length){
+     mesh.quaternion.copy(s.orientation);
+    }else if(parts.length){
      mesh=new THREE.Group();
      const [x,y]=item.points[0];mesh.position.copy(s.point(x/p.w,y/p.h,.035*size));
-     mesh.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(vec(s.u).normalize(),vec(s.v).normalize().negate(),s.normal));
-     candyParts(item.tool,item.color).forEach((part,i)=>{
+     mesh.quaternion.copy(s.orientation);
+     parts.forEach((part,i)=>{
       const shape=new THREE.Shape(part.points.map(([x,y])=>new THREE.Vector2(x/100,-y/100)));
       const piece=new THREE.Mesh(new THREE.ExtrudeGeometry(shape,{depth:.045,bevelEnabled:false}),material(part.color));piece.position.z=i*.002;mesh.add(piece);
      });
@@ -393,6 +431,38 @@ export function createView(host,report,onPanel){
   }
  }
 
+ // Render the three previews with the live renderer and a separate lens.
+ // Restore the selected landscape and avoid changing the editor camera.
+ function drawSceneryPreviews(previews) {
+  const lens = new THREE.PerspectiveCamera(48, 2, .05, 100);
+  lens.position.set(7, 3.4, 8);
+  lens.lookAt(-4, 1, -6);
+  const size = renderer.getSize(new THREE.Vector2());
+  const ratio = renderer.getPixelRatio();
+  const showHouse = house.visible;
+  const showSnow = weather.snow.visible;
+  house.visible = false;
+  weather.snow.visible = false;
+  try {
+   for (const {id, canvas} of previews) {
+    const context = canvas.getContext('2d');
+    if (!context) continue;
+    scenery.select(id);
+    scenery.frame(lens);
+    renderer.setSize(canvas.width / ratio, canvas.height / ratio, false);
+    renderer.render(scene, lens);
+    context.drawImage(renderer.domElement, 0, 0, canvas.width, canvas.height);
+    canvas.hidden = false;
+   }
+  } finally {
+   renderer.setSize(size.x, size.y, false);
+   scenery.select(setting);
+   house.visible = showHouse;
+   weather.snow.visible = showSnow;
+   invalidate();
+  }
+ }
+
  function setRoofLifted(value) {
   lifted = value;
   roof.visible = !lifted;
@@ -406,9 +476,9 @@ export function createView(host,report,onPanel){
  function facePanel(id) {
   const panel = specs[id];
   mode = 'outside';
-  setRoofLifted(id === 'floor');
-  yaw = id === 'floor' ? 0 : Math.atan2(panel.normal.x, panel.normal.z);
-  pitch = id === 'floor' ? 1.54 : panel.roof ? Math.asin(panel.normal.y) : .16;
+  setRoofLifted(panel.floor);
+  yaw = panel.floor ? 0 : Math.atan2(panel.normal.x, panel.normal.z);
+  pitch = panel.floor ? 1.54 : panel.roof ? Math.asin(panel.normal.y) : .16;
   radius = 9.7;
   status();
  }
@@ -429,10 +499,7 @@ export function createView(host,report,onPanel){
  // to the real eave or base of the selected model, outside the moving mesh.
  const sugarCount = 32;
  const sugarGeometry = new THREE.BufferGeometry();
- const grains = new THREE.BufferAttribute(new Float32Array(panels.length*sugarCount*3), 3);
- const tint = new THREE.BufferAttribute(new Float32Array(panels.length*sugarCount*4), 4);
- sugarGeometry.setAttribute('position', grains);
- sugarGeometry.setAttribute('color', tint);
+ let grains, tint;
  const sugar = new THREE.Points(sugarGeometry, new THREE.PointsMaterial({
   map:puff(true), size:.32, transparent:true, depthWrite:false, vertexColors:true
  }));
@@ -458,15 +525,24 @@ export function createView(host,report,onPanel){
  }
  function beginShow(done) {
   release();
+  const capacity = activePanels.length * sugarCount;
+  if (grains?.count !== capacity) {
+   sugarGeometry.dispose();
+   grains = new THREE.BufferAttribute(new Float32Array(capacity * 3), 3);
+   tint = new THREE.BufferAttribute(new Float32Array(capacity * 4), 4);
+   sugarGeometry.setAttribute('position', grains);
+   sugarGeometry.setAttribute('color', tint);
+  }
   const roots = [...shell.children, ...roof.children, ...decorations.children,
    ...house.children.filter(child => ![shell, roof, decorations].includes(child))];
+  const floorId = activePanels.find(panel => panel.role === 'floor')?.id ?? activePanels[0].id;
   const decorationRoots=[...decorations.children].sort((a,b)=>(a.userData.revealRank||0)-(b.userData.revealRank||0));
   show = {
-   clouds: panels.map(({id}) => ({
+   clouds: activePanels.map(({id}) => ({
     id, anchors: [.08,.35,.65,.92].map(u => specs[id].point(u, 1, .07))
    })),
    pieces: roots.map(mesh => ({
-    mesh, id: mesh.userData.panel ?? 'floor', origin: mesh.position.clone()
+    mesh, id: mesh.userData.panel ?? floorId, origin: mesh.position.clone()
    })),
    decorations: decorationRoots.map((mesh, index) =>
     decorationFlight(mesh, 1700 + 2000 * index / decorationRoots.length)),
@@ -628,5 +704,5 @@ export function createView(host,report,onPanel){
  }).observe(host);
  document.addEventListener('visibilitychange', visibilityChanged);
  status();
- return {beginShow,skipShow,endShow,setNight,setRoom,setScenery,setSnow,home,setModel,update,action,facePanel,capture};
+ return {beginShow,skipShow,endShow,setNight,setRoom,setScenery,setSnow,home,setModel,update,action,facePanel,capture,drawSceneryPreviews};
 }

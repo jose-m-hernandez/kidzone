@@ -1,9 +1,9 @@
-import {addDecoration, createDesign, models} from './model.js';
+import {addDecoration, createDesign, models, getKit, kitPanels} from './model.js';
 
 // Starter art is ordinary editable candy. Every house gets fresh arrays.
 export function starter(kit, decorated) {
-  const design = createDesign();
-  if (!decorated) return design;
+  const design = createDesign(kitPanels(kit));
+  if (!decorated || getKit(kit).panels) return design;
   const accent = ['#ce5262', '#669ebc', '#35957e'][models.findIndex(m => m.id === kit)];
   const stamp = (id, tool, x, y) =>
     addDecoration(design, id, {tool, color: accent, points: [[x, y]], size: 1.5});

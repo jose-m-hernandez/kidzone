@@ -36,3 +36,31 @@ test('room palettes require exactly quilt and rug hex colors',()=>{
  assert.ok(validRoom(defaultRoom));assert.ok(validRoom({quilt:'#ce5262',rug:'#65a596'}));
  assert.equal(validRoom(null),false);assert.equal(validRoom({quilt:'red',rug:'#65a596'}),false);assert.equal(validRoom({quilt:'#123456',rug:'#65a596',extra:true}),false);
 });
+
+test('built-in doors keep their proportions and fit every gable, including the A-frame', () => {
+  for (const {id} of models) {
+    for (const panel of panels.filter(piece => piece.gable)) {
+      const paper = panelLayout(panel, id);
+      const {x, y, width, height, trim} = paper.door;
+      assert.equal(width, 80);
+      assert.equal(height, 134);
+      assert.equal(y + height, paper.height);
+      assert.equal(x + width / 2, paper.width / 2);
+      for (const outerX of [x - trim / 2, x + width + trim / 2]) {
+        assert.ok(contains(panel, outerX, paper.unproject(y - trim / 2)));
+      }
+    }
+  }
+  const cabin = panelLayout(panels[0], 'aframe-7');
+  assert.ok(cabin.door.y < cabin.project(120), 'the door crosses the low eave');
+});
+
+test('the shallow cabin side windows shrink uniformly and stay on the wall', () => {
+  const wall = panels.find(panel => panel.id === 'left');
+  const cottage = panelLayout(wall, 'cottage-7').window;
+  const cabin = panelLayout(wall, 'aframe-7');
+  const {x, y, width, height, trim} = cabin.window;
+  assert.ok(Math.abs(width / height - cottage.width / cottage.height) < 1e-8);
+  assert.ok(y >= trim / 2 && y + height + trim / 2 <= cabin.height);
+  assert.equal(x + width / 2, cabin.width / 2);
+});

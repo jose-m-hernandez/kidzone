@@ -1,9 +1,17 @@
 // Original candy artwork shared by the flat editor and raised 3D decorations.
 const rectangle=(x,y,w,h,color)=>({color,points:[[x,y],[x+w,y],[x+w,y+h],[x,y+h]]});
 const circle=(x,y,r,color)=>({color,points:Array.from({length:32},(_,i)=>{const a=i*Math.PI/16;return [x+Math.cos(a)*r,y+Math.sin(a)*r];})});
-export function candyParts(tool,color){
+export function candyParts(tool, color, rotation = 0) {
+ const parts = baseCandyParts(tool, color);
+ if (!rotation) return parts;
+ const radians = rotation * Math.PI / 180;
+ const cos = Math.cos(radians), sin = Math.sin(radians);
+ const turn = ([x, y]) => [x * cos - y * sin, x * sin + y * cos];
+ return parts.map(part => ({...part, points: part.points.map(turn)}));
+}
+function baseCandyParts(tool,color){
  const cream='#fff3d5';
- if(tool==='candy-cane-flipped')return candyParts('candy-cane',color).map(part=>({...part,points:part.points.map(([x,y])=>[-x,y]).reverse()}));
+ if(tool==='candy-cane-flipped')return baseCandyParts('candy-cane',color).map(part=>({...part,points:part.points.map(([x,y])=>[-x,y]).reverse()}));
  if(tool==='poop')return [
   {color:'#865136',points:[[-17,16],[-22,10],[-21,5],[-15,0],[-15,-4],[-8,-10],[-6,-17],[-2,-23],[2,-16],[8,-12],[10,-5],[16,-1],[16,3],[21,7],[21,12],[16,16]]},
   {color:'#ac7250',points:[[-17,5],[-9,1],[10,0],[16,3],[8,4],[-6,5]]},
@@ -80,6 +88,15 @@ export function candyParts(tool,color){
   {color:'#956044',points:[[1,-22],[-2,-10],[-5,0],[-9,9],[-8,14],[-3,16],[-4,10],[-1,0],[2,-10],[4,-18]]}
  ];
  if(tool==='chocolate-bar')return [rectangle(-15,-20,30,40,'#5b3529'),...[-11,2].flatMap(x=>[-16,-3,10].map(y=>rectangle(x,y,10,10,'#895238')))];
+ if (tool === 'snowflake') {
+  const arm = [[-2, 0], [-2, -8], [-7, -13], [-5, -15], [-2, -12], [-2, -18],
+   [2, -18], [2, -12], [5, -15], [7, -13], [2, -8], [2, 0]];
+  return Array.from({length: 6}, (_, i) => {
+   const angle = i * Math.PI / 3, cos = Math.cos(angle), sin = Math.sin(angle);
+   return {color: i % 2 ? '#eefaff' : '#c1eafa',
+    points: arm.map(([x, y]) => [x * cos - y * sin, x * sin + y * cos])};
+  });
+ }
  if(tool==='star')return [{color:'#d9f2ff',points:Array.from({length:10},(_,i)=>{const a=-Math.PI/2+i*Math.PI/5,r=i%2?7:17;return [Math.cos(a)*r,Math.sin(a)*r];})}];
  return [];
 }

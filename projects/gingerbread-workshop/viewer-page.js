@@ -1,5 +1,5 @@
 // This is the entire HTML document in the ZIP. No live editor DOM is copied.
-export const viewerPage = `<!doctype html>
+export const viewerPage = (data, script, licenses) => `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -43,6 +43,10 @@ small { display: block; margin-top: 16px }
 </nav>
 <small>Drag to turn the view or use the arrow keys.</small>
 </main>
-<script src="./viewer.js"></script>
+<!--
+${licenses.join('\n\n')}
+-->
+<script type="application/json" id="viewer-data">${data}</script>
+<script>${script}</script>
 </body>
 </html>`;
