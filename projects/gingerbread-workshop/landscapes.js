@@ -152,6 +152,7 @@ export function landscape(kind) {
   const mound = new THREE.SphereGeometry(1, 32, 16);
   const ball = new THREE.SphereGeometry(1, 16, 10);
   const cylinder = new THREE.CylinderGeometry(1, 1, 1, 24);
+  const box = new THREE.BoxGeometry(1,1,1);
   const pose = new THREE.Object3D();
   function place(shape, color, x, y, z, w, h, d, yaw = 0, tilt = 0) {
     pose.position.set(x, y, z);
@@ -190,7 +191,78 @@ export function landscape(kind) {
     group.add(mesh);
   }
 
-  if (beach) {
+  if (kind === 'dutch') {
+    // A continuous ribbon follows the valley instead of overlapping straight
+    // tiles. Keep its banks clear of the house and anchor the bridge bend.
+    const canalX=z=>-4.4+.85*Math.sin((z-2.7)*.32)
+      -5.5*THREE.MathUtils.smoothstep(Math.abs(z),5,14)*(.55+.45*Math.sin(z*.38));
+    function ribbon(left,right,y,color) {
+      const points=[],indices=[];
+      for(let i=0;i<=240;i++) {
+        const z=-48+i*.4,x=canalX(z);
+        points.push(x+left,y,z,x+right,y,z);
+        if(i<240) {const n=i*2;indices.push(n,n+2,n+1,n+1,n+2,n+3);}
+      }
+      const geometry=new THREE.BufferGeometry();
+      geometry.setAttribute('position',new THREE.Float32BufferAttribute(points,3));
+      geometry.setIndex(indices);geometry.computeVertexNormals();
+      part(root,geometry,color,0,0,0,1,1,1);
+    }
+    ribbon(-.9,.9,.029,'#63b9c8');
+    ribbon(-1.15,-.9,.045,'#ddc2a0');
+    ribbon(.9,1.15,.045,'#ddc2a0');
+    for (let i=0;i<140;i++) {
+      const z=-40+i*.57;
+      place(ball,'#c6edf0',canalX(z)-.65+(i*.37)%1.3,.034,z,.15,.012,.026);
+    }
+    // A small arched wooden footbridge crosses the canal beside the house.
+    const bridgeZ=2.7;
+    const arch=x=>.16+.34*Math.sin((x+5.7)/2.6*Math.PI);
+    for (let i=0;i<13;i++) {
+      const x=-5.6+i*.2;
+      place(box,'#b87d51',x,arch(x),bridgeZ,.19,.1,1.35);
+    }
+    for (const z of [bridgeZ-.66,bridgeZ+.66]) {
+      for (const x of [-5.6,-5,-4.4,-3.8,-3.2]) place(cylinder,'#f7e7ca',x,arch(x)+.32,z,.035,.68,.035);
+      const points=Array.from({length:21},(_,i)=>{const x=-5.6+i*.12;return new THREE.Vector3(x,arch(x)+.64,z);});
+      const rail=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points),24,.035,6,false);
+      part(root,rail,'#f7e7ca',0,0,0,1,1,1);
+    }
+    // Rows of red, pink, yellow and purple cupped tulips, with pointed petals.
+    const tulips=['#e95265','#ffd45a','#ed88ae','#a879ca'];
+    function tulip(x,z,color,i) {
+      const h=.38+(i%3)*.045;
+      place(cylinder,'#398052',x,h/2,z,.024,h,.024);
+      place(ball,'#4d9957',x-.075,h*.45,z,.04,.18,.055,0,-.42);
+      place(ball,'#4d9957',x+.075,h*.55,z,.04,.18,.055,0,.42);
+      place(ball,color,x,h+.06,z,.11,.12,.11);
+      for(let petal=0;petal<3;petal++) {
+        const a=petal*Math.PI*2/3;
+        place(ball,color,x+.065*Math.cos(a),h+.13,z+.065*Math.sin(a),.055,.12,.055);
+      }
+    }
+    for (let row=0;row<6;row++) for(let col=0;col<13;col++) {
+      const z=-4.8+col*.62;
+      tulip(3.1+row*.45,z,tulips[row%4],col);
+      tulip(-6.1-row*.45,z,tulips[(row+1)%4],col);
+    }
+    // Rounded foothills flank the winding valley, leaving the water visible.
+    for(let i=0;i<8;i++) {
+      const z=-10-i*3.2;
+      for(const side of [-1,1]) place(mound, i%2?'#9bc273':'#b9d68a',
+        canalX(z)+side*6.5,-.4,z,4.8,1.8+i*.12,4.5);
+    }
+    // Distant mountain silhouettes and cream-colored summits frame the fields.
+    const mountain=new THREE.ConeGeometry(1,1,7);
+    for(let i=0;i<14;i++) {
+      const a=i*Math.PI*2/14, r=29+(i%3)*2;
+      const x=r*Math.sin(a),z=r*Math.cos(a),h=7+(i%4)*1.7;
+      place(mountain,['#779b91','#8aa99c','#77949b'][i%3],x,h/2-.4,z,6,h,5,i*.7);
+      place(mountain,'#ecedcf',x,h*.88-.4,z,1.44,h*.24,1.2,i*.7);
+    }
+    // Low stepping biscuits lead from the door toward the bridge approach.
+    for(let i=0;i<8;i++) place(ball,'#e1bd87',-.35-i*.37,0,2.7,.23,.045,.18);
+  } else if (beach) {
     // A shallow sandbar, a breaking wave and a turquoise sea.
     place(cylinder, '#1fa9b5', 0,-.76,0, 56,1,56);
     place(cylinder, '#61d3c7', 0,-.32,0, 8,.2,8);

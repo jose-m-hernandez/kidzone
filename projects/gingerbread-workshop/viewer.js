@@ -7,8 +7,11 @@ export function mount({kit, design, room}, settings) {
   const $ = id => document.getElementById(id);
   const name = models.find(model => model.id === kit).name;
   document.title = $('title').textContent = name;
-  const view = createView($('scene'), ({mode, lifted, text}) => {
+  const view = createView($('scene'), ({mode, lifted, text, windmill, bladesTurning}) => {
     $('status').textContent = text;
+    $('windmill-blades').hidden = !windmill;
+    $('windmill-blades').textContent = bladesTurning ? 'Pause blades' : 'Turn blades';
+    $('windmill-blades').disabled = mode === 'inside' || matchMedia('(prefers-reduced-motion: reduce)').matches;
     $('roof').textContent = lifted ? 'Put roof back' : 'Lift roof';
     $('inside').textContent = mode === 'inside' ? 'Go outside' : 'Step inside';
     $('inside').onclick = () => view.action(mode === 'inside' ? 'outside' : 'inside');
@@ -22,6 +25,7 @@ export function mount({kit, design, room}, settings) {
   view.setNight(settings.night);
   view.setSnow(settings.snow);
   view.update(design);
+  view.home();
   for (const button of document.querySelectorAll('[data-action]')) {
     button.onclick = () => view.action(button.id);
   }

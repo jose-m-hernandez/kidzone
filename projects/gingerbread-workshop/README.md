@@ -148,10 +148,30 @@ the preview and postcard, and does not change the saved house.
 pieces. Skip to the end, or return to the same view at any time. With
 reduced motion enabled, the finished house appears immediately.
 
-The **New house** chooser offers Peppermint Cottage, Starry Cabin, and Maple Lodge. Each can start blank or with editable icing and candy. Step inside or lift the roof to change the quilt and rug colors.
+The **New house** chooser offers Peppermint Cottage, Starry Cabin, Maple Lodge, and Sugar Windmill. Each can start blank or with editable icing and candy. Step inside or lift the roof to change the quilt and rug colors.
 
 Use the Quilt and Rug selectors to match the room colors. Choices remain temporary in the camera view, but are included with browser copies and portable house files.
 
 ## Link preview
 
 `preview.jpg` is an original 1200 × 630 render of the decorated Peppermint Cottage starter in Snowy Woods, captured at the end of assembly with the workshop renderer. It uses the project license in [KIDZONE-LICENSE.txt](KIDZONE-LICENSE.txt). The static image contains no saved artwork or greeting.
+
+## Sugar Windmill
+
+New house includes Sugar Windmill: a tall Dutch-style seven-piece cookie mill with stepped
+gables, shuttered windows, four broad turning cookie blades, vanilla lattice
+piping, and a peppermint hub. Pause blades stops the sails. They pause when
+hidden or inside, stay still for reduced motion, and freeze for postcard framing.
+The blades are trim; decorate the seven house pieces as
+usual. They follow the front wall during assembly and travel in the offline
+viewer. All windmill artwork is original code-authored MIT artwork.
+
+## Tulip Canal
+
+The Dutch setting has rows of red, pink, yellow and purple tulips, a still blue
+canal winding through rolling hills, biscuit banks and a small arched footbridge.
+Distant mountains with cream-colored summits frame the tulip fields. New Sugar Windmills start
+here; other houses can choose it too. Existing saved settings remain unchanged.
+The setting saves with the house and travels in postcards, editable JSON and
+the offline viewer, including Night lighting. All canal, bridge and tulip art
+is original procedural MIT artwork, with no new external assets or requests.

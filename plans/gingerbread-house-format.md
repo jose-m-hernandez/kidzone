@@ -48,7 +48,7 @@ and collision. Custom polygon outlines or a change to how decoration points
 are encoded would need a separate format decision.
 
 The portable v1 file accepts an optional `environment` object with `scenery`
-(`woods`, `beach`, or `meadow`), `night` and `snow` booleans. The browser library
+(`woods`, `beach`, `meadow`, or `dutch`), `night` and `snow` booleans. The browser library
 stores the same preferences alongside each house. Older files can omit them
 and open in Snowy Woods, during the day, with snow enabled. The environment
 can change independently of the kit. Greetings and photo framing stay in the
@@ -111,4 +111,4 @@ The [file reader](../projects/gingerbread-workshop/house-file.js) accepts one JS
 
 A file can contain up to 1 MiB, 500 decorations and 30,000 points in total. Stamps have exactly one point. Layers stop at 10,000,000. Unknown fields and invalid coordinates fail before preview. Opening a file requires confirmation and leaves the browser library untouched.
 
-The kit can also be `aframe-7` or `lodge-7`. They share panel coordinates with `cottage-7`. Library entries without a kit open as Cottage. Mirroring is an editor setting. Files contain both actual decorations.
+The kit can also be `aframe-7`, `lodge-7` or `windmill-7`. They share panel coordinates with `cottage-7`. Library entries without a kit open as Cottage. Mirroring is an editor setting. Files contain both actual decorations.

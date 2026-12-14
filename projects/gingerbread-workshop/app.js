@@ -274,13 +274,22 @@ function render(){
  hidePreview();
  $('decoration-size-value').textContent=`${Math.round(decorationSize*100)}%`;
  const p = selected;
- const {path, width: panelWidth, height, project, projectX, door, window: sideWindow} = layout;
+ const {path, width: panelWidth, height, project, projectX, door, window: sideWindow, facadeWindows} = layout;
  $('clip-shape').setAttribute('d', path);
  $('editor').setAttribute('viewBox', `-20 -20 ${panelWidth+40} ${height+40}`);
  $('art').replaceChildren(
    element('path',{d:path,fill:'url(#baked)',stroke:'#824020','stroke-width':12,'stroke-opacity':.45}),
    element('path',{d:path,fill:'url(#crumbs)',stroke:'#743718','stroke-width':3})
  );
+ for (const {x,y,width,height} of facadeWindows) {
+   $('art').append(
+    element('rect',{x:x-18,y,width:14,height,fill:'#a83e43'}),
+    element('rect',{x:x+width+4,y,width:14,height,fill:'#a83e43'}),
+    element('rect',{x,y,width,height,fill:'#688f96',stroke:'#fff3d5','stroke-width':7}),
+    element('path',{d:`M${x+width/2} ${y}v${height}M${x} ${y+height/2}h${width}`,stroke:'#fff3d5','stroke-width':7})
+   );
+ }
+ if (kit === 'windmill-7' && p.gable) $('art').append(element('path',{d:path,fill:'none',stroke:'#fff3d5','stroke-width':7}));
  if (door) {
    const {x, y, width, height, trim, knobX, knobY, knobRadius} = door;
    $('art').append(
@@ -791,7 +800,7 @@ function startHouse(shape, candidate, showFirstAction = false, nextRoom = defaul
   $('rug-color').value = room.rug;
   edits = createHistory(design, activePanels);
   houseName.value = savedEntry?.name ?? suggestHouseName(creations.map(entry => entry.name));
-  setHouseScenery(environment?.scenery ?? defaultEnvironment.scenery);
+  setHouseScenery(environment?.scenery ?? (shape === 'windmill-7' ? 'dutch' : defaultEnvironment.scenery));
   setHouseLighting(environment?.night ?? defaultEnvironment.night);
   setHouseSnow(environment?.snow ?? defaultEnvironment.snow);
   kept = snapshot();
@@ -821,7 +830,7 @@ for (const [index, model] of models.entries()) {
   button.dataset.kit = model.id;
   const eave = 105 - model.wall * 18;
   const peak = eave - model.rise * 18;
-  const trim = ['#ac3844', '#417991', '#23715e'][index];
+  const trim = ['#ac3844', '#417991', '#23715e', '#ac3844'][index];
   // Draw the roof from the same rise and wall height as the 3D model.
   button.innerHTML = `<svg viewBox="0 0 130 120" aria-hidden="true">
     <ellipse cx="65" cy="106" rx="57" ry="6" fill="#ead6ba"/>
@@ -831,6 +840,13 @@ for (const [index, model] of models.entries()) {
     <path d="M53 105V85a12 12 0 0 1 24 0V105" fill="#743d29" stroke="#fff7df" stroke-width="4"/>
     <circle cx="65" cy="56" r="8" fill="${trim}" stroke="#fff7df" stroke-width="4"/>
     <circle cx="70" cy="93" r="2.5" fill="#ffd582"/>
+  </svg>${model.name}`;
+  if (model.id === 'windmill-7') button.innerHTML = `<svg viewBox="0 0 130 120" aria-hidden="true">
+    <path d="M25 108V40H38V28H49V16H58V7H72V16H81V28H92V40H105V108Z" fill="#ae6240" stroke="#fff3d5" stroke-width="4"/>
+    <path d="M55 108V85H75V108M35 68H47V80H35ZM83 68H95V80H83Z" fill="#688f96" stroke="#fff3d5" stroke-width="3"/>
+    <g transform="translate(65 49) rotate(45)">
+    ${[0,90,180,270].map(angle => `<g transform="rotate(${angle})"><path d="M-4 -5L-10 -38H10L4 -5Z" fill="#bf733f" stroke="#fff3d5" stroke-width="3"/><path d="M-8 -28H8M-6 -18H6" stroke="#fff3d5" stroke-width="2"/></g>`).join('')}
+    <circle r="7" fill="#ce5262" stroke="#fff3d5" stroke-width="3"/></g>
   </svg>${model.name}`;
   button.onclick = () => {
     beforeReplacing(() => {
@@ -1193,8 +1209,11 @@ startHouse(resume?.kit ?? 'cottage-7', resume ? structuredClone(resume.design) :
 showCreations();
 try{
  const {createView}=await import('./view.js');
- view=createView($('scene'),({mode,lifted,text})=>{
+ view=createView($('scene'),({mode,lifted,text,windmill,bladesTurning})=>{
    $('room-palette').hidden = mode !== 'inside' && !lifted;
+   $('windmill-blades').hidden = !windmill;
+   $('windmill-blades').textContent = bladesTurning ? 'Pause blades' : 'Turn blades';
+   $('windmill-blades').disabled = mode === 'inside' || matchMedia('(prefers-reduced-motion: reduce)').matches;
    const status = $('view-status');
    if (status.textContent !== text) status.textContent = text;
    const inside = mode === 'inside';
@@ -1245,5 +1264,5 @@ try{
    queueAutosave();
  };
  if (selected !== activePanels[0]) view.facePanel(selected.id);
- for(const id of ['outside','inside','roof','turn-left','turn-right','forward','backward','zoom-in','zoom-out'])$(id).onclick=()=>view.action(id);render();
+ for(const id of ['windmill-blades','outside','inside','roof','turn-left','turn-right','forward','backward','zoom-in','zoom-out'])$(id).onclick=()=>view.action(id);render();
 }catch(error){$('reveal').disabled=false;$('reveal').textContent='Make a postcard';$('scene').replaceChildren(Object.assign(document.createElement('p'),{textContent:'The 3D view needs WebGL. You can still decorate the flat pieces here. Try another browser for the house preview.'}));for(const b of document.querySelectorAll('.view-tools button'))b.disabled=true;$('view-status').textContent='3D preview unavailable';}

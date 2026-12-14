@@ -19,8 +19,8 @@ replace the shelf screenshot, and check recovery and exports.
 The [structure and setting shortlist](gingerbread-workshop.md#ideas-to-review-with-desiree)
 is open for review with Desiree. The seven-piece Gingerbread Bakery with a flat
 shopfront is the front-runner to replace Maple Lodge in **New house**. Build
-work is on hold. Saved Maple Lodges keep their original kit, and the fourth
-setting remains open. The [next creative review round](gingerbread-workshop.md#next-creative-review-round-with-desiree)
+work is on hold. Saved Maple Lodges keep their original kit, and Desiree has selected Sugar Windmill and its Tulip Canal setting for the
+current follow-up. The Bakery remains an earlier proposal. The [next creative review round](gingerbread-workshop.md#next-creative-review-round-with-desiree)
 uses left/right before-and-after comparisons for the cookie styling, candy
 picker, and separate icing tool, including tapered and hold-to-build strokes.
 Desiree can choose which treatments to keep.

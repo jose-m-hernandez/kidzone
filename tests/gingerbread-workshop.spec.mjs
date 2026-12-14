@@ -635,15 +635,15 @@ test('changing scenes preserves the snow choice and finished house', async ({pag
   await page.goto('/projects/gingerbread-workshop/');
   const scenery = page.getByRole('group', {name: 'Scenery'});
   const sceneButton = setting => scenery.locator(`button[data-scenery="${setting}"]`);
-  await expect(scenery.locator('canvas:visible')).toHaveCount(3);
+  await expect(scenery.locator('canvas:visible')).toHaveCount(4);
   const previews = await scenery.locator('canvas').evaluateAll(
     canvases => canvases.map(canvas => canvas.toDataURL())
   );
-  expect(new Set(previews).size).toBe(3);
+  expect(new Set(previews).size).toBe(4);
   const snow = page.locator('#snow');
   await page.locator('#editor').press('Space');
   await snow.click();
-  for (const setting of ['meadow', 'beach']) {
+  for (const setting of ['dutch', 'meadow', 'beach']) {
     await sceneButton(setting).click();
     await expect(sceneButton(setting)).toHaveAttribute('aria-pressed', 'true');
     await expect(snow).toBeHidden();
@@ -715,4 +715,63 @@ test('legacy house rows stay distinct and closing the library returns to the cho
  expect(after.activeId).toBe('legacy-older-one');
  expect(after.creations[0]).toMatchObject(JSON.parse(before).creations[0]);
  expect(after.creations[1]).toEqual(JSON.parse(before).creations[1]);
+});
+
+for (const phone of [false, true]) test(`Sugar Windmill saves and reveals ${phone ? 'phone' : 'desktop'}`, async ({browser}) => {
+ const context = await browser.newContext({viewport:phone ? {width:390,height:844} : {width:1280,height:900},isMobile:phone,hasTouch:phone,reducedMotion:'reduce'});
+ const page = await context.newPage(), errors = [];
+ page.on('pageerror', error => errors.push(error.message));
+ page.on('console', message => {if (message.type() === 'error') errors.push(message.text());});
+ await page.goto('/projects/gingerbread-workshop/');
+ await page.locator('#new-house').click();
+ await page.getByRole('button', {name:'Sugar Windmill',exact:true}).click();
+ const editor = page.locator('#editor');
+ await editor.scrollIntoViewIfNeeded();
+ const box = await editor.boundingBox();
+ if (phone) await page.touchscreen.tap(box.x+box.width*.4,box.y+box.height*.65);
+ else {await editor.focus();await page.keyboard.press('Space');}
+ await expect(page.locator('#status')).toContainText('1 decoration here');
+ await expect(page.locator('#manual-save-status')).toHaveText('Saved in this browser');
+ await page.reload();
+ const library = await page.evaluate(() => JSON.parse(localStorage.getItem('kidzone.gingerbread-workshop.creations.v1')));
+ expect(library.creations[0].kit).toBe('windmill-7');
+ expect(library.creations[0].scenery).toBe('dutch');
+ await expect(page.locator('[data-scenery="dutch"]')).toHaveAttribute('aria-pressed','true');
+ await expect(page.locator('#status')).toContainText('1 decoration here');
+ await page.locator('#reveal').click();
+ await expect(page.locator('#stage canvas')).toBeVisible();
+ expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+ expect(errors).toEqual([]);
+ await context.close();
+});
+
+for (const phone of [false,true]) test(`Dutch windmill blades turn and pause ${phone ? 'phone' : 'desktop'}`, async ({browser}) => {
+ const context = await browser.newContext({viewport:phone ? {width:390,height:844} : {width:1280,height:900},isMobile:phone,hasTouch:phone,reducedMotion:'no-preference'});
+ const page = await context.newPage(), errors=[];
+ page.on('pageerror', error=>errors.push(error.message));
+ await page.goto('/projects/gingerbread-workshop/');
+ await page.locator('#new-house').click();
+ await page.getByRole('button',{name:'Sugar Windmill',exact:true}).click();
+ await page.locator('[data-scenery="beach"]').click();
+ if (phone) await page.locator('#explore').click();
+ await page.getByRole('button',{name:'Lift roof',exact:true}).click();
+ const scene=page.locator('#scene canvas');
+ await scene.scrollIntoViewIfNeeded();
+ await expect(page.locator('#view-status')).toContainText('blades turning');
+ const spinning=await scene.screenshot();
+ await expect.poll(async()=>!(await scene.screenshot()).equals(spinning)).toBe(true);
+ await page.getByRole('button',{name:'Pause blades',exact:true}).click();
+ await expect(page.locator('#view-status')).toContainText('blades still');
+ const paused=await scene.screenshot();
+ await page.waitForTimeout(450);
+ expect((await scene.screenshot()).equals(paused)).toBe(true);
+ await page.getByRole('button',{name:'Turn blades',exact:true}).click();
+ await page.emulateMedia({reducedMotion:'reduce'});
+ await expect(page.locator('#view-status')).toContainText('blades still');
+ await expect(page.locator('#windmill-blades')).toBeDisabled();
+ const reduced=await scene.screenshot();
+ await page.waitForTimeout(450);
+ expect((await scene.screenshot()).equals(reduced)).toBe(true);
+ expect(errors).toEqual([]);
+ await context.close();
 });
