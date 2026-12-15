@@ -31,6 +31,6 @@
     "storesData": false,
     "externalDependencies": []
   },
-  "updatedAt": "2026-07-12T23:14:12-07:00",
-  "updatedAtSource": "latest project-content commit; excludes gallery previews, project metadata and documentation"
+  "updatedAt": "2026-12-14T20:30:00-08:00",
+  "updatedAtSource": "Canny sliders at 0 no longer turn the page black"
 }
