@@ -135,3 +135,45 @@ test("every level has a playable route through its keys, doors, and exit", () =>
         assert.equal(reachedExit, true, `${level.name} should be completable`);
     }
 });
+
+test("a patrol blocked by a wall turns to its next waypoint instead of freezing", () => {
+    const wall = { x: 100, y: 0, w: 20, h: 200 };
+    const enemy = {
+        x: 20, y: 50, width: 40, height: 40, speed: 1.5, patrolIndex: 0,
+        patrol: [{ x: 200, y: 50 }, { x: 20, y: 50 }]
+    };
+
+    for (let frame = 0; frame < 100 && enemy.patrolIndex === 0; frame += 1) core.stepPatrol(enemy, [wall]);
+    assert.equal(enemy.patrolIndex, 1, "the enemy should give up on the waypoint behind the wall");
+
+    const stuckX = enemy.x;
+    core.stepPatrol(enemy, [wall]);
+    assert.ok(enemy.x < stuckX, "the enemy should walk back toward its other waypoint");
+});
+
+test("every grandparent keeps patrolling in every level, doors shut or open", () => {
+    for (const level of levels) {
+        for (const doorsOpen of [false, true]) {
+            const doors = level.doors.map((door) => ({ ...door, open: doorsOpen }));
+            const obstacles = core.blockingRects(level.walls, level.furniture, doors);
+
+            for (const spec of level.enemies) {
+                const enemy = {
+                    x: spec.x, y: spec.y, width: 40, height: 40, speed: 1.5,
+                    patrol: spec.patrol, patrolIndex: 0
+                };
+                let stillFrames = 0;
+
+                for (let frame = 0; frame < 3000; frame += 1) {
+                    const before = `${enemy.x},${enemy.y}`;
+                    core.stepPatrol(enemy, obstacles);
+                    stillFrames = before === `${enemy.x},${enemy.y}` ? stillFrames + 1 : 0;
+                    assert.ok(
+                        stillFrames <= spec.patrol.length,
+                        `${level.name} ${spec.type} froze at ${before} (doors ${doorsOpen ? "open" : "shut"})`
+                    );
+                }
+            }
+        }
+    }
+});
