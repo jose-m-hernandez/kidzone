@@ -15,6 +15,7 @@ The published artifact does not follow the repository; republish after a change:
 1. Publish from files, each at its path relative to this folder: `index.html`, `styles.css`, every `*.js` here, `vendor/*.js`, `KIDZONE-LICENSE.txt` and `vendor/THREE-LICENSE.txt`. Leave out tests, examples and images.
 2. Declare the `downloads` and `sample` capabilities (once; a republish keeps them).
 3. In the artifact, check decorating, reload, a house code round trip, the postcard and the viewer ZIP.
+4. If the artifact is already shared, ask the owner before publishing. Afterwards the owner updates the shared version from the artifact's Share menu; until then viewers still see the earlier one.
 
 The artifact stays private until the owner shares it.
 

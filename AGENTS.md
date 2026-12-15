@@ -90,3 +90,11 @@ checks are required. Use them only when a change is risky enough to need them.
   no-output watchdog, and `tests/splat-lab.spec.mjs` alone takes about 5 minutes.
 - Stop a preview or test server by the PID you started, never with
   `pkill -f server.mjs`: that also kills anyone else's preview on another port.
+
+## Claude Artifacts
+
+- When adding browser behavior to a project that also runs as a Claude artifact,
+  test it in a small private artifact first. The sandbox refused `confirm()`,
+  link downloads and Web Share; same-origin `fetch`, `import()`, `localStorage`
+  and WebGL2 worked (seen 2026-12-13, signed in, desktop Chrome).
+
