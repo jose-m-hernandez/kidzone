@@ -4,9 +4,11 @@ import { createServer } from "node:http";
 import { extname, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const siteRoot = fileURLToPath(new URL(".", import.meta.url));
-const host = process.env.HOST ?? "127.0.0.1";
-const port = Number.parseInt(process.env.PORT ?? "4173", 10);
+const defaultRoot = fileURLToPath(new URL(".", import.meta.url));
+
+// GitHub Pages publishes the committed files only. Mirror that locally so a
+// page can't quietly depend on something Pages will never serve.
+const hiddenSegments = new Set(["node_modules"]);
 
 const contentTypes = new Map([
   [".css", "text/css; charset=utf-8"],
@@ -38,53 +40,76 @@ function sendText(response, statusCode, body) {
   response.end(body);
 }
 
-function resolveRequestPath(requestUrl) {
-  const url = new URL(requestUrl ?? "/", "http://kidzone.local");
-  const pathname = decodeURIComponent(url.pathname);
-  const filePath = resolve(siteRoot, `.${pathname}`);
+function resolveRequestPath(siteRoot, pathname) {
+  const decoded = decodeURIComponent(pathname);
+
+  if (decoded.includes("\0")) {
+    throw new URIError("Null byte in path");
+  }
+
+  const filePath = resolve(siteRoot, `.${decoded}`);
   const pathFromRoot = relative(siteRoot, filePath);
 
   if (pathFromRoot.startsWith(`..${sep}`) || pathFromRoot === "..") {
     return null;
   }
 
-  return filePath;
-}
+  const segments = pathFromRoot.split(sep);
 
-async function indexFilePath(filePath) {
-  const fileStats = await stat(filePath);
-
-  if (fileStats.isDirectory()) {
-    return resolve(filePath, "index.html");
+  if (segments.some((segment) => segment.startsWith(".") || hiddenSegments.has(segment))) {
+    return undefined;
   }
 
   return filePath;
 }
 
-const server = createServer(async (request, response) => {
+export function createKidzoneServer({ root = defaultRoot } = {}) {
+  return createServer((request, response) => handleRequest(root, request, response));
+}
+
+async function handleRequest(siteRoot, request, response) {
   if (request.method !== "GET" && request.method !== "HEAD") {
     response.writeHead(405, { Allow: "GET, HEAD" });
     response.end();
     return;
   }
 
+  let url;
   let filePath;
 
   try {
-    filePath = resolveRequestPath(request.url);
+    url = new URL(request.url ?? "/", "http://kidzone.local");
+    filePath = resolveRequestPath(siteRoot, url.pathname);
   } catch {
     sendText(response, 400, "Bad request\n");
     return;
   }
 
-  if (!filePath) {
+  if (filePath === null) {
     sendText(response, 403, "Forbidden\n");
     return;
   }
 
+  if (filePath === undefined) {
+    sendText(response, 404, "Not found\n");
+    return;
+  }
+
   try {
-    filePath = await indexFilePath(filePath);
-    const fileStats = await stat(filePath);
+    let fileStats = await stat(filePath);
+
+    if (fileStats.isDirectory()) {
+      // Like GitHub Pages: /projects/foo becomes /projects/foo/, so the
+      // page's relative links (./styles.css) resolve inside its folder.
+      if (!url.pathname.endsWith("/")) {
+        response.writeHead(301, { Location: `${url.pathname}/${url.search}` });
+        response.end();
+        return;
+      }
+
+      filePath = resolve(filePath, "index.html");
+      fileStats = await stat(filePath);
+    }
 
     if (!fileStats.isFile()) {
       sendText(response, 404, "Not found\n");
@@ -114,8 +139,13 @@ const server = createServer(async (request, response) => {
     console.error(error);
     sendText(response, 500, "Server error\n");
   }
-});
+}
 
-server.listen(port, host, () => {
-  console.log(`Kidzone static server listening at http://${host}:${port}`);
-});
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const host = process.env.HOST ?? "127.0.0.1";
+  const port = Number.parseInt(process.env.PORT ?? "4173", 10);
+
+  createKidzoneServer().listen(port, host, () => {
+    console.log(`Kidzone static server listening at http://${host}:${port}`);
+  });
+}
