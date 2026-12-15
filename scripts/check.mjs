@@ -103,18 +103,71 @@ const fileUploadPattern = new RegExp([
   /showOpenFilePicker/.source
 ].join("|"));
 
+// The argument text of each getUserMedia( call, up to its matching ")". Nested
+// braces (such as video: { width: 640 }) are why one regex cannot read it.
+function getUserMediaArguments(text) {
+  // A bracket inside a string literal is not code, so blank it out before
+  // counting. Words and quotes stay, so a quoted "audio" key still counts.
+  const code = text.replace(
+    /"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'|`(?:[^`\\]|\\.)*`/g,
+    (literal) => literal.replace(/[()[\]{}]/g, " ")
+  );
+  const calls = [];
+
+  for (const match of code.matchAll(/getUserMedia\s*\(/g)) {
+    const open = match.index + match[0].length - 1;
+    let depth = 0;
+    let end = open;
+
+    for (; end < code.length; end++) {
+      if ("({[".includes(code[end])) {
+        depth += 1;
+      } else if (")}]".includes(code[end])) {
+        depth -= 1;
+        if (depth === 0) {
+          break;
+        }
+      }
+    }
+
+    calls.push(code.slice(open + 1, end));
+  }
+
+  return calls;
+}
+
+// A call asks for a kind of media unless it says false for it. Constraints
+// that are not an object literal, or that spread another object, could ask
+// for either kind, so they count as asking for both.
+function requestsMedia(argument, kind) {
+  const trimmed = argument.trim();
+
+  if (!trimmed.startsWith("{") || trimmed.includes("...")) {
+    return true;
+  }
+
+  return new RegExp(`\\b${kind}\\b(?!\\s*:\\s*false\\b)`).test(trimmed);
+}
+
 export function assertSensitiveApis(slug, metadata, file, text) {
-  if (
-    /navigator\.mediaDevices|getUserMedia/.test(text) &&
-    !metadata.interaction.includes("camera")
-  ) {
+  const mediaCalls = getUserMediaArguments(text);
+  // getUserMedia used without a call (passed on or tested for) could ask for
+  // either kind. navigator.mediaDevices used any other way (enumerateDevices,
+  // getDisplayMedia) still counts as camera use, as it did before.
+  const bareReference = /getUserMedia(?!\s*\()/.test(text);
+  const otherMediaDevices = /navigator\.mediaDevices/.test(
+    text.replace(/navigator\.mediaDevices\.getUserMedia\s*\(/g, "")
+  );
+  const asksForCamera =
+    bareReference || otherMediaDevices || mediaCalls.some((argument) => requestsMedia(argument, "video"));
+  const asksForMicrophone =
+    bareReference || mediaCalls.some((argument) => requestsMedia(argument, "audio"));
+
+  if (asksForCamera && !metadata.interaction.includes("camera")) {
     throw new Error(`${slug} uses camera APIs in ${file} but interaction does not include camera.`);
   }
 
-  if (
-    /getUserMedia\s*\(\s*\{[^}]*\baudio\s*:(?!\s*false\b)/.test(text) &&
-    !metadata.interaction.includes("microphone")
-  ) {
+  if (asksForMicrophone && !metadata.interaction.includes("microphone")) {
     throw new Error(`${slug} asks for the microphone in ${file} but interaction does not include microphone.`);
   }
 

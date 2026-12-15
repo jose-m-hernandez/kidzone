@@ -86,3 +86,73 @@ test("asking for the microphone needs microphone declared", () => {
     assertSensitiveApis("sky-catcher", camera, "game.js", `navigator.mediaDevices.getUserMedia({ video: true, audio: false });`)
   );
 });
+
+test("a microphone request after a nested video constraint still needs microphone declared", () => {
+  const code = `navigator.mediaDevices.getUserMedia({ video: { width: 640 }, audio: true });`;
+  const camera = metadata({ interaction: ["camera"] });
+
+  assert.throws(() => assertSensitiveApis("sky-catcher", camera, "game.js", code), /microphone/);
+});
+
+test("an audio-only microphone request needs microphone declared and not camera", () => {
+  const code = `navigator.mediaDevices.getUserMedia({ audio: true });`;
+  const microphone = metadata({ interaction: ["microphone"] });
+
+  assert.doesNotThrow(() => assertSensitiveApis("sky-catcher", microphone, "game.js", code));
+});
+
+test("a video request needs camera declared, even when the microphone is declared", () => {
+  const code = `navigator.mediaDevices.getUserMedia({ video: { width: 640 }, audio: false });`;
+  const microphone = metadata({ interaction: ["microphone"] });
+
+  assert.throws(() => assertSensitiveApis("sky-catcher", microphone, "game.js", code), /camera/);
+});
+
+test("media devices used outside an audio-only request still need camera declared", () => {
+  const microphone = metadata({ interaction: ["microphone"] });
+
+  assert.throws(
+    () => assertSensitiveApis("sky-catcher", microphone, "game.js", `const list = await navigator.mediaDevices.enumerateDevices();`),
+    /camera/
+  );
+});
+
+test("a getUserMedia reference that is not called still needs microphone declared", () => {
+  const code = `const ask = navigator.mediaDevices.getUserMedia;\nawait ask({ audio: true });`;
+  const camera = metadata({ interaction: ["camera"] });
+
+  assert.throws(() => assertSensitiveApis("sky-catcher", camera, "game.js", code), /microphone/);
+});
+
+test("brackets inside a string do not hide a microphone request that follows them", () => {
+  const nothingDeclared = metadata({ interaction: [] });
+
+  assert.throws(
+    () => assertSensitiveApis("sky-catcher", nothingDeclared, "game.js", `navigator.mediaDevices.getUserMedia({ label: "))", audio: true });`),
+    /microphone/
+  );
+  assert.throws(
+    () => assertSensitiveApis("sky-catcher", nothingDeclared, "game.js", `navigator.mediaDevices.getUserMedia({ "audio": true });`),
+    /microphone/
+  );
+});
+
+test("a video element later in the file does not make an audio-only request a camera request", () => {
+  const code = `navigator.mediaDevices.getUserMedia({ audio: true });\nconst video = document.querySelector("video");`;
+  const microphone = metadata({ interaction: ["microphone"] });
+
+  assert.doesNotThrow(() => assertSensitiveApis("sky-catcher", microphone, "game.js", code));
+});
+
+test("a getUserMedia call whose constraints cannot be read needs both camera and microphone", () => {
+  const code = `navigator.mediaDevices.getUserMedia(constraints);`;
+  const microphone = metadata({ interaction: ["microphone"] });
+
+  assert.throws(() => assertSensitiveApis("sky-catcher", microphone, "game.js", code), /camera/);
+});
+
+test("a date that is not on the calendar is refused", () => {
+  assert.throws(() => projectRecord("sky-catcher", metadata({ date: "2026-02-30" })), /calendar date/);
+  assert.throws(() => projectRecord("sky-catcher", metadata({ date: "2025-02-29" })), /calendar date/);
+  assert.equal(projectRecord("sky-catcher", metadata({ date: "2028-02-29" })).date, "2028-02-29");
+});

@@ -132,6 +132,23 @@ function assertRuntime(metadata, slug) {
   }
 }
 
+// Date.parse accepts 2026-02-30 and rolls it over to March, so read the parts
+// back and check the date is the one that was written.
+function isCalendarDate(value) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+
+  if (!match) {
+    return false;
+  }
+
+  const [year, month, day] = match.slice(1).map(Number);
+  const date = new Date(0);
+
+  date.setUTCFullYear(year, month - 1, day);
+
+  return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
+}
+
 export function projectRecord(slug, metadata) {
   assertString(metadata.title, "title", slug);
   assertString(metadata.summary, "summary", slug);
@@ -145,7 +162,7 @@ export function projectRecord(slug, metadata) {
 
     // landing.js formats this date; an unparseable one would throw there
     // and blank every card on the shelf, not just this one.
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(metadata.date) || !Number.isFinite(Date.parse(metadata.date))) {
+    if (!isCalendarDate(metadata.date)) {
       throw new Error(`${slug}/project.json date must be a calendar date like 2026-05-23.`);
     }
   }

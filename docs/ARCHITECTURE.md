@@ -31,9 +31,10 @@ projects/<slug>/project.json ──► scripts/update-project-index.mjs ──�
   or inside a project folder, next to the code they test. CI runs them all with
   `node --test` after `npm ci`; a few import three.js or cannon-es from
   devDependencies.
-- **Browser tests** (`tests/*.spec.mjs`, Playwright) play each game's main
-  path in Chromium. They need a one-time browser download and are run by hand,
-  one spec at a time; CI does not run them.
+- **Browser tests** (`tests/*.spec.mjs`, Playwright) cover twelve of the games
+  in Chromium, through fourteen spec files. `project-snapshots.spec.mjs` only
+  photographs each published page. They need a one-time browser download and
+  are run by hand, one spec at a time; CI does not run them.
 
 To test a game's logic without a browser, keep it in a module that doesn't
 touch the DOM, as Color Mixer Lab (`logic.js`), Splat Lab (`rules.js`,
@@ -50,9 +51,12 @@ touch the DOM, as Color Mixer Lab (`logic.js`), Splat Lab (`rules.js`,
 
 - **No build step.** A kid should be able to open a file, change a number and
   reload. Shared code is added only once more than one game needs it.
-- **Outside libraries are declared, not bundled.** Splat Lab and World of Poo
-  load from a CDN and list each URL in `runtime.externalDependencies`; the
-  safety gate fails on any URL that isn't listed. See
+- **Outside libraries are declared, not bundled, with one exception.** Splat Lab
+  and World of Poo load from a CDN and list each URL in
+  `runtime.externalDependencies`; the safety gate fails on any URL that isn't
+  listed. Gingerbread Workshop is the exception: it ships a copy of Three.js
+  0.186.0 in its `vendor/` folder, with its licence beside it, and loads nothing
+  over the network. See
   [the cannon-es decision](./decisions/2026-09-12-melon-smash-lab-uses-cannon-es.md).
 - **Saved data stays in the browser.** See
   [Cheese World's localStorage decision](./decisions/2026-11-21-cheeseworld-saves-level-shapes-in-localstorage.md).

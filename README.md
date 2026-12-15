@@ -28,7 +28,8 @@ crew of young game designers.
 | **[Photo by Numbers](https://jose-m-hernandez.github.io/kidzone/projects/photo-by-numbers/)**<br>Turn a photo into a coloring page. Canny, Sobel and Laplacian edge detection, written from scratch in plain JavaScript. | **[Haunted Maze Walk](https://jose-m-hernandez.github.io/kidzone/projects/haunted-maze/)**<br>Ten gently spooky maze levels for pointer, touch or keyboard, with the game's status in text as well as on screen. | **[Color Mixer Lab](https://jose-m-hernandez.github.io/kidzone/projects/color-mixer-lab/)**<br>Mix paint to match five mystery colors. The mixing math is a pure module with its own tests. |
 
 The [live shelf](https://jose-m-hernandez.github.io/kidzone/) has all of them,
-newest first, each with its age range and safety notes. These pictures are
+newest first, each with its age range and badges for its inputs, camera, network
+use and saved data. These pictures are
 screenshots of the games with made-up content, and
 `node ./scripts/capture-screenshots.mjs <slug>` retakes any of them.
 
@@ -49,8 +50,8 @@ What keeps a fast, agent-driven loop safe for kids:
   declare. A project whose safety notes still say "TBD" can't go on the shelf.
 - **Tests that play the games.** More than 200 logic tests run in CI on Node's
   built-in runner, including solvers that prove every Old Rules level can be
-  escaped and that no grandparent freezes on patrol. Playwright specs for 14
-  games play each main path in a real browser.
+  escaped and that no grandparent freezes on patrol. Fourteen Playwright spec
+  files cover twelve of the games in a real browser.
 - **House rules for agents.** [`AGENTS.md`](./AGENTS.md) and two repo-local
   skills ([new game](./skills/kidzone-new-game/SKILL.md),
   [changing a game](./skills/kidzone-game-iteration/SKILL.md)) have any coding
