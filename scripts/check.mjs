@@ -136,17 +136,120 @@ function getUserMediaArguments(text) {
   return calls;
 }
 
-// A call asks for a kind of media unless it says false for it. Constraints
-// that are not an object literal, or that spread another object, could ask
-// for either kind, so they count as asking for both.
-function requestsMedia(argument, kind) {
-  const trimmed = argument.trim();
+// Index of the bracket that closes the one opened at `open`, or -1 when the
+// text ends first. String literals are skipped so their brackets do not count.
+function closingIndex(text, open) {
+  let depth = 0;
 
-  if (!trimmed.startsWith("{") || trimmed.includes("...")) {
+  for (let index = open; index < text.length; index++) {
+    const char = text[index];
+
+    if (char === "\"" || char === "'" || char === "`") {
+      index = endOfString(text, index);
+    } else if ("({[".includes(char)) {
+      depth += 1;
+    } else if (")}]".includes(char)) {
+      depth -= 1;
+      if (depth === 0) {
+        return index;
+      }
+    }
+  }
+
+  return -1;
+}
+
+// Index of the quote that closes the string opened at `start`, or the last
+// index when it never closes.
+function endOfString(text, start) {
+  for (let index = start + 1; index < text.length; index++) {
+    if (text[index] === "\\") {
+      index += 1;
+    } else if (text[index] === text[start]) {
+      return index;
+    }
+  }
+
+  return text.length - 1;
+}
+
+// Splits text at each separator that sits outside brackets and string literals.
+function topLevelSplit(text, separator) {
+  const parts = [];
+  let start = 0;
+  let depth = 0;
+
+  for (let index = 0; index < text.length; index++) {
+    const char = text[index];
+
+    if (char === "\"" || char === "'" || char === "`") {
+      index = endOfString(text, index);
+    } else if ("({[".includes(char)) {
+      depth += 1;
+    } else if (")}]".includes(char)) {
+      depth -= 1;
+    } else if (char === separator && depth === 0) {
+      parts.push(text.slice(start, index));
+      start = index + 1;
+    }
+  }
+
+  parts.push(text.slice(start));
+  return parts;
+}
+
+// The name of a property key that is a plain identifier, a quoted name or a
+// number. Anything else (computed, escaped, a method) returns null.
+function plainKey(key) {
+  if (/^[A-Za-z_$][\w$]*$/.test(key) || /^\d+$/.test(key)) {
+    return key;
+  }
+
+  const quoted = /^(["'])([^"'\\]*)\1$/.exec(key);
+
+  return quoted ? quoted[2] : null;
+}
+
+// A call asks for a kind of media unless its constraints are an object literal
+// that leaves that kind out or sets it to the literal false. Anything else
+// counts as asking for both kinds: a constraint that is not an object literal,
+// a spread, a computed key, a shorthand or method, or a value that is any
+// expression other than the literal false.
+function requestsMedia(argument, kind) {
+  const constraints = argument.trim();
+
+  if (!constraints.startsWith("{") || closingIndex(constraints, 0) !== constraints.length - 1) {
     return true;
   }
 
-  return new RegExp(`\\b${kind}\\b(?!\\s*:\\s*false\\b)`).test(trimmed);
+  for (const property of topLevelSplit(constraints.slice(1, -1), ",")) {
+    const text = property.trim();
+
+    if (text === "") {
+      continue;
+    }
+
+    if (text.startsWith("...")) {
+      return true;
+    }
+
+    const [keyText, ...valueParts] = topLevelSplit(text, ":");
+    const name = plainKey(keyText.trim());
+
+    if (name === null) {
+      return true;
+    }
+
+    if (name !== kind) {
+      continue;
+    }
+
+    if (valueParts.length === 0 || valueParts.join(":").trim() !== "false") {
+      return true;
+    }
+  }
+
+  return false;
 }
 
 export function assertSensitiveApis(slug, metadata, file, text) {

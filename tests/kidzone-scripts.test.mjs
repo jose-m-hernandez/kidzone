@@ -156,3 +156,44 @@ test("a date that is not on the calendar is refused", () => {
   assert.throws(() => projectRecord("sky-catcher", metadata({ date: "2025-02-29" })), /calendar date/);
   assert.equal(projectRecord("sky-catcher", metadata({ date: "2028-02-29" })).date, "2028-02-29");
 });
+
+test("a computed key or an expression that is not a literal false still requests the device", () => {
+  const microphone = metadata({ interaction: ["microphone"] });
+  const camera = metadata({ interaction: ["camera"] });
+
+  assert.throws(
+    () => assertSensitiveApis("sky-catcher", microphone, "game.js", `navigator.mediaDevices.getUserMedia({ audio: true, [track]: true });`),
+    /camera/
+  );
+  assert.throws(
+    () => assertSensitiveApis("sky-catcher", microphone, "game.js", `navigator.mediaDevices.getUserMedia({ audio: true, video: false || useCamera });`),
+    /camera/
+  );
+  assert.throws(
+    () => assertSensitiveApis("sky-catcher", camera, "game.js", `navigator.mediaDevices.getUserMedia({ video: true, [track]: true });`),
+    /microphone/
+  );
+  assert.throws(
+    () => assertSensitiveApis("sky-catcher", camera, "game.js", `navigator.mediaDevices.getUserMedia({ video: true, audio: false && useMic });`),
+    /microphone/
+  );
+});
+
+test("a quoted video or audio key set to false does not request the device", () => {
+  const nothingDeclared = metadata({ interaction: [] });
+
+  assert.doesNotThrow(() =>
+    assertSensitiveApis("sky-catcher", nothingDeclared, "game.js", `navigator.mediaDevices.getUserMedia({ "video": false, "audio": false });`)
+  );
+  assert.doesNotThrow(() =>
+    assertSensitiveApis("sky-catcher", nothingDeclared, "game.js", `navigator.mediaDevices.getUserMedia({ 'video': false, 'audio': false });`)
+  );
+});
+
+test("an updatedAt on a day the calendar does not have is refused like the date", () => {
+  assert.throws(() => projectRecord("sky-catcher", metadata({ updatedAt: "2026-02-30T00:00:00Z" })), /updatedAt/);
+  assert.equal(
+    projectRecord("sky-catcher", metadata({ updatedAt: "2028-02-29T00:00:00Z" })).updatedAt,
+    "2028-02-29T00:00:00Z"
+  );
+});

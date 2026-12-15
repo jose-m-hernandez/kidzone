@@ -170,6 +170,7 @@ export function projectRecord(slug, metadata) {
   if (metadata.updatedAt !== undefined &&
       (typeof metadata.updatedAt !== "string" ||
        !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:Z|[+-]\d{2}:\d{2})$/.test(metadata.updatedAt) ||
+       !isCalendarDate(metadata.updatedAt.slice(0, 10)) ||
        !Number.isFinite(Date.parse(metadata.updatedAt)))) {
     throw new Error(`${slug}/project.json updatedAt must be an ISO timestamp with a timezone.`);
   }
