@@ -51,9 +51,16 @@ async function codeFiles(directory) {
   return files;
 }
 
-function externalUrls(text) {
-  return [...text.matchAll(/https?:\/\/[^\s"'<>)]*/g)]
-    .map((match) => match[0].replace(/[.,;]+$/, ""))
+export function externalUrls(text) {
+  const absolute = [...text.matchAll(/https?:\/\/[^\s"'<>)]*/g)].map((match) => match[0]);
+  // Protocol-relative addresses such as "//cdn.example.com/x.js" load over the
+  // network too. Only count them right after a quote or url(, so a // comment
+  // is not mistaken for one.
+  const protocolRelative = [...text.matchAll(/(?<=["'`(])\/\/[a-z0-9-]+(?:\.[a-z0-9-]+)+[^\s"'`<>)]*/gi)]
+    .map((match) => `https:${match[0]}`);
+
+  return [...absolute, ...protocolRelative]
+    .map((url) => url.replace(/[.,;]+$/, ""))
     .filter((url) => {
       let parsed;
 
@@ -67,7 +74,7 @@ function externalUrls(text) {
     });
 }
 
-function assertDeclaredExternalUrls(slug, metadata, file, text) {
+export function assertDeclaredExternalUrls(slug, metadata, file, text) {
   const declaredUrls = new Set(
     metadata.runtime.externalDependencies.map((dependency) => dependency.url)
   );
@@ -90,7 +97,13 @@ function assertDeclaredExternalUrls(slug, metadata, file, text) {
   }
 }
 
-function assertSensitiveApis(slug, metadata, file, text) {
+const fileUploadPattern = new RegExp([
+  /type\s*[=:]\s*["']file["']/.source,
+  /setAttribute\(\s*["']type["']\s*,\s*["']file["']/.source,
+  /showOpenFilePicker/.source
+].join("|"));
+
+export function assertSensitiveApis(slug, metadata, file, text) {
   if (
     /navigator\.mediaDevices|getUserMedia/.test(text) &&
     !metadata.interaction.includes("camera")
@@ -98,7 +111,14 @@ function assertSensitiveApis(slug, metadata, file, text) {
     throw new Error(`${slug} uses camera APIs in ${file} but interaction does not include camera.`);
   }
 
-  if (/type=["']file["']/.test(text) && !metadata.interaction.includes("file-upload")) {
+  if (
+    /getUserMedia\s*\(\s*\{[^}]*\baudio\s*:(?!\s*false\b)/.test(text) &&
+    !metadata.interaction.includes("microphone")
+  ) {
+    throw new Error(`${slug} asks for the microphone in ${file} but interaction does not include microphone.`);
+  }
+
+  if (fileUploadPattern.test(text) && !metadata.interaction.includes("file-upload")) {
     throw new Error(`${slug} uses file upload in ${file} but interaction does not include file-upload.`);
   }
 
@@ -144,14 +164,19 @@ async function checkProjectScreenshots() {
   }
 }
 
-for (const file of await javascriptFiles(repoRoot)) {
-  execFileSync(process.execPath, ["--check", file], {
-    stdio: "inherit"
-  });
+export async function runChecks() {
+  for (const file of await javascriptFiles(repoRoot)) {
+    execFileSync(process.execPath, ["--check", file], {
+      stdio: "inherit"
+    });
+  }
+
+  await checkProjectIndex();
+  await checkProjectRiskDeclarations();
+  await checkProjectScreenshots();
 }
 
-await checkProjectIndex();
-await checkProjectRiskDeclarations();
-await checkProjectScreenshots();
-
-console.log("Kidzone checks passed.");
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  await runChecks();
+  console.log("Kidzone checks passed.");
+}

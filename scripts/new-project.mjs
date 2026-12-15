@@ -87,6 +87,9 @@ if (!slug) {
           cta: "Open project",
           tags: ["new"],
           order: 999,
+          // Off the shelf until the TBD fields below are filled in; the
+          // index script refuses TBD for any project on the shelf.
+          shelf: false,
           ageRange: "TBD",
           interaction: ["pointer", "touch", "keyboard"],
           safety: {
