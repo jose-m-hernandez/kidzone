@@ -1,202 +1,161 @@
 # Kidzone
 
-A small open-source playground where kids make web games and creative tools with a trusted adult.
+[![Checks](https://github.com/jose-m-hernandez/kidzone/actions/workflows/checks.yml/badge.svg)](https://github.com/jose-m-hernandez/kidzone/actions/workflows/checks.yml)
 
-![Cheese World gameplay where you guide a mouse to collect cheese and dodge hazards](docs/images/cheeseworld.png)
+**Fifteen small browser games and creative tools, made by kids with a parent and an AI coding agent, with safety rules the build checks on every push.**
 
-*Cheese World mid-play in a backyard full of cheese.*
+**Play them now: https://jose-m-hernandez.github.io/kidzone/**
 
-Play it: https://jose-m-hernandez.github.io/kidzone/
+![A gingerbread house with candy-striped turrets, a purple icing roof and a stepping-stone path, standing in a snowy field of pine trees](projects/gingerbread-workshop/screenshot.jpg)
 
-Built by Jose Miguel Hernandez (https://jose.io) with dezi-bot and a crew of young game designers.
+*[Gingerbread Workshop](https://jose-m-hernandez.github.io/kidzone/projects/gingerbread-workshop/): paint seven flat panels with icing and candy, then look around the house you built in 3D (three.js). Keep it as a file or a postcard. The same files also run as a Claude artifact.*
 
-The projects are meant to be simple enough to open, read, change, and share.
-Most of them use plain HTML, CSS, and JavaScript, so a first contribution can be
-as small as changing a color, adding a level, editing some text, or inventing a
-new rule.
+A kid brings the idea. An agent drafts the game. The kid and a parent play it,
+talk about what should change, and refine it one small pull request at a time.
+Every project is plain HTML, CSS and JavaScript that runs from GitHub Pages
+with no build step, no accounts and no tracking.
 
-## For Coding Kids
+Built by Jose Miguel Hernandez ([jose.io](https://jose.io)) with dezi-bot and a
+crew of young game designers.
 
-Welcome. This is a place to make things.
+## See it working
 
-Good first ideas:
+| | | |
+|:-:|:-:|:-:|
+| [![Dad's Dodge Dance](projects/dads-dodge-dance/screenshot.jpg)](https://jose-m-hernandez.github.io/kidzone/projects/dads-dodge-dance/) | [![Splat Lab](projects/splat-lab/screenshot.jpg)](https://jose-m-hernandez.github.io/kidzone/projects/splat-lab/) | [![Cheese World](projects/cheeseworld/screenshot.jpg)](https://jose-m-hernandez.github.io/kidzone/projects/cheeseworld/) |
+| **[Dad's Dodge Dance](https://jose-m-hernandez.github.io/kidzone/projects/dads-dodge-dance/)**<br>Toss soft water balloons while Dad dances across the backyard. Dad is in on the joke and cheers for gentle tosses. | **[Splat Lab](https://jose-m-hernandez.github.io/kidzone/projects/splat-lab/)**<br>Drop fruit from different heights and see what splats. Physics by cannon-es, and every result is written out in words, not only drawn. | **[Cheese World](https://jose-m-hernandez.github.io/kidzone/projects/cheeseworld/)**<br>A platformer with a built-in level editor. Player-made levels stay in this browser. |
+| [![Photo by Numbers](projects/photo-by-numbers/screenshot.jpg)](https://jose-m-hernandez.github.io/kidzone/projects/photo-by-numbers/) | [![Haunted Maze Walk](projects/haunted-maze/screenshot.jpg)](https://jose-m-hernandez.github.io/kidzone/projects/haunted-maze/) | [![Color Mixer Lab](projects/color-mixer-lab/screenshot.jpg)](https://jose-m-hernandez.github.io/kidzone/projects/color-mixer-lab/) |
+| **[Photo by Numbers](https://jose-m-hernandez.github.io/kidzone/projects/photo-by-numbers/)**<br>Turn a photo into a coloring page. Canny, Sobel and Laplacian edge detection, written from scratch in plain JavaScript. | **[Haunted Maze Walk](https://jose-m-hernandez.github.io/kidzone/projects/haunted-maze/)**<br>Ten gently spooky maze levels for pointer, touch or keyboard, with the game's status in text as well as on screen. | **[Color Mixer Lab](https://jose-m-hernandez.github.io/kidzone/projects/color-mixer-lab/)**<br>Mix paint to match five mystery colors. The mixing math is a pure module with its own tests. |
 
-- Change how a game looks.
-- Add a new level.
-- Rename a button.
-- Make a character move differently.
-- Build a tiny new game in `projects/<your-game-name>/`.
+The [live shelf](https://jose-m-hernandez.github.io/kidzone/) has all of them,
+newest first, each with its age range and badges for its inputs, camera, network
+use and saved data. These pictures are
+screenshots of the games with made-up content, and
+`node ./scripts/capture-screenshots.mjs <slug>` retakes any of them.
 
-Try to keep your project kind, clear, and fun to explore. A good Kidzone project
-helps someone make, solve, decorate, experiment, or learn.
+## How it's built
 
-## For Parents And Helpers
+![A kid brings an idea, the new-game skill asks questions, and a parent reviews the plan. Riskier ideas pause for approval. The agent drafts the game, then the kid and parent play and refine it. A small pull request goes through automated checks for undeclared URLs, camera use, file upload, and browser storage. The game goes live on GitHub Pages.](docs/images/production-flow.svg)
 
-Kidzone is designed for parent-assisted coding. The repo favors:
+What keeps a fast, agent-driven loop safe for kids:
 
-- Play with no accounts or chat.
-- No public sharing features inside games.
-- Static projects that can run on GitHub Pages.
-- Clear project metadata for age fit, privacy, storage, network access, and
-  adult-help notes.
-- Small pull requests that kids can understand and talk through.
+- **A contract for every project.** Each game has a `project.json` that states
+  its age range, inputs, privacy, storage, network use and outside libraries
+  ([the contract](./projects/PROJECT_CONTRACT.md)). The home page is generated
+  from these files, so the badges a parent sees come from the same source the
+  checks read.
+- **A safety gate in CI.** [`scripts/check.mjs`](./scripts/check.mjs) reads
+  every project's code and fails the build when it finds an outside URL, camera,
+  microphone, file picker or browser storage that `project.json` doesn't
+  declare. A project whose safety notes still say "TBD" can't go on the shelf.
+- **Tests that play the games.** More than 200 logic tests run in CI on Node's
+  built-in runner, including solvers that prove every Old Rules level can be
+  escaped and that no grandparent freezes on patrol. Fourteen Playwright spec
+  files cover twelve of the games in a real browser.
+- **House rules for agents.** [`AGENTS.md`](./AGENTS.md) and two repo-local
+  skills ([new game](./skills/kidzone-new-game/SKILL.md),
+  [changing a game](./skills/kidzone-game-iteration/SKILL.md)) have any coding
+  agent ask what a game must never do before it builds, and stop for a parent's
+  approval on riskier ideas.
 
-Please help kids avoid adding personal information, photos of themselves,
-addresses, school names, private API keys, or open-ended communication features.
+How the pieces fit together is in [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md).
 
-## How It's Built
+## Run it locally
 
-Kids bring the idea. An AI coding agent builds a rough first draft. Then the kid and a parent iterate together: they play it, talk about how they want the game to work, and make refinements, with the parent reviewing and guiding each step. Kidzone is as much about that creative back-and-forth as it is about agentic coding.
-
-The guardrails:
-
-- `skills/kidzone-new-game` starts every new game with questions: what the player does, what makes it fun, and what it must never do. The skill writes a short parent review of the plan, and for riskier ideas stops for approval before building.
-- `skills/kidzone-game-iteration` handles changes to an existing game, one small pull request at a time.
-- `AGENTS.md` gives any agent the house rules: no network, storage, camera, microphone or sharing unless the project declares it, and controls that really work.
-- `scripts/check.mjs` runs on every push and pull request (`.github/workflows/checks.yml`). It checks the declarations it can see: external URLs, camera use, file upload, and browser storage.
-- Most games have Playwright tests that play the main path, so a game that can't be won, or controls that stop working, turn up when someone runs them (see Run The Tests). CI runs only `check.mjs`, not these tests.
-
-![A kid brings an idea, the new-game skill asks questions, and a parent reviews the plan. Riskier ideas pause for approval. The agent drafts the game, then the kid and parent play and refine it. A small pull request goes through automated text checks for undeclared URLs, camera use, file upload, and browser storage. The game goes live on GitHub Pages.](docs/images/production-flow.svg)
-
-*A kid and parent shape the game from the first idea through play and refinement.*
-
-## Play Locally
-
-You need Node.js (tried with v24). Run the static preview server from this folder:
-
-```sh
-node ./server.mjs
-```
-
-Then open:
-
-```text
-http://127.0.0.1:4173
-```
-
-If that port is busy:
+You need Node.js 22 or later. There's nothing to install just to play.
 
 ```sh
-PORT=4174 node ./server.mjs
+node ./server.mjs            # then open http://127.0.0.1:4173
+PORT=4174 node ./server.mjs  # if 4173 is busy
 ```
 
-## Add A New Mini-Project
+The preview server answers the way GitHub Pages does, so a game that works here
+works there too.
 
-Create a project from the template:
+## Run the checks and tests
+
+```sh
+node ./scripts/check.mjs   # safety and metadata checks, no install needed
+npm install                # three.js and cannon-es, used by a few logic tests
+npm test                   # every logic test (node --test)
+```
+
+CI runs both on every push and pull request
+([checks.yml](./.github/workflows/checks.yml)).
+
+Browser tests need Chromium once (about 90 MB). Run them one game at a time:
+
+```sh
+npm run snapshots:install
+npx playwright test tests/brush-max.spec.mjs --global-timeout=280000
+```
+
+`npm run snapshots` runs every spec and takes several minutes. Playwright starts
+its own preview server on port 4173, or reuses one already running there.
+
+## Make a new game
 
 ```sh
 node ./scripts/new-project.mjs sky-catcher "Sky Catcher"
 ```
 
-This creates a real project folder and refreshes `projects/index.json`:
+This copies [`projects/_template`](./projects/_template/) to
+`projects/sky-catcher/` and lists it in `projects/index.json`, kept off the
+shelf until its age range and safety notes are filled in. When they are, remove
+`"shelf": false` and run `node ./scripts/update-project-index.mjs`.
+
+The full walk-through, from fork to pull request, is in
+[CONTRIBUTING.md](./CONTRIBUTING.md).
+
+## For kids and the grown-ups helping them
+
+Good first changes: a new color, a new level, a different rule, a button that
+says something funnier. Keep it kind, clear and fun to explore.
+
+Please don't add personal information, photos of people, addresses, school
+names, private API keys, or anything that lets players talk to strangers.
+
+## What Kidzone does not do
+
+- **No accounts, chat, comments or public sharing.** No project sends data to a
+  server of its own, and there are no analytics.
+- **No backend.** Every project is static (`runtime.type` in `project.json`).
+  `server.mjs` only serves files on your own computer.
+- **Little saved data, and only in this browser.** Two projects save anything.
+  Cheese World keeps the level shapes a player builds (`localStorage`,
+  `cheeseworld.levels.v1`). Gingerbread Workshop keeps saved houses and the
+  sound setting. Every other project has `runtime.storesData` set to `false`.
+- **No hidden network use.** Splat Lab and World of Poo load a library from a
+  public CDN, and their `runtime.externalDependencies` say so. When Gingerbread
+  Workshop runs as a Claude artifact, it sends a typed house description to
+  Claude, and only when the player presses **Build it**.
+- **No microphone.** Camera and file upload appear only in projects that list
+  them under `interaction`: Photo by Numbers, and file upload in Gingerbread
+  Workshop.
+
+## Repository map
 
 ```text
-projects/sky-catcher/
-  index.html
-  project.json
-  README.md
-  styles.css
+index.html, landing.js, styles.css   the home page; reads projects/index.json
+projects/<slug>/                     one self-contained game per folder
+  project.json                       its contract: age, inputs, privacy, runtime
+projects/index.json                  generated from every project.json
+projects/_template/                  what new-project.mjs copies
+scripts/                             check, index, scaffold and screenshot tools
+tests/                               logic tests (*.test.mjs) and Playwright specs (*.spec.mjs)
+server.mjs                           local preview server that behaves like Pages
+skills/                              agent skills for new games and changes
+docs/                                architecture, patterns, decisions, known bugs
+plans/                               working plans for the bigger projects
 ```
 
-To undo the example, delete `projects/sky-catcher/` and run
-`node ./scripts/update-project-index.mjs`.
-
-Keep the project self-contained in its folder. Use relative links like
-`./styles.css`, `./assets/star.png`, and `../../` so the project works locally
-and on GitHub Pages.
-
-Before publishing, update `project.json` using the
-[Kidzone project contract](./projects/PROJECT_CONTRACT.md). That metadata helps
-parents and maintainers see what a project does before a kid plays it.
-
-## Before You Open A Pull Request
-
-Refresh the project shelf if you changed project metadata:
-
-```sh
-node ./scripts/update-project-index.mjs
-```
-
-Run the checks:
-
-```sh
-node ./scripts/check.mjs
-```
-
-The check looks for stale project metadata, JavaScript syntax errors, undeclared
-external URLs, and privacy-sensitive features that are missing from
-`project.json`.
-
-## Run The Tests
-
-Logic tests use Node's built-in runner and need no install:
-
-```sh
-node --test
-```
-
-Browser tests use Playwright. Install the package and Chromium once (the
-Chromium download is about 90 MB):
-
-```sh
-npm install
-npm run snapshots:install
-```
-
-Run one game's browser tests:
-
-```sh
-npx playwright test tests/brush-max.spec.mjs --global-timeout=280000
-```
-
-`npm run snapshots` runs `playwright test`, which runs every spec in `tests/`,
-including the screenshot spec, and takes several minutes. To capture only a
-screenshot of every published project:
-
-```sh
-npx playwright test tests/project-snapshots.spec.mjs
-```
-
-Screenshots are written to `snapshots/projects/`, which is ignored by Git.
-Playwright starts its own preview server on port 4173, or reuses one already
-running there.
-
-## What It Does Not Do
-
-- No accounts, chat, comments, or sharing features. No project code sends data
-  to a server of its own.
-- No backend. Every project is static (`runtime.type` in `project.json`);
-  `server.mjs` only serves the files on your computer.
-- Almost no saved data. Only Cheese World saves anything: the level shapes a
-  player builds, in this browser's `localStorage` (`cheeseworld.levels.v1`).
-  There is no typed text, and nothing leaves the browser. Every other project
-  has `runtime.storesData` set to `false`.
-- No hidden network use. Some games load a library from a public CDN (today
-  `splat-lab` and `world-of-poo`), so they need a connection;
-  `runtime.networkAccess` and `externalDependencies` in their `project.json`
-  say so.
-- No microphone. Camera and file upload appear only in games that list them
-  under `interaction` in `project.json`.
-
-## Project Shape
-
-```text
-kidzone/
-  index.html
-  projects/
-    <project-slug>/
-      index.html
-      project.json
-```
-
-Each mini-project gets its own folder under `projects/`. Shared infrastructure
-should stay small until more than one project truly needs it.
-
-## Helpful Links
+## More
 
 - [Contributing](./CONTRIBUTING.md)
-- [Kidzone project contract](./projects/PROJECT_CONTRACT.md)
-- [Next ideas](./docs/NEXT.md)
+- [Project contract](./projects/PROJECT_CONTRACT.md)
+- [Architecture](./docs/ARCHITECTURE.md)
+- [Patterns that worked](./docs/PATTERNS.md)
+- [Known bugs and next steps](./docs/NEXT.md)
 
 ## License
 

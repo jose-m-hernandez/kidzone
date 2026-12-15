@@ -125,6 +125,10 @@ Fill in:
 
 Use the [Kidzone project contract](./projects/PROJECT_CONTRACT.md) as the guide.
 
+A new project starts with `"shelf": false`, so it is published but hidden from
+the home page. When the age range and safety notes no longer say "TBD", delete
+that line to put your game on the shelf.
+
 If your game uses camera, microphone, file upload, downloads, browser storage,
 network access, or an outside library, ask a parent or maintainer before opening
 the pull request.
@@ -148,8 +152,16 @@ node ./scripts/check.mjs
 ```
 
 Fix anything it reports. The check looks for stale metadata, JavaScript syntax
-errors, undeclared external links, and privacy-sensitive features that are not
-declared in `project.json`.
+errors, undeclared external links, and privacy-sensitive features (camera,
+microphone, file upload, browser storage) that are not declared in
+`project.json`.
+
+If your game has tests, run them too:
+
+```sh
+npm install
+npm test
+```
 
 Preview your game again in the browser. Try it on a narrow window too, like a
 phone screen.
@@ -193,7 +205,8 @@ In your pull request, include:
 - How to play it.
 - What files changed.
 - Any safety notes a parent should know.
-- The result of `node ./scripts/check.mjs`.
+- The result of `node ./scripts/check.mjs` and `npm test`. GitHub runs both
+  again on your pull request.
 
 It is okay if the first pull request is small. Small is good. It makes the game
 easier to review, talk about, and improve together.

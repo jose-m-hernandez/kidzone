@@ -64,7 +64,12 @@ ties. Run `node scripts/update-project-index.mjs` after metadata updates.
 
 Set `"shelf": false` to keep a
 project published and in `projects/index.json` but off the shelf (the
-`make-a-game` starter uses this; the hero links to it instead).
+`make-a-game` starter uses this; the hero links to it instead). New projects
+from `new-project.mjs` start this way. A project on the shelf may not say
+"TBD" in `ageRange` or any `safety` field; the index script refuses it.
+
+`date` is a calendar date (`YYYY-MM-DD`). A project whose `networkAccess` is
+`declared-external-dependency` lists at least one `externalDependencies` entry.
 
 ## Safety Defaults
 
@@ -72,7 +77,10 @@ project published and in `projects/index.json` but off the shelf (the
 - Avoid accounts, public sharing, chat, leaderboards, streak pressure, and
   surveillance unless the project has an explicit safety design.
 - Declare camera, microphone, uploads, downloads, storage, external scripts, and
-  optional servers in metadata before shipping.
+  optional servers in metadata before shipping. `check.mjs` fails when code
+  uses the camera (`camera`), asks for audio input (`microphone`), opens a file
+  picker (`file-upload`) or browser storage (`runtime.storesData`), or names an
+  outside URL, protocol-relative ones included, that isn't declared.
 - Keep project links and assets relative so GitHub Pages works under a repository
   path such as `/kidzone/`.
 

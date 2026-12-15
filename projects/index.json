@@ -1,6 +1,82 @@
 {
   "projects": [
     {
+      "slug": "photo-by-numbers",
+      "title": "Photo by Numbers",
+      "description": "Turn photos into line drawings with selectable edge algorithms, then color and download the result.",
+      "date": "2025-11-30",
+      "dateSource": "earliest creation timestamp across project files",
+      "updatedAt": "2026-12-14T20:30:00-08:00",
+      "updatedAtSource": "Canny sliders at 0 no longer turn the page black",
+      "summary": "A photo-to-coloring-page tool with webcam or upload input, edge detection, and interactive coloring.",
+      "href": "./projects/photo-by-numbers/",
+      "screenshot": "./projects/photo-by-numbers/screenshot.jpg",
+      "entry": "index.html",
+      "cta": "Make a coloring page",
+      "tags": [
+        "art",
+        "camera"
+      ],
+      "order": 50,
+      "shelf": true,
+      "ageRange": "8-12 with adult help",
+      "interaction": [
+        "camera",
+        "file-upload",
+        "pointer",
+        "touch"
+      ],
+      "safety": {
+        "privacy": "Photos are processed locally in the browser; no upload, account, chat, or public sharing is built in.",
+        "adultHelp": "Adult help is recommended for camera permission, photo choices, and downloads.",
+        "notes": "Uses camera or local image files and can download finished artwork."
+      },
+      "runtime": {
+        "type": "static",
+        "requiresServer": false,
+        "networkAccess": "none",
+        "storesData": false,
+        "externalDependencies": []
+      }
+    },
+    {
+      "slug": "old-rules",
+      "title": "Old Rules",
+      "description": "Choose a player, dodge the grandparents and Mr. Whiskers, collect keys, and escape the house.",
+      "date": "2026-01-24",
+      "dateSource": "earliest creation timestamp across project files",
+      "updatedAt": "2026-12-14T20:30:00-08:00",
+      "updatedAtSource": "Grandparents turn at a wall instead of freezing on patrol",
+      "summary": "A retro escape game about sneaking through Grandma's house, finding keys, and avoiding trouble.",
+      "href": "./projects/old-rules/old-rules-game.html",
+      "screenshot": "./projects/old-rules/screenshot.jpg",
+      "entry": "old-rules-game.html",
+      "cta": "Escape the house",
+      "tags": [
+        "retro",
+        "escape"
+      ],
+      "order": 70,
+      "shelf": true,
+      "ageRange": "8-12",
+      "interaction": [
+        "keyboard",
+        "pointer"
+      ],
+      "safety": {
+        "privacy": "Local-only play with no accounts, chat, sharing, or saved data.",
+        "adultHelp": "Adult preview may be useful because the theme includes sneaking and being chased.",
+        "notes": "Retro escape game with cartoon household trouble and mild chase tension."
+      },
+      "runtime": {
+        "type": "static",
+        "requiresServer": false,
+        "networkAccess": "none",
+        "storesData": false,
+        "externalDependencies": []
+      }
+    },
+    {
       "slug": "gingerbread-workshop",
       "title": "Gingerbread Workshop",
       "description": "Decorate seven flat pieces and explore a 3D house with a bed, bedside table, and lamp. A creative sketch for a future real-world build.",
@@ -314,82 +390,6 @@
         "privacy": "Local-only animation with no accounts, chat, sharing, or saved data.",
         "adultHelp": "None required for ordinary viewing.",
         "notes": "Screensaver-style motion; keep animation calm and avoid flashing effects."
-      },
-      "runtime": {
-        "type": "static",
-        "requiresServer": false,
-        "networkAccess": "none",
-        "storesData": false,
-        "externalDependencies": []
-      }
-    },
-    {
-      "slug": "photo-by-numbers",
-      "title": "Photo by Numbers",
-      "description": "Turn photos into line drawings with selectable edge algorithms, then color and download the result.",
-      "date": "2025-11-30",
-      "dateSource": "earliest creation timestamp across project files",
-      "updatedAt": "2026-07-12T23:14:12-07:00",
-      "updatedAtSource": "latest project-content commit; excludes gallery previews, project metadata and documentation",
-      "summary": "A photo-to-coloring-page tool with webcam or upload input, edge detection, and interactive coloring.",
-      "href": "./projects/photo-by-numbers/",
-      "screenshot": "./projects/photo-by-numbers/screenshot.jpg",
-      "entry": "index.html",
-      "cta": "Make a coloring page",
-      "tags": [
-        "art",
-        "camera"
-      ],
-      "order": 50,
-      "shelf": true,
-      "ageRange": "8-12 with adult help",
-      "interaction": [
-        "camera",
-        "file-upload",
-        "pointer",
-        "touch"
-      ],
-      "safety": {
-        "privacy": "Photos are processed locally in the browser; no upload, account, chat, or public sharing is built in.",
-        "adultHelp": "Adult help is recommended for camera permission, photo choices, and downloads.",
-        "notes": "Uses camera or local image files and can download finished artwork."
-      },
-      "runtime": {
-        "type": "static",
-        "requiresServer": false,
-        "networkAccess": "none",
-        "storesData": false,
-        "externalDependencies": []
-      }
-    },
-    {
-      "slug": "old-rules",
-      "title": "Old Rules",
-      "description": "Choose a player, dodge the grandparents and Mr. Whiskers, collect keys, and escape the house.",
-      "date": "2026-01-24",
-      "dateSource": "earliest creation timestamp across project files",
-      "updatedAt": "2026-07-12T22:50:56-07:00",
-      "updatedAtSource": "latest project-content commit; excludes gallery previews, project metadata and documentation",
-      "summary": "A retro escape game about sneaking through Grandma's house, finding keys, and avoiding trouble.",
-      "href": "./projects/old-rules/old-rules-game.html",
-      "screenshot": "./projects/old-rules/screenshot.jpg",
-      "entry": "old-rules-game.html",
-      "cta": "Escape the house",
-      "tags": [
-        "retro",
-        "escape"
-      ],
-      "order": 70,
-      "shelf": true,
-      "ageRange": "8-12",
-      "interaction": [
-        "keyboard",
-        "pointer"
-      ],
-      "safety": {
-        "privacy": "Local-only play with no accounts, chat, sharing, or saved data.",
-        "adultHelp": "Adult preview may be useful because the theme includes sneaking and being chased.",
-        "notes": "Retro escape game with cartoon household trouble and mild chase tension."
       },
       "runtime": {
         "type": "static",

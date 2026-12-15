@@ -644,22 +644,7 @@
             }
 
             update() {
-                // Patrol movement
-                const target = this.patrol[this.patrolIndex];
-                const dx = target.x - this.x;
-                const dy = target.y - this.y;
-                const dist = Math.hypot(dx, dy);
-
-                if (dist < 5) {
-                    this.patrolIndex = (this.patrolIndex + 1) % this.patrol.length;
-                } else {
-                    OldRulesCore.moveWithCollisions(
-                        this,
-                        (dx / dist) * this.speed,
-                        (dy / dist) * this.speed,
-                        currentObstacles()
-                    );
-                }
+                OldRulesCore.stepPatrol(this, currentObstacles());
 
                 this.animFrame = (this.animFrame + 0.1) % 4;
 

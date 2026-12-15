@@ -2,6 +2,8 @@ import { defineConfig, devices } from "@playwright/test";
 
 export default defineConfig({
   testDir: "./tests",
+  // tests/ also holds node --test files (*.test.mjs); Playwright runs only specs.
+  testMatch: "**/*.spec.mjs",
   outputDir: "./test-results",
   reporter: [["list"]],
   // 3D pages draw in software here, so the first view can take several seconds.

@@ -66,6 +66,25 @@ function assertSafety(metadata, slug) {
   assertString(metadata.safety.notes, "safety.notes", slug);
 }
 
+// new-project.mjs writes "TBD" into the fields a parent reads before a kid
+// plays. A project can't go on the shelf until someone has filled them in.
+function assertNoPlaceholders(metadata, slug) {
+  const fields = {
+    ageRange: metadata.ageRange,
+    "safety.privacy": metadata.safety.privacy,
+    "safety.adultHelp": metadata.safety.adultHelp,
+    "safety.notes": metadata.safety.notes
+  };
+
+  for (const [label, value] of Object.entries(fields)) {
+    if (/\bTBD\b/i.test(value)) {
+      throw new Error(
+        `${slug}/project.json ${label} still says TBD. Fill it in, or set "shelf": false until it is ready.`
+      );
+    }
+  }
+}
+
 function assertRuntime(metadata, slug) {
   assertObject(metadata.runtime, "runtime", slug);
   assertString(metadata.runtime.type, "runtime.type", slug);
@@ -102,9 +121,35 @@ function assertRuntime(metadata, slug) {
   ) {
     throw new Error(`${slug}/project.json cannot list external dependencies when networkAccess is none.`);
   }
+
+  if (
+    metadata.runtime.networkAccess === "declared-external-dependency" &&
+    !metadata.runtime.externalDependencies.length
+  ) {
+    throw new Error(
+      `${slug}/project.json networkAccess is declared-external-dependency but lists no externalDependencies.`
+    );
+  }
 }
 
-function projectRecord(slug, metadata) {
+// Date.parse accepts 2026-02-30 and rolls it over to March, so read the parts
+// back and check the date is the one that was written.
+function isCalendarDate(value) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+
+  if (!match) {
+    return false;
+  }
+
+  const [year, month, day] = match.slice(1).map(Number);
+  const date = new Date(0);
+
+  date.setUTCFullYear(year, month - 1, day);
+
+  return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
+}
+
+export function projectRecord(slug, metadata) {
   assertString(metadata.title, "title", slug);
   assertString(metadata.summary, "summary", slug);
 
@@ -114,11 +159,18 @@ function projectRecord(slug, metadata) {
 
   if (metadata.date !== undefined) {
     assertString(metadata.date, "date", slug);
+
+    // landing.js formats this date; an unparseable one would throw there
+    // and blank every card on the shelf, not just this one.
+    if (!isCalendarDate(metadata.date)) {
+      throw new Error(`${slug}/project.json date must be a calendar date like 2026-05-23.`);
+    }
   }
 
   if (metadata.updatedAt !== undefined &&
       (typeof metadata.updatedAt !== "string" ||
        !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:Z|[+-]\d{2}:\d{2})$/.test(metadata.updatedAt) ||
+       !isCalendarDate(metadata.updatedAt.slice(0, 10)) ||
        !Number.isFinite(Date.parse(metadata.updatedAt)))) {
     throw new Error(`${slug}/project.json updatedAt must be an ISO timestamp with a timezone.`);
   }
@@ -149,6 +201,10 @@ function projectRecord(slug, metadata) {
   assertScreenshot(metadata.screenshot, slug);
   assertSafety(metadata, slug);
   assertRuntime(metadata, slug);
+
+  if (metadata.shelf !== false) {
+    assertNoPlaceholders(metadata, slug);
+  }
 
   return {
     slug,

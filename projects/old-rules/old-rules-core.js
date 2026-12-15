@@ -26,6 +26,29 @@
         if (!collidesAt(entity.x, entity.y + dy)) entity.y += dy;
     }
 
+    // Walk an enemy one step toward its current patrol waypoint. If a wall,
+    // furniture or a closed door stops it completely, head for the next
+    // waypoint instead, so a patrol never freezes in place.
+    function stepPatrol(enemy, obstacles) {
+        const target = enemy.patrol[enemy.patrolIndex];
+        const dx = target.x - enemy.x;
+        const dy = target.y - enemy.y;
+        const dist = Math.hypot(dx, dy);
+
+        if (dist < 5) {
+            enemy.patrolIndex = (enemy.patrolIndex + 1) % enemy.patrol.length;
+            return;
+        }
+
+        const startX = enemy.x;
+        const startY = enemy.y;
+        moveWithCollisions(enemy, (dx / dist) * enemy.speed, (dy / dist) * enemy.speed, obstacles);
+
+        if (enemy.x === startX && enemy.y === startY) {
+            enemy.patrolIndex = (enemy.patrolIndex + 1) % enemy.patrol.length;
+        }
+    }
+
     function canUseExit(collectedKeys, keysNeeded, doors) {
         return collectedKeys >= keysNeeded && doors.every((door) => door.open);
     }
@@ -60,6 +83,7 @@
         rectsOverlap,
         blockingRects,
         moveWithCollisions,
+        stepPatrol,
         canUseExit,
         createLifecycle
     };

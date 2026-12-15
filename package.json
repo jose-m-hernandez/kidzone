@@ -5,6 +5,8 @@
   "type": "module",
   "scripts": {
     "check": "node ./scripts/check.mjs",
+    "test": "node --test",
+    "serve": "node ./server.mjs",
     "snapshots": "playwright test",
     "snapshots:install": "playwright install chromium"
   },

@@ -15,4 +15,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24.x
+          cache: npm
       - run: node ./scripts/check.mjs
+      # Logic tests only. Some import three.js or cannon-es from devDependencies.
+      # Playwright browser tests are run by hand; see README "Run the tests".
+      - run: npm ci
+      - run: node --test

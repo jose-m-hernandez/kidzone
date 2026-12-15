@@ -127,7 +127,12 @@ export class CannyAlgorithm extends BaseAlgorithm {
         const edges = new Uint8ClampedArray(suppressed.length);
 
         for (let i = 0; i < suppressed.length; i++) {
-            if (suppressed[i] >= highThreshold) {
+            // A pixel with no gradient (flat area, border, or removed by
+            // non-maximum suppression) is never an edge, even when a slider
+            // is at 0. Otherwise a 0 threshold paints the whole page black.
+            if (suppressed[i] === 0) {
+                edges[i] = 255;
+            } else if (suppressed[i] >= highThreshold) {
                 edges[i] = 0; // Strong edge (black)
             } else if (suppressed[i] >= lowThreshold) {
                 edges[i] = 128; // Weak edge (gray)
