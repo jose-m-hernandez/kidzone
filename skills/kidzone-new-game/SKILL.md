@@ -142,6 +142,8 @@ After the review is approved, follow the repo's Kidzone conventions:
 - Make `project.json` follow `projects/PROJECT_CONTRACT.md`.
 - Use `projects/_template/` or `node ./scripts/new-project.mjs` when the repo state allows it.
 - Run `node ./scripts/update-project-index.mjs` after metadata changes when possible.
+- `new-project.mjs` starts the game with `"shelf": false` and TBD safety notes.
+  Fill the notes in from the parent review, then remove the `shelf` line.
 - Run `node ./scripts/check.mjs` before considering the work done when possible.
 - Add a few focused tests for the core loop and anything that broke before.
   Keep it light; see "Game Change Done" in `AGENTS.md`.

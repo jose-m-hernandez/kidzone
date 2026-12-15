@@ -47,7 +47,7 @@ async function personalizeTemplate(projectRoot) {
   );
   await writeFile(
     join(projectRoot, "README.md"),
-    `# ${title}\n\nStart with one small playable idea and keep this project folder self-contained.\n\nUpdate project.json before publishing so age fit, safety, privacy, and runtime notes match the project.\n`,
+    `# ${title}\n\nStart with one small playable idea and keep this project folder self-contained.\n\nUpdate project.json before publishing so age fit, safety, privacy, and runtime notes match the project. It starts with \"shelf\": false; remove that line once nothing says TBD.\n`,
     "utf8"
   );
 }

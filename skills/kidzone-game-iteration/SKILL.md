@@ -87,9 +87,11 @@ Run the repo check before calling the work done:
 
 ```sh
 node ./scripts/check.mjs
+npm test
 ```
 
-Also run `git diff --check` for whitespace and patch hygiene.
+`npm test` runs every `node --test` file and needs `npm ci` once. CI runs both
+commands on the pull request. Also run `git diff --check` for whitespace and patch hygiene.
 
 For significant frontend changes, preview with the local static server:
 

@@ -1,9 +1,20 @@
 # Kidzone Agent Notes
 
-## Product Guess
+Kidzone is a safe, engaging collection of small web games and tools that help
+kids make things, play, and explore with confidence. Kids and a parent shape
+each game; agents draft and change it.
 
-Kidzone should be a safe, engaging collection of small web projects that help
-kids make things, play, and explore with confidence.
+## Start Here
+
+| You want to | Read or run |
+|---|---|
+| Make a new game | `skills/kidzone-new-game/SKILL.md` |
+| Change an existing game | `skills/kidzone-game-iteration/SKILL.md`, then the game's own README |
+| Understand how the site fits together | `docs/ARCHITECTURE.md` |
+| Know what `project.json` must say | `projects/PROJECT_CONTRACT.md` |
+| Find a known bug to fix | `docs/NEXT.md` |
+| Reuse a loop, input or reset pattern | `docs/PATTERNS.md` |
+| Check your work | `node ./scripts/check.mjs`, `npm test` (after `npm ci`) |
 
 ## Working Guidance
 
@@ -51,8 +62,11 @@ Good sense, not gates:
 
 A game change is ready to merge when:
 
-- `node --test` for the project's tests and `node ./scripts/check.mjs` pass.
-- The project's Playwright spec passes, if it has one.
+- `node ./scripts/check.mjs` and `npm test` (all `node --test` files) pass.
+  CI runs both; it does not run Playwright.
+- The project's Playwright spec passes, if it has one. It needs
+  `npm run snapshots:install` once; if the browser download is blocked, say so
+  in the PR instead of skipping silently.
 - You played it once on desktop and at phone width, and the console is clean.
 - The PR says what changed and any known rough edges, such as untested devices.
 
@@ -70,7 +84,8 @@ checks are required. Use them only when a change is risky enough to need them.
 ## Pages Layout
 
 - The repository root is the Kidzone landing page.
-- A publishable mini-project should expose `projects/<project-slug>/index.html`.
+- A publishable mini-project should expose `projects/<project-slug>/index.html`,
+  or the file its `project.json` names as `entry`.
 - A publishable mini-project should include `project.json` metadata for the
   generated landing page index.
 - `project.json` should follow `projects/PROJECT_CONTRACT.md`, including age
@@ -78,13 +93,17 @@ checks are required. Use them only when a change is risky enough to need them.
   dependency declarations.
 - `projects/_template/` is the starting point for a new mini-project.
 - Use `node ./scripts/new-project.mjs` for new folders and
-  `node ./scripts/update-project-index.mjs` after metadata changes.
+  `node ./scripts/update-project-index.mjs` after metadata changes. A new
+  project starts with `"shelf": false` and TBD safety notes; the index refuses
+  TBD for any project on the shelf, so fill them in before removing that line.
 - Run `node ./scripts/check.mjs` before pushing project metadata or script
   changes.
 - Do not end a commit message with a `Key: value` line such as `Verification:`; git reads that last paragraph as a trailer, and the public push gate refuses it.
 - Do not assume deployment at `/`; Kidzone may be served below a repository path.
 - Use the local static server for preview needs, but keep publishable projects
-  deployable to GitHub Pages without server-only behavior.
+  deployable to GitHub Pages without server-only behavior. `server.mjs` mirrors
+  Pages: folder URLs redirect to a trailing slash, and `.git`, `.github` and
+  `node_modules` are not served.
 - Run Playwright per spec file, and split a large spec with `--grep` or line
   numbers plus `--global-timeout=280000`. Agent sessions stall on a 10-minute
   no-output watchdog, and `tests/splat-lab.spec.mjs` alone takes about 5 minutes.
