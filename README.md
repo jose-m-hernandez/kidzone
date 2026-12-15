@@ -2,13 +2,13 @@
 
 [![Checks](https://github.com/jose-m-hernandez/kidzone/actions/workflows/checks.yml/badge.svg)](https://github.com/jose-m-hernandez/kidzone/actions/workflows/checks.yml)
 
-**Sixteen small browser games and creative tools, made by kids with a parent and an AI coding agent, with safety rules the build checks on every push.**
+**Fifteen small browser games and creative tools, made by kids with a parent and an AI coding agent, with safety rules the build checks on every push.**
 
 **Play them now: https://jose-m-hernandez.github.io/kidzone/**
 
 ![A gingerbread house with candy-striped turrets, a purple icing roof and a stepping-stone path, standing in a snowy field of pine trees](projects/gingerbread-workshop/screenshot.jpg)
 
-*Gingerbread Workshop: decorate seven flat panels, then look around the house you built in 3D.*
+*[Gingerbread Workshop](https://jose-m-hernandez.github.io/kidzone/projects/gingerbread-workshop/): paint seven flat panels with icing and candy, then look around the house you built in 3D (three.js). Keep it as a file or a postcard. The same files also run as a Claude artifact.*
 
 A kid brings the idea. An agent drafts the game. The kid and a parent play it,
 talk about what should change, and refine it one small pull request at a time.
@@ -22,8 +22,8 @@ crew of young game designers.
 
 | | | |
 |:-:|:-:|:-:|
-| [![Gingerbread Workshop](projects/gingerbread-workshop/screenshot.jpg)](https://jose-m-hernandez.github.io/kidzone/projects/gingerbread-workshop/) | [![Splat Lab](projects/splat-lab/screenshot.jpg)](https://jose-m-hernandez.github.io/kidzone/projects/splat-lab/) | [![Cheese World](projects/cheeseworld/screenshot.jpg)](https://jose-m-hernandez.github.io/kidzone/projects/cheeseworld/) |
-| **[Gingerbread Workshop](https://jose-m-hernandez.github.io/kidzone/projects/gingerbread-workshop/)**<br>Paint panels with icing and candy, assemble the house in 3D with three.js, and keep it as a file or a postcard. The same files also run as a Claude artifact. | **[Splat Lab](https://jose-m-hernandez.github.io/kidzone/projects/splat-lab/)**<br>Drop fruit from different heights and see what splats. Physics by cannon-es, and every result is written out in words, not only drawn. | **[Cheese World](https://jose-m-hernandez.github.io/kidzone/projects/cheeseworld/)**<br>A platformer with a built-in level editor. Player-made levels stay in this browser. |
+| [![Dad's Dodge Dance](projects/dads-dodge-dance/screenshot.jpg)](https://jose-m-hernandez.github.io/kidzone/projects/dads-dodge-dance/) | [![Splat Lab](projects/splat-lab/screenshot.jpg)](https://jose-m-hernandez.github.io/kidzone/projects/splat-lab/) | [![Cheese World](projects/cheeseworld/screenshot.jpg)](https://jose-m-hernandez.github.io/kidzone/projects/cheeseworld/) |
+| **[Dad's Dodge Dance](https://jose-m-hernandez.github.io/kidzone/projects/dads-dodge-dance/)**<br>Toss soft water balloons while Dad dances across the backyard. Dad is in on the joke and cheers for gentle tosses. | **[Splat Lab](https://jose-m-hernandez.github.io/kidzone/projects/splat-lab/)**<br>Drop fruit from different heights and see what splats. Physics by cannon-es, and every result is written out in words, not only drawn. | **[Cheese World](https://jose-m-hernandez.github.io/kidzone/projects/cheeseworld/)**<br>A platformer with a built-in level editor. Player-made levels stay in this browser. |
 | [![Photo by Numbers](projects/photo-by-numbers/screenshot.jpg)](https://jose-m-hernandez.github.io/kidzone/projects/photo-by-numbers/) | [![Haunted Maze Walk](projects/haunted-maze/screenshot.jpg)](https://jose-m-hernandez.github.io/kidzone/projects/haunted-maze/) | [![Color Mixer Lab](projects/color-mixer-lab/screenshot.jpg)](https://jose-m-hernandez.github.io/kidzone/projects/color-mixer-lab/) |
 | **[Photo by Numbers](https://jose-m-hernandez.github.io/kidzone/projects/photo-by-numbers/)**<br>Turn a photo into a coloring page. Canny, Sobel and Laplacian edge detection, written from scratch in plain JavaScript. | **[Haunted Maze Walk](https://jose-m-hernandez.github.io/kidzone/projects/haunted-maze/)**<br>Ten gently spooky maze levels for pointer, touch or keyboard, with the game's status in text as well as on screen. | **[Color Mixer Lab](https://jose-m-hernandez.github.io/kidzone/projects/color-mixer-lab/)**<br>Mix paint to match five mystery colors. The mixing math is a pure module with its own tests. |
 
