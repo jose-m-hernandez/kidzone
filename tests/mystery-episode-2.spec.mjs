@@ -23,7 +23,7 @@ for(const narrow of [false,true]){
  test('Midnight Snack complete '+(narrow?'phone reduced motion':'desktop animated')+' investigation',async({page,baseURL})=>{
   await page.setViewportSize(narrow?{width:390,height:844}:{width:1280,height:900});
   await page.emulateMedia({reducedMotion:narrow?'reduce':'no-preference'});
-  await page.addInitScript(()=>{window.plateStarts=0;window.departureWhines=0;const original=HTMLMediaElement.prototype.play;HTMLMediaElement.prototype.play=function(...args){if(this.src.includes('tippie-whimper.wav')){window.departureWhines++;window.departureWhine=this;}if(this.src.includes('plate-smash.mp3')){this.addEventListener('playing',()=>window.plateStarts++,{once:true});window.plateSound=this;}return original.apply(this,args);};});
+  await page.addInitScript(()=>{window.plateStarts=0;window.departureWhines=0;const original=HTMLMediaElement.prototype.play;HTMLMediaElement.prototype.play=function(...args){if(this.src.includes('tippie-whimper.wav')){window.departureWhines++;window.departureWhine=this;}if(this.src.includes('arlo-purr.mp3'))window.cartoonPurr=this;if(this.src.includes('plate-smash.mp3')){this.addEventListener('playing',()=>window.plateStarts++,{once:true});window.plateSound=this;}return original.apply(this,args);};});
   const errors=[],remote=[];page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>{if(!r.url().startsWith(new URL(baseURL).origin)&&!r.url().startsWith('data:'))remote.push(r.url());});
   await page.goto(root);await expect(page.getByRole('heading',{name:'Choose a Mystery'})).toBeVisible();
   await page.getByRole('link',{name:/Episode 2/}).click();await expect(page.getByRole('button',{name:'Click to begin',exact:true})).toHaveCount(0);await phase(page,'sleeping');
@@ -132,8 +132,17 @@ for(const narrow of [false,true]){
   await expect(page.locator('#play')).toHaveClass(/solved/);await expect(page.locator('#board-status')).toHaveText('The pictures are in order. Ready to play!');
   await page.screenshot({path:'/private/tmp/snack-detective-board-'+(narrow?'phone':'desktop')+'.png',fullPage:true});
   await page.locator('#play').click();await phase(page,'replay');
-  if(!narrow){await page.waitForTimeout(500);await page.evaluate(()=>window.dispatchEvent(new Event('blur')));const room=await page.locator('#room').textContent();await page.waitForTimeout(500);expect(await page.locator('#room').textContent()).toBe(room);await page.evaluate(()=>window.dispatchEvent(new Event('focus')));}
-  await phase(page,'dialogue');await page.waitForFunction(()=>window.plateStarts===2);await finishDialogue(page);await phase(page,'end');
+  if(!narrow){
+   const frame=()=>page.locator('#scene').evaluate(c=>{const bytes=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let hash=2166136261;for(let i=0;i<bytes.length;i+=16)hash=Math.imul(hash^bytes[i],16777619);return hash>>>0;});
+   await page.waitForTimeout(500);await page.evaluate(()=>window.dispatchEvent(new Event('blur')));const paused=await frame();await page.waitForTimeout(500);expect(await frame()).toBe(paused);
+   await page.evaluate(()=>window.dispatchEvent(new Event('focus')));await expect.poll(frame,{timeout:2000}).not.toBe(paused);
+  }
+  await expect(page.locator('#speech')).toBeHidden();await expect(page.locator('#cartoon-line')).toBeVisible();await expect(page.locator('#cartoon-line')).toContainText('Food coma…');
+  await page.screenshot({path:'/private/tmp/snack-cartoon-jose-'+(narrow?'phone':'desktop')+'.png',fullPage:true});
+  await expect(page.locator('#cartoon-line')).toBeHidden();await expect(page.locator('#snack-game')).toHaveAttribute('data-cartoon-moment','tippie-runs',{timeout:30000});
+  await expect(page.locator('#speech')).toBeHidden();await page.screenshot({path:'/private/tmp/snack-cartoon-tippie-'+(narrow?'phone':'desktop')+'.png',fullPage:true});
+  await phase(page,'dialogue');await expect(page.locator('#cartoon-line')).toBeHidden();expect(await page.evaluate(()=>window.cartoonPurr?.paused)).toBe(true);
+  await page.waitForFunction(()=>window.plateStarts===2);await finishDialogue(page);await phase(page,'end');
   await expect(page.locator('#the-end')).toBeVisible();expect(errors).toEqual([]);expect(remote).toEqual([]);
   await page.getByRole('button',{name:'Choose Episode',exact:true}).click();await expect(page.getByRole('heading',{name:'Choose a Mystery'})).toBeVisible();
   // The other episode starts through the same menu and can return safely.
