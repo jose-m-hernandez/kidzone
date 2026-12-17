@@ -178,6 +178,7 @@ window.TreeArt = function(canvas, room, options={}) {
  r(7,14,4,2,'#eee1c4');r(7,14,2,2,jose?'#8b8e50':'#5b9db8');r(7,23,5,1,'#995f51');r(9,25,4,1,'#e5b48c');
  r(14,32,13,30,jose?'#eee6d2':'#477b9f');r(25,35,4,23,jose?'#dcd5c3':'#3b6587');r(10,33,6,27,jose?'#f5eedb':'#5488a8');r(13,62,13,29,jose?'#22272e':'#828aa7');r(12,89,15,4,'#333a46');
  if(!jose&&expression==='startled'){line(6,10,10,9,'#827252');r(7,13,5,4,'#f4ead5');r(8,14,2,3,'#5b9db8');g.fillStyle='#995f51';g.beginPath();g.ellipse(9,23,2,2,0,0,Math.PI*2);g.fill();}
+ if(!jose&&expression==='suspicious'){r(5,9,8,5,'#d8a37e');line(6,10,11,9,'#827252');r(7,14,4,1,'#b9826b');}
  faceMotion(jose,true);if(jose)joseHair(true);else desireeHair(true,true);g.restore();return;
  }
  // Front view: tapered cheeks/jaw, a visible neck, and a shaped neckline.
@@ -188,6 +189,7 @@ window.TreeArt = function(canvas, room, options={}) {
  if(!jose&&expression==='concerned'){poly([[6,12],[10,10],[12,10],[12,11],[7,14]],'#71634e');poly([[17,10],[19,10],[23,13],[22,14],[17,11]],'#71634e')}else if(!jose&&expression==='exasperated'){poly([[6,12],[10,10],[12,11],[7,13]],'#71634e');poly([[17,12],[22,14],[22,15],[17,13]],'#71634e')}else{r(6,13,5,1,jose?'#634735':'#827252');r(17,13,5,1,jose?'#634735':'#827252');}
  r(7,16,3,2,'#eee1c4');r(18,16,3,2,'#eee1c4');r(8,16,2,2,jose?'#8b8e50':'#5b9db8');r(18,16,2,2,jose?'#8b8e50':'#5b9db8');
  r(13,18,1,4,'#bf886a');r(13,22,3,1,'#bf886a');if(!jose&&expression==='concerned'){g.fillStyle='#854c46';g.beginPath();g.ellipse(14,25,2.5,3,0,0,Math.PI*2);g.fill()}else if(!jose&&expression==='exasperated'){r(11,24,7,4,'#854c46');r(12,24,5,1,'#f4d8bc');r(13,27,4,1,'#b76f63')}else{r(11,25,7,1,'#995f51');if(jose)r(12,25,5,1,'#f3dfc0');}r(12,28,4,1,'#e5b48c');
+ if(!jose&&expression==='suspicious'){r(5,10,18,5,'#d8a37e');line(6,12,11,12,'#827252');line(17,10,22,9,'#827252');r(7,16,5,1,'#b9826b');r(17,16,5,1,'#b9826b');}
  if(!jose&&expression==='startled'){for(const ex of [7,18]){r(ex-1,14,6,5,'#f4ead5');r(ex+1,15,2,3,'#5b9db8');line(ex-1,11,ex+3,10,'#827252');}r(10,23,9,5,'#d8a37e');g.fillStyle='#995f51';g.beginPath();g.ellipse(14,25,2.5,2.5,0,0,Math.PI*2);g.fill();}
  faceMotion(jose);
  if(!jose&&options.dadJokeReaction){

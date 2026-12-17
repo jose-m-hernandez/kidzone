@@ -1,7 +1,8 @@
 import {test,expect} from '@playwright/test';
 const root='/projects/my-mystery-game/';
 async function finishDialogue(page){
- for(let i=0;i<35&&['dialogue','joke'].includes(await page.locator('#snack-game').getAttribute('data-phase'));i++){
+ for(let i=0;i<35&&['dialogue','joke','discoveryglance'].includes(await page.locator('#snack-game').getAttribute('data-phase'));i++){
+  if(await page.locator('#snack-game').getAttribute('data-phase')==='discoveryglance')await phase(page,'dialogue');
   await page.locator('#speech').press('Enter');await page.waitForTimeout(30);
  }
 }
@@ -15,7 +16,7 @@ for(const narrow of [false,true]){
  test('Midnight Snack complete '+(narrow?'phone reduced motion':'desktop animated')+' investigation',async({page,baseURL})=>{
   await page.setViewportSize(narrow?{width:390,height:844}:{width:1280,height:900});
   await page.emulateMedia({reducedMotion:narrow?'reduce':'no-preference'});
-  await page.addInitScript(()=>{window.plateStarts=0;const original=HTMLMediaElement.prototype.play;HTMLMediaElement.prototype.play=function(...args){if(this.src.includes('plate-smash.mp3')){this.addEventListener('playing',()=>window.plateStarts++,{once:true});window.plateSound=this;}return original.apply(this,args);};});
+  await page.addInitScript(()=>{window.plateStarts=0;window.departureWhines=0;const original=HTMLMediaElement.prototype.play;HTMLMediaElement.prototype.play=function(...args){if(this.src.includes('tippie-whimper.wav')){window.departureWhines++;window.departureWhine=this;}if(this.src.includes('plate-smash.mp3')){this.addEventListener('playing',()=>window.plateStarts++,{once:true});window.plateSound=this;}return original.apply(this,args);};});
   const errors=[],remote=[];page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>{if(!r.url().startsWith(new URL(baseURL).origin)&&!r.url().startsWith('data:'))remote.push(r.url());});
   await page.goto(root);await expect(page.getByRole('heading',{name:'Choose a Mystery'})).toBeVisible();
   await page.getByRole('link',{name:/Episode 2/}).click();await expect(page.getByRole('button',{name:'Click to begin',exact:true})).toHaveCount(0);await phase(page,'sleeping');
@@ -30,7 +31,8 @@ for(const narrow of [false,true]){
   expect(caption.y).toBeGreaterThan(speech.y+speech.height);
   // Jose turns toward Desiree and visibly articulates his unskipped reply.
   for(let i=0;i<12&&(await page.locator('#line').getAttribute('aria-label'))!=='I was hoping that was part of my dream.';i++){
-   await page.locator('#speech').press('Enter');await page.waitForTimeout(30);
+   if(await page.locator('#snack-game').getAttribute('data-phase')==='discoveryglance')await phase(page,'dialogue');
+  await page.locator('#speech').press('Enter');await page.waitForTimeout(30);
   }
   await expect(page.locator('#speaker')).toHaveText('Jose');
   await expect(page.locator('#line')).toHaveAttribute('aria-label','I was hoping that was part of my dream.');
@@ -54,11 +56,19 @@ for(const narrow of [false,true]){
   for(const room of ['bathroom','kitchen']){
    await page.getByRole('button',{name:'Walk to '+room,exact:true}).click();
    if(room==='bathroom')await expect(page.locator('#snack-game')).toHaveAttribute('data-room','bathroom');
-   else await phase(page,'dialogue');
+   else {if(!narrow){await phase(page,'discoveryarrival');await expect(page.locator('#speech')).toBeHidden();await expect(page.locator('#snack-game')).toHaveAttribute('data-discovery-reaction','surprised');}await phase(page,'dialogue');}
   }
   await expect(page.locator('#line')).toHaveAttribute('aria-label','I went to bed with leftover turkey. Now I have three very full suspects.');
+  await expect(page.locator('#snack-game')).toHaveAttribute('data-discovery-reaction','suspicious');
+  await page.waitForFunction(()=>document.querySelector('#line').textContent===document.querySelector('#line').getAttribute('aria-label'));await page.locator('#speech').press('Enter');
+  await expect(page.locator('#line')).toHaveAttribute('aria-label','Before we jump to conclusions… is the pie okay?');
+  await page.waitForFunction(()=>document.querySelector('#line').textContent===document.querySelector('#line').getAttribute('aria-label'));await page.locator('#speech').press('Enter');
+  if(!narrow){await phase(page,'discoveryglance');await expect(page.locator('#speech')).toBeHidden();}
+  await phase(page,'dialogue');await expect(page.locator('#snack-game')).toHaveAttribute('data-discovery-reaction','glancing-back');
+  await expect(page.locator('#line')).toHaveAttribute('aria-label','Interesting first question, Jose.');
   await finishDialogue(page);await phase(page,'explore');
   await expect(page.locator('[data-id="tippie"]')).toHaveCount(0);
+  expect(await page.evaluate(()=>window.departureWhines)).toBe(1);await page.waitForFunction(()=>window.departureWhine.paused);
   await page.getByRole('button',{name:'Close the refrigerator',exact:true}).click();
   await phase(page,'joke');await finishDialogue(page);
   await page.locator('[data-id="max"]').focus();await page.locator('[data-id="max"]').press('Shift+F10');

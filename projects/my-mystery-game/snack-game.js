@@ -3,7 +3,7 @@
  const $=s=>document.querySelector(s), R=SnackRules, S=SnackStory, reduced=matchMedia('(prefers-reduced-motion: reduce)');
  const tw=createTreeTypewriter({reduced});
  let state=R.fresh(), started=false, x=105, target=105, pendingRoom=null, time=0, last=0, raf=0, suspended=false;
- let sequence=null, transition=0, captionTime=0, beepTime=0, musicTime=0, musicNote=0, glow=0, reaction=0, acorn=0;
+ let sequence=null, transition=0, captionTime=0, beepTime=0, musicTime=0, musicNote=0, glow=0, reaction=0, acorn=0, whineTime=0;
  let detailClue=null, detailNew=false, queue=[], returnFocus=null, confirmAction=null, drag=null, keyDrag=null, replay=0, replayTime=0, replayCue=false;
  const durations=[3.4,2.5,3.3,3.8], rooms={bedroom:'The bedroom',bathroom:'The bathroom',kitchen:'The kitchen',living:'The living room'};
  const audio={
@@ -40,9 +40,9 @@
  function advance(){
   if(!started||modal()||suspended)return;
   if(!$('#observation').hidden){$('#observation').hidden=true;return;}
-  if(!sequence)return;
+  if(!sequence||!['dialogue','joke'].includes(state.phase))return;
   if(tw.active){tw.finish();return;}
-  if(sequence.index<sequence.lines.length-1){sequence.index++;say(...sequence.lines[sequence.index]);return;}
+  if(sequence.index<sequence.lines.length-1){sequence.index++;if(sequence.lines===S.discovery&&sequence.index===2){clearSpeech();state.phase='discoveryglance';transition=0;render();announce('Desiree glances back toward Jose with one eyebrow raised.');if(reduced.matches)finishDiscoveryGlance();return;}say(...sequence.lines[sequence.index]);return;}
   const finished=sequence;sequence=null;clearSpeech();
   if(finished.kind==='joke'){audio.play('laugh');reaction=1.5;}
   finished.done();startLoop();
@@ -77,11 +77,13 @@
   if(reduced.matches)finishCrashReaction();else startLoop();
  }
  function finishCrashReaction(){showSequence(S.clatter,explore);}
- function startRun(){state.phase='run';transition=0;render();announce('Tippie runs into the living room. Follow when you are ready.');startLoop();}
+ function startRun(){state.phase='run';transition=0;audio.play('tippie');whineTime=1.1;caption('Tippie gives a little whine.',1.1);render();announce('Tippie whines and runs into the living room. Follow when you are ready.');startLoop();}
+ function finishDiscoveryArrival(){showSequence(S.discovery,startRun);}
+ function finishDiscoveryGlance(){state.phase='dialogue';render();say(...sequence.lines[sequence.index]);$('#speech').focus();}
  function enter(room){
   if(!R.routes[state.room].includes(room))return;
   audio.stop();pendingRoom=null;state.room=room;x=target=room==='bedroom'?78:room==='living'?35:105;clearSpeech();$('#observation').hidden=true;
-  if(room==='kitchen'&&!state.discovered){state.discovered=true;showSequence(S.discovery,startRun);}
+  if(room==='kitchen'&&!state.discovered){state.discovered=true;state.phase='discoveryarrival';transition=0;target=x;render();announce('Desiree stops in the doorway, eyes wide at the open refrigerator and three suspects.');if(reduced.matches)finishDiscoveryArrival();else startLoop();}
   else {explore();maybeJoke();}
  }
  function move(room,instant=false){
@@ -127,9 +129,12 @@
  function draw(){
   const s=sequence?.lines[sequence.index]?.[0]||'';
   const reacting=state.phase==='crashreaction',crashLine=sequence?.lines===S.clatter,hearingCrash=reacting||crashLine;
+  const discovery=state.room==='kitchen'&&(state.phase==='discoveryarrival'||state.phase==='discoveryglance'||sequence?.lines===S.discovery);
+  const lookingBack=discovery&&(state.phase==='discoveryglance'||sequence?.index===2);
+  $('#snack-game').dataset.discoveryReaction=discovery?(state.phase==='discoveryarrival'?'surprised':lookingBack?'glancing-back':'suspicious'):'';
   const turned=hearingCrash&&(!reacting||transition>=.35||reduced.matches);
   $('#snack-game').dataset.crashReaction=hearingCrash?(turned?'turned-to-kitchen':'startled'):'';
-  SnackArt($('#scene'),state,{time,x,awake:started&&state.phase!=='sleeping',reduced:reduced.matches,walking:Math.abs(target-x)>.5,facing:turned?'left':target>x+.5?'right':target<x-.5?'left':'front',expression:hearingCrash?'startled':'neutral',startleLift:reacting&&!turned&&!reduced.matches?Math.sin(transition/.35*Math.PI)*2:0,
+  SnackArt($('#scene'),state,{time,x,awake:started&&state.phase!=='sleeping',reduced:reduced.matches,walking:Math.abs(target-x)>.5,facing:turned||lookingBack?'left':target>x+.5?'right':target<x-.5?'left':'front',expression:hearingCrash||state.phase==='discoveryarrival'?'startled':discovery?'suspicious':'neutral',startleLift:reacting&&!turned&&!reduced.matches?Math.sin(transition/.35*Math.PI)*2:0,
    progress:state.phase==='waking'?Math.min(1,transition/1.1):state.phase==='gettingup'?Math.min(1,transition/1.8):state.phase==='run'?Math.min(1,transition/1.1):state.phase==='peeking'?Math.min(1,transition/.7):Math.min(1,replayTime/durations[replay]),
    running:state.phase==='run',peeking:state.phase==='peeking',speaker:s,talking:tw.isActive($('#line')),reaction:reaction>0,
    laughing:reaction>0,acorn:acorn>0,event:state.phase==='replay'?replay:undefined,end:state.phase==='end'});
@@ -234,7 +239,7 @@
  function restart(){
   audio.stop();tw.clear();sequence=null;queue=[];detailNew=false;detailClue=null;cancelDrag();keyDrag=null;
   for(const d of document.querySelectorAll('dialog[open]'))d.close();
-  state=R.fresh();started=false;audio.on=true;$('#sound').textContent='Sound: on';$('#sound').setAttribute('aria-pressed','true');x=target=105;pendingRoom=null;time=transition=captionTime=beepTime=musicTime=glow=reaction=acorn=0;
+  state=R.fresh();started=false;audio.on=true;$('#sound').textContent='Sound: on';$('#sound').setAttribute('aria-pressed','true');x=target=105;pendingRoom=null;time=transition=captionTime=beepTime=musicTime=glow=reaction=acorn=whineTime=0;
   $('#caption').textContent='';$('#observation').hidden=true;$('#the-end').hidden=true;clearSpeech();render();begin();resume();startLoop();
  }
  function frame(now){
@@ -242,11 +247,14 @@
   const dt=last?Math.min((now-last)/1000,.05):0;last=now;
   if(!modal()){
    if(started){time+=dt;reaction=Math.max(0,reaction-dt);acorn=Math.max(0,acorn-dt);glow=Math.max(0,glow-dt);$('#bag').classList.toggle('new-clue',glow>0);}
+   if(whineTime>0){whineTime=Math.max(0,whineTime-dt);const m=audio.media.get('tippie');if(m){m.volume=.45*Math.min(1,whineTime/.2);if(!whineTime){m.pause();m.currentTime=0;}}}
    if(captionTime>0){captionTime-=dt;if(captionTime<=0)$('#caption').textContent='';}
    if(started&&state.fridgeOpen&&state.phase!=='replay'&&state.phase!=='end'){
     beepTime+=dt;if(beepTime>=3.5){beepTime=0;audio.cue('beep');caption('BEEP BEEP — from the kitchen',.55);}
    }
    if(started){musicTime+=dt;const circus=['replay','end'].includes(state.phase);if(musicTime>(circus?.19:.8)){musicTime=0;const notes=circus?[523,659,523,392,440,587,440,349]:[262,330,392,330];audio.tone(notes[musicNote++%notes.length],circus?.14:.55,0,circus?.012:.006);}}
+   if(state.phase==='discoveryarrival'){transition+=dt;if(transition>=.85)finishDiscoveryArrival();}
+   if(state.phase==='discoveryglance'){transition+=dt;if(transition>=.65)finishDiscoveryGlance();}
    if(state.phase==='waking'){transition+=dt;if(transition>=1.1)finishWake();}
    if(state.phase==='crashreaction'){transition+=dt;if(transition>=.95)finishCrashReaction();}
    if(state.phase==='gettingup'){transition+=dt;if(transition>=1.8||reduced.matches)finishGetUp();}

@@ -61,3 +61,5 @@ Approved addition: Tippie runs from the kitchen into the living room, and the pl
 Shape the four clues and the event pictures they reveal, one at a time.
 
 Latest presentation choices: flatter sleeping poses, no yellow dialogue outline, and a real plate-smash recording for the falling dish’s impact.
+
+Kitchen discovery: Desiree pauses with wide eyes before her first line, then gives the pets a tired, suspicious look. After Jose’s pie question she pauses to glance back with one eyebrow raised before replying. Existing lines stay click-paced. Tippie gives a short recorded whine as she runs to the living room. Reduced motion skips the timed entrance and glance while retaining the expressions and dialogue.
