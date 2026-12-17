@@ -57,6 +57,13 @@ for(const narrow of [false,true]){
   await page.waitForFunction(()=>window.plateStarts===1);
   await page.locator('#sound').click();expect(await page.evaluate(()=>window.plateSound.paused)).toBe(true);await page.locator('#sound').click();
   await finishDialogue(page);await phase(page,'explore');
+  const bedroomScene=await page.locator('#scene').boundingBox();await expect(page.locator('#targets .exit')).toHaveCount(2);
+  for(const [destination,cursor]of [['bathroom','n-resize'],['kitchen','e-resize']]){
+   const exit=page.getByRole('button',{name:'Walk to '+destination,exact:true}),box=await exit.boundingBox();
+   expect(box.x).toBeGreaterThan(bedroomScene.x);expect(box.x+box.width).toBeLessThan(bedroomScene.x+bedroomScene.width*.3);await expect(exit).toHaveCSS('cursor',cursor);
+   expect(await exit.evaluate(e=>getComputedStyle(e,'::after').color)).not.toBe('rgba(0, 0, 0, 0)');
+  }
+  await page.screenshot({path:'/private/tmp/snack-bedroom-doorway-'+(narrow?'phone':'desktop')+'.png',fullPage:true});
   for(const room of narrow?['bathroom','kitchen']:['kitchen']){
    await page.getByRole('button',{name:'Walk to '+room,exact:true}).click();
    if(room==='bathroom')await expect(page.locator('#snack-game')).toHaveAttribute('data-room','bathroom');

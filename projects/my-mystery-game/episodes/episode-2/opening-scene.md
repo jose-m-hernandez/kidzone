@@ -22,7 +22,7 @@ Desiree: “I’m going to check.”
 
 ## First player action
 
-The dialogue advances only when the player clicks. After the exchange, the player clicks to get Desiree out of bed and chooses either the bathroom doorway or the direct right-hand exit to the kitchen. Do not automatically move her through the rooms.
+The dialogue advances only when the player clicks. After the exchange, the player clicks to get Desiree out of bed and chooses either the bathroom doorway or the right-pointing kitchen arrow in the same doorway. Do not automatically move her through the rooms.
 
 As Desiree gets out of bed to investigate, a plate crashes off-screen in the kitchen. Trigger this once during her first get-out-of-bed sequence, rather than before the bedroom conversation or on later bed interactions. The player still chooses when to walk toward the kitchen. This sound does not reveal who caused it or award a clue.
 
@@ -70,4 +70,4 @@ Tippie’s discovery reaction: she freezes with her mouth closed, tilts her head
 
 Sleeping refinement: Desiree faces right toward Jose and Jose faces left toward Desiree, with gentle opposing head tilts on their pillows. Their chins no longer point upward; closed eyes, connected necks, blankets, and the click-to-wake sequence remain in place.
 
-Bedroom navigation: the existing upward doorway still opens the bathroom; the right edge now goes straight to the kitchen. The kitchen’s left edge has separate upper Bedroom and lower Bathroom exits, with destination names on hover/focus. Both paths are reversible; first-entry discovery still plays once, whichever route Desiree takes. Returning directly from the kitchen brings her in at the bedroom’s right edge, while bathroom returns use the open doorway.
+Bedroom navigation: two visible arrows sit together inside the open doorway. The upward arrow opens the bathroom, and the right-pointing arrow goes directly to the kitchen. There is no exit on the bedroom’s right edge. The kitchen’s left edge has separate upper Bedroom and lower Bathroom exits, with destination names on hover/focus. Both paths are reversible; first-entry discovery still plays once, whichever route Desiree takes. Desiree walks to the open doorway for either destination and returns through that doorway from either room.
