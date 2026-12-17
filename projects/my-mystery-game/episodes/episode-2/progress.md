@@ -30,7 +30,7 @@ Branch: `feat/mystery-episode-2`
 - The sturdy serving dish and lightweight plastic lid are approved; the dish makes the clatter and stays intact.
 - Four-picture order is approved: Jose leaves the dish out and refrigerator open → Max knocks the dish down → Arlo tries a piece and catches the lid → Tippie finishes the cleanup.
 
-- The opening scene starts with Desiree asleep and no Click to begin button. She wakes only when the player clicks her or the scene, then sleepily says, “What is that beeping?” Restart returns to the same sleeping state. Beep captions sit below the dialogue.
+- The opening scene starts with Desiree asleep and no Click to begin button. She lies down with her head on the pillow and covers pulled up. The player’s click makes her sit up sleepily before she says, “What is that beeping?” Restart returns to the same sleeping state. Beep captions sit below the dialogue.
 
 ## Current step
 

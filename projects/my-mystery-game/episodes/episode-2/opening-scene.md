@@ -6,7 +6,7 @@ Status: The author approved the bedroom opening, sound sequence, Desiree’s res
 
 The house is dark and quiet. Desiree and Jose are under their bluish-green comforter. A little refrigerator beep comes from the direction of the kitchen.
 
-Desiree stays asleep until the player clicks her or the scene. No Click to begin button is shown. On that click she opens her eyes with a sleepy, half-lidded expression and a small, relaxed speaking mouth.
+Desiree stays asleep until the player clicks her or the scene. No Click to begin button is shown. She lies down with her head on the pillow and the covers pulled up. On that click, she sits up sleepily before her first line appears. Keep half-lidded eyes and a small, relaxed speaking mouth; reduced motion skips directly to the seated pose. Opening speech appears clearly above the bed.
 
 Desiree: “What is that beeping?”
 

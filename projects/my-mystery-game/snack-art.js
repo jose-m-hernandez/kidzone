@@ -2,13 +2,13 @@
 window.SnackArt = function(canvas, state, opts={}) {
  const t=opts.time||0, still=opts.reduced, p=opts.progress||0;
  const common={x:opts.x??105,petTime:t,reducedMotion:still,speaker:opts.speaker||'',mouthOpen:opts.talking&&!still?1+Math.floor(t*8)%2:0,
-  sleepyDesiree:state.room==='bedroom'&&!state.hasLeftBed,asleepDesiree:!opts.awake,
+  sleepyDesiree:state.room==='bedroom'&&!state.hasLeftBed,asleepDesiree:!opts.awake||state.phase==='waking'&&p<.45,
   dadJokeReaction:!!opts.reaction,reactionTime:.6,arloGuilty:true,tongueOut:true,tippieEager:true,
   facing:opts.facing||'front',stride:opts.walking&&!still?Math.sin(t*12):0,
   fridgeUpper:opts.event!=null?true:state.fridgeOpen,fridgeLower:opts.event!=null?true:state.fridgeOpen,laughing:opts.laughing};
  if(opts.end){TreeArt(canvas,'curtain',{...common,entrance:1,waving:true,wavePhase:still?0:Math.sin(t*5)});return;}
  if(!opts.clue&&opts.event==null&&state.room==='bedroom'){
-  TreeArt(canvas, state.hasLeftBed||state.phase==='gettingup'?'bedroom':'opening',{...common,climb:state.phase==='gettingup'?p:null,wake:opts.awake?1:0,reclined:!state.hasLeftBed&&!opts.awake});
+  TreeArt(canvas, state.hasLeftBed||state.phase==='gettingup'?'bedroom':'opening',{...common,sleepWakeProgress:!state.hasLeftBed&&state.phase!=='gettingup'?(state.phase==='sleeping'?0:state.phase==='waking'?p:1):undefined,climb:state.phase==='gettingup'?p:null,wake:opts.awake?1:0,reclined:!state.hasLeftBed&&!opts.awake});
   return;
  }
  TreeArt(canvas,'snack',{...common,drawScene(h){

@@ -8,3 +8,7 @@ body:has(dialog[open]) #bag{animation-play-state:paused}
 /* Sound captions sit below dialogue on both room layouts. */
 #caption{top:auto;bottom:5%;max-width:84%}
 @media(max-width:700px){#caption{top:auto;bottom:4%}}
+
+/* Place opening speech above the bed, separate from the lower sound captions. */
+#snack-game[data-in-bed="true"] #speech[data-who="Desiree"]{left:30%;top:5%;width:62%;max-height:35%;color:#d1edff;z-index:5}
+@media(max-width:700px){#snack-game[data-in-bed="true"] #speech[data-who="Desiree"]{left:5%;top:9%;width:90%;max-height:35%;text-align:center}}
