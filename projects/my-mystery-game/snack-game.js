@@ -164,7 +164,7 @@
   const c=S.clues[id];$('#detail-title').textContent=id==='tippie'?'Tippie’s gravy nose':id==='arlo'?'Arlo’s suspicious accessory':id==='max'?'A very telling paw print':'The abandoned fork';
   $('#detail-art').setAttribute('aria-label',c.caption);SnackArt($('#detail-art'),state,{clue:id,reduced:true});
   $('#detail-caption').textContent=c.caption;tw.write($('#detail-line'),'Desiree: '+c.speech);
-  $('#new-clue').textContent=fresh?'New event picture: '+c.title:'You have already collected this picture.';
+  $('#new-clue').textContent=fresh?'New clue: '+c.title:'You have already collected this clue.';
   render();openDialog('#detail');$('#detail').tabIndex=-1;$('#detail').focus();
   if(id==='arlo')audio.play('arlo');if(id==='max')audio.play('max');if(id==='tippie')audio.play('tippie');
  }
