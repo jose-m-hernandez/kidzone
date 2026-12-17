@@ -15,6 +15,7 @@ for(const narrow of [false,true]){
  test('Midnight Snack complete '+(narrow?'phone reduced motion':'desktop animated')+' investigation',async({page,baseURL})=>{
   await page.setViewportSize(narrow?{width:390,height:844}:{width:1280,height:900});
   await page.emulateMedia({reducedMotion:narrow?'reduce':'no-preference'});
+  await page.addInitScript(()=>{window.plateStarts=0;const original=HTMLMediaElement.prototype.play;HTMLMediaElement.prototype.play=function(...args){if(this.src.includes('plate-smash.mp3')){this.addEventListener('playing',()=>window.plateStarts++,{once:true});window.plateSound=this;}return original.apply(this,args);};});
   const errors=[],remote=[];page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>{if(!r.url().startsWith(new URL(baseURL).origin)&&!r.url().startsWith('data:'))remote.push(r.url());});
   await page.goto(root);await expect(page.getByRole('heading',{name:'Choose a Mystery'})).toBeVisible();
   await page.getByRole('link',{name:/Episode 2/}).click();await expect(page.getByRole('button',{name:'Click to begin',exact:true})).toHaveCount(0);await phase(page,'sleeping');
@@ -24,6 +25,7 @@ for(const narrow of [false,true]){
   await phase(page,'dialogue');await expect(page.locator('#line')).toHaveAttribute('aria-label','What is that beeping?');
   await expect(page.locator('#line')).toHaveText('What is that beeping?');
   await expect(page.locator('#speech')).toBeVisible();
+  expect(await page.locator('#speech').evaluate(e=>getComputedStyle(e).outlineStyle)).toBe('none');
   const caption=await page.locator('#caption').boundingBox(),speech=await page.locator('#speech').boundingBox();
   expect(caption.y).toBeGreaterThan(speech.y+speech.height);
   // Jose turns toward Desiree and visibly articulates his unskipped reply.
@@ -44,6 +46,8 @@ for(const narrow of [false,true]){
   await phase(page,'sleeping');await expect(page.locator('#speech')).toBeHidden();const opening=await page.locator('#scene').boundingBox();await page.mouse.click(opening.x+opening.width*.4,opening.y+opening.height*.15);await phase(page,'dialogue');await expect(page.locator('#speech')).toBeVisible();await expect(page.locator('#line')).toHaveText('What is that beeping?');await finishDialogue(page);await phase(page,'getup');
   await page.locator('[data-id="bed"]').click();await phase(page,'dialogue');
   await expect(page.locator('#line')).toHaveAttribute('aria-label','Oh no… what are those fur-children up to now?');
+  await page.waitForFunction(()=>window.plateStarts===1);
+  await page.locator('#sound').click();expect(await page.evaluate(()=>window.plateSound.paused)).toBe(true);await page.locator('#sound').click();
   await finishDialogue(page);await phase(page,'explore');
   for(const room of ['bathroom','kitchen']){
    await page.getByRole('button',{name:'Walk to '+room,exact:true}).click();
@@ -90,7 +94,7 @@ for(const narrow of [false,true]){
   }
   await page.locator('#play').click();await phase(page,'replay');
   if(!narrow){await page.waitForTimeout(500);await page.evaluate(()=>window.dispatchEvent(new Event('blur')));const room=await page.locator('#room').textContent();await page.waitForTimeout(500);expect(await page.locator('#room').textContent()).toBe(room);await page.evaluate(()=>window.dispatchEvent(new Event('focus')));}
-  await phase(page,'dialogue');await finishDialogue(page);await phase(page,'end');
+  await phase(page,'dialogue');await page.waitForFunction(()=>window.plateStarts===2);await finishDialogue(page);await phase(page,'end');
   await expect(page.locator('#the-end')).toBeVisible();expect(errors).toEqual([]);expect(remote).toEqual([]);
   await page.getByRole('button',{name:'Choose Episode',exact:true}).click();await expect(page.getByRole('heading',{name:'Choose a Mystery'})).toBeVisible();
   // The other episode starts through the same menu and can return safely.

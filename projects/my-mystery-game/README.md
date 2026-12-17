@@ -198,7 +198,7 @@ The second episode follows the approved bedroom beep → plate clatter → kitch
 
 Episode 2 keeps its state, audio, and loop in `snack-game.js`; pure rules are in `snack-logic.js`, story text in `snack-story.js`, and new room/prop art in `snack-art.js`. A small optional drawing callback in `art.js` reuses the original character helpers. Episode 1’s game logic remains separate. `episode-menu.js` bridges its menu controls; navigation reloads the page to dispose of the previous episode completely.
 
-New couch, food, gravy, lid, fork, and menu illustrations are original Canvas code under the same CC0-1.0 terms as the existing code-drawn art. New synthesized beep, clatter, and music are original local Web Audio code. Recorded animal sounds and laughter reuse the bundled assets and licences documented above. No new dependencies, storage, permissions, or network access are introduced.
+New couch, food, gravy, lid, fork, and menu illustrations are original Canvas code under the same CC0-1.0 terms as the existing code-drawn art. The synthesized beep and music are original local Web Audio code; the plate crash now uses the CC0 recording credited below. Recorded animal sounds and laughter reuse the bundled assets and licences documented above. No new dependencies, storage, permissions, or network access are introduced.
 
 First playable limitations: artwork remains deliberately simple; the second episode’s bathroom is a passage, and its household interactions are limited to the authored mystery. Real phones, Safari, and screen-reader use need further review. Mouse/keyboard gameplay, phone-width layout, reduced motion, menus, and the full clue-to-ending path are covered by `tests/mystery-episode-2.spec.mjs`. The older `browser-check.mjs` starts Episode 1 directly with its query parameter.
 
@@ -211,3 +211,7 @@ The opening sit-up uses the shared elapsed-time loop and pauses with dialogs or 
 Both adults now recline on their pillows in Episode 2, with visible neck/shoulder joins tucked into shaped quilt folds. Jose remains lying down while Desiree sits up on the first scene click. These poses are opt-in for Episode 2.
 
 Jose rolls his head toward Desiree during the wake-up and articulates his dream reply. Restart explicitly clears paused state and speech visibility; a normal mouse or keyboard gesture also resumes a visible page if its native focus event was missed. The browser path checks readable first dialogue after restarting from a paused state.
+
+Plate-smash asset: `assets/plate-smash.mp3`, [“Broken plate #3” #1645](https://bigsoundbank.com/broken-plate-3-s1645.html), by Joseph SARDIN / BigSoundBank, released under CC0 1.0. Downloaded December 16, 2026 from the source page’s MP3 file (`https://bigsoundbank.com/UPLOAD/mp3/1645.mp3`), bundled unchanged and played at 45% volume. This real ceramic-break recording replaces Episode 2’s synthesized clatter in the opening and cartoon. Its brief debris tail can continue into the next cartoon shot; mute, page pause, dialogs, restart, and episode switching stop it. The illustrated sturdy dish remains intact.
+
+Episode 2’s sleeping heads are level with the pillows. Dialogue has no rectangular focus outline; keyboard focus underlines the speaker name instead.

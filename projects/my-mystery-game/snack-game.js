@@ -18,16 +18,16 @@
   },
   cue(kind){
    if(kind==='beep'){this.tone(1760,.12);this.tone(1760,.12,.23);}
-   if(kind==='clatter'){for(const [i,f] of [1460,820,1780,620].entries())this.tone(f,.23,i*.12,.035,f*.65);}
+   if(kind==='clatter')this.play('plate');
    if(kind==='step')this.tone(140,.08,0,.025,80);
   },
   play(kind){
    if(!this.on||suspended||document.hidden)return;
-   const files={max:'max-meow.mp3',arlo:'arlo-purr.mp3',laugh:'jose-laugh.mp3',tippie:'tippie-whimper.wav',bark:'tippie-bark.wav'};
+   const files={max:'max-meow.mp3',arlo:'arlo-purr.mp3',laugh:'jose-laugh.mp3',tippie:'tippie-whimper.wav',bark:'tippie-bark.wav',plate:'plate-smash.mp3'};
    if(!this.media.has(kind))this.media.set(kind,new Audio('./assets/'+files[kind]));
    const m=this.media.get(kind);m.pause();m.currentTime=0;m.volume=.45;m.play().catch(()=>{});return m;
   },
-  stop(){for(const n of this.nodes){try{n.stop();}catch{}}this.nodes.clear();for(const m of this.media.values()){m.pause();m.currentTime=0;}},
+  stop(keepPlate=false){for(const n of this.nodes){try{n.stop();}catch{}}this.nodes.clear();for(const [kind,m] of this.media){if(keepPlate&&kind==='plate')continue;m.pause();m.currentTime=0;}},
  };
  const modal=()=>!!document.querySelector('dialog[open]');
  function say(who,text){$('#speech').hidden=false;$('#speech').dataset.who=who;$('#speech').scrollTop=0;$('#speaker').textContent=who;tw.write($('#line'),text);$('#announcement').textContent=who+': '+text;}
@@ -71,7 +71,7 @@
   if(state.phase!=='getup')return;state.phase='gettingup';transition=0;render();startLoop();
  }
  function finishGetUp(){
-  state.hasLeftBed=true;audio.cue('clatter');caption('CLATTER! — from the kitchen',1.2);
+  state.hasLeftBed=true;audio.cue('clatter');caption('CRASH! — from the kitchen',1.6);
   showSequence(S.clatter,explore);
  }
  function startRun(){state.phase='run';transition=0;render();announce('Tippie runs into the living room. Follow when you are ready.');startLoop();}
@@ -251,9 +251,9 @@
    }else if(state.phase==='explore'&&pendingRoom)enter(pendingRoom);
    if(state.phase==='replay'){
     replayTime+=dt;
-    if(!replayCue&&replayTime/durations[replay]>.72){replayCue=true;if(replay===1){audio.cue('clatter');caption('CLATTER!',.8);}if(replay===2)audio.play('arlo');if(replay===3)audio.play('bark');}
+    if(!replayCue&&replayTime/durations[replay]>.72){replayCue=true;if(replay===1){audio.cue('clatter');caption('CRASH!',1.6);}if(replay===2)audio.play('arlo');if(replay===3)audio.play('bark');}
     if(replayTime>=durations[replay]){
-     audio.stop();if(replay<3){replay++;replayTime=0;replayCue=false;render();}
+     audio.stop(replay===1);if(replay<3){replay++;replayTime=0;replayCue=false;render();}
      else{state.room='bedroom';x=target=105;$('#caption').textContent='';showSequence(S.ending,()=>{state.phase='end';audio.play('laugh');render();},'ending');}
     }
    }

@@ -24,7 +24,7 @@ Desiree: “I’m going to check.”
 
 The dialogue advances only when the player clicks. After the exchange, the player clicks to get Desiree out of bed and walks through the familiar bathroom toward the kitchen. Do not automatically move her through the rooms.
 
-As Desiree gets out of bed to investigate, a plate clatters off-screen in the kitchen. Trigger this once during her first get-out-of-bed sequence, rather than before the bedroom conversation or on later bed interactions. The player still chooses when to walk toward the kitchen. This sound does not reveal who caused it or award a clue.
+As Desiree gets out of bed to investigate, a plate crashes off-screen in the kitchen. Trigger this once during her first get-out-of-bed sequence, rather than before the bedroom conversation or on later bed interactions. The player still chooses when to walk toward the kitchen. This sound does not reveal who caused it or award a clue.
 
 Desiree: “Oh no… what are those fur-children up to now?”
 
@@ -59,3 +59,5 @@ Approved addition: Tippie runs from the kitchen into the living room, and the pl
 ## Next step
 
 Shape the four clues and the event pictures they reveal, one at a time.
+
+Latest presentation choices: flatter sleeping poses, no yellow dialogue outline, and a real plate-smash recording for the falling dish’s impact.

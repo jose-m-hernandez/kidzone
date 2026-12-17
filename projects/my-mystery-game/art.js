@@ -267,13 +267,13 @@ window.TreeArt = function(canvas, room, options={}) {
  const wake=Math.max(0,Math.min(1,options.sleepWakeProgress)),ease=wake*wake*(3-2*wake);
  // Keep a connected neck/shoulder behind the head as it lifts from the pillow.
  if(wake<.5){g.save();g.globalAlpha=1-wake*2;restingShoulder(237-2.7*ease,125-39.25*ease,'#477b9f');g.restore();}
- g.save();g.translate(237-2.7*ease,125-39.25*ease);g.rotate(-1.25*(1-ease));g.scale(1.45,1.45);if(wake<.4)g.scale(-1,1);g.translate(-14,-15);
+ g.save();g.translate(237-2.7*ease,125-39.25*ease);g.rotate(-Math.PI/2*(1-ease));g.scale(1.45,1.45);if(wake<.4)g.scale(-1,1);g.translate(-14,-15);
  g.beginPath();g.rect(-8,-8,50,39+54*ease);g.clip();
  human(0,0,'desiree',1,0,wake<.4?'side':'stand');g.restore();
 }else human(214,64+40*recline,'desiree',1.45,0,options.reclined&&recline>.8?'side':gettingUp?'lift':'stand');g.restore();}g.save();g.beginPath();g.rect(options.comfort?250:298,0,options.comfort?158:110,228);g.clip();if(options.reclinedJose){
  restingShoulder(346,125,'#eee6d2',1.08);
  const turn=Math.max(0,Math.min(1,options.joseTurn||0)),headPose=turn>.25&&turn<.75?'stand':'side';
- g.save();g.translate(346-2*turn,125);g.rotate(-1.2+.9*turn);g.scale(turn<=.25?-1.56:1.56,1.56);g.translate(-14,-15);g.beginPath();g.rect(-8,-8,48,41);g.clip();human(0,0,'jose',1,0,headPose);g.restore();
+ g.save();g.translate(346-2*turn,125);g.rotate(-Math.PI/2+(Math.PI/2-.3)*turn);g.scale(turn<=.25?-1.56:1.56,1.56);g.translate(-14,-15);g.beginPath();g.rect(-8,-8,48,41);g.clip();human(0,0,'jose',1,0,headPose);g.restore();
 }else human(options.comfort?256:321,101,'jose',1.56,0,options.comfort||options.blanketTime!=null&&options.blanketTime<1.5?'side':'stand');g.restore();const blanketProgress=options.blanketTime==null?1:Math.min(1,Math.max(0,(options.blanketTime-.5)/1.1)),blanketPull=Math.max(0,(options.blanketLevel||0)-(options.blanketTime==null?0:1-blanketProgress))*6;if(options.reclinedJose){
  g.fillStyle='#44878a';g.beginPath();g.moveTo(286,146);g.lineTo(357,146);g.bezierCurveTo(369,146,375,134,388,139);g.quadraticCurveTo(398,141,402,147);g.lineTo(402,228);g.lineTo(286,228);g.closePath();g.fill();
  g.strokeStyle='#72aaa5';g.lineWidth=2;g.beginPath();g.moveTo(290,147);g.lineTo(357,147);g.bezierCurveTo(369,147,376,136,388,141);g.lineTo(399,147);g.stroke();

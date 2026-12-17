@@ -12,3 +12,7 @@ body:has(dialog[open]) #bag{animation-play-state:paused}
 /* Place opening speech above the bed, separate from the lower sound captions. */
 #snack-game[data-in-bed="true"] #speech[data-who="Desiree"]{left:30%;top:5%;width:62%;max-height:35%;color:#d1edff;z-index:5}
 @media(max-width:700px){#snack-game[data-in-bed="true"] #speech[data-who="Desiree"]{left:5%;top:9%;width:90%;max-height:35%;text-align:center}}
+
+/* Dialogue is unboxed; keyboard focus is indicated on the speaker name. */
+#speech:focus-visible{outline:none}
+#speech:focus-visible #speaker{text-decoration:underline;text-underline-offset:4px}
