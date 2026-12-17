@@ -26,10 +26,22 @@ for(const narrow of [false,true]){
   await expect(page.locator('#speech')).toBeVisible();
   const caption=await page.locator('#caption').boundingBox(),speech=await page.locator('#speech').boundingBox();
   expect(caption.y).toBeGreaterThan(speech.y+speech.height);
+  // Jose turns toward Desiree and visibly articulates his unskipped reply.
+  for(let i=0;i<12&&(await page.locator('#line').getAttribute('aria-label'))!=='I was hoping that was part of my dream.';i++){
+   await page.locator('#speech').press('Enter');await page.waitForTimeout(30);
+  }
+  await expect(page.locator('#speaker')).toHaveText('Jose');
+  await expect(page.locator('#line')).toHaveAttribute('aria-label','I was hoping that was part of my dream.');
+  if(!narrow){
+   const head=()=>page.locator('#scene').evaluate(c=>Array.from(c.getContext('2d').getImageData(311,96,85,61).data).join(','));
+   const first=await head();await page.waitForTimeout(150);expect(await head()).not.toBe(first);
+  }
+  // A lost-focus pause must not survive a deliberate restart and suppress the first line.
+  await page.evaluate(()=>window.dispatchEvent(new Event('blur')));
   // Restart returns to sleep, without adding a start button or waking her automatically.
   await page.locator('#sound').click();await expect(page.locator('#sound')).toHaveAttribute('aria-pressed','false');
   await page.getByRole('button',{name:'Start over',exact:true}).click();await page.locator('#confirm-yes').click();await expect(page.locator('#sound')).toHaveAttribute('aria-pressed','true');
-  await phase(page,'sleeping');await page.getByRole('button',{name:'Wake Desiree',exact:true}).click();await phase(page,'dialogue');await finishDialogue(page);await phase(page,'getup');
+  await phase(page,'sleeping');await expect(page.locator('#speech')).toBeHidden();const opening=await page.locator('#scene').boundingBox();await page.mouse.click(opening.x+opening.width*.4,opening.y+opening.height*.15);await phase(page,'dialogue');await expect(page.locator('#speech')).toBeVisible();await expect(page.locator('#line')).toHaveText('What is that beeping?');await finishDialogue(page);await phase(page,'getup');
   await page.locator('[data-id="bed"]').click();await phase(page,'dialogue');
   await expect(page.locator('#line')).toHaveAttribute('aria-label','Oh no… what are those fur-children up to now?');
   await finishDialogue(page);await phase(page,'explore');

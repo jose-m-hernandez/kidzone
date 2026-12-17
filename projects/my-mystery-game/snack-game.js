@@ -30,8 +30,8 @@
   stop(){for(const n of this.nodes){try{n.stop();}catch{}}this.nodes.clear();for(const m of this.media.values()){m.pause();m.currentTime=0;}},
  };
  const modal=()=>!!document.querySelector('dialog[open]');
- function say(who,text){$('#speech').dataset.who=who;$('#speech').scrollTop=0;$('#speaker').textContent=who;tw.write($('#line'),text);$('#announcement').textContent=who+': '+text;}
- function clearSpeech(){tw.clear();$('#line').textContent='';$('#speaker').textContent='';}
+ function say(who,text){$('#speech').hidden=false;$('#speech').dataset.who=who;$('#speech').scrollTop=0;$('#speaker').textContent=who;tw.write($('#line'),text);$('#announcement').textContent=who+': '+text;}
+ function clearSpeech(){tw.clear();$('#line').textContent='';$('#line').removeAttribute('aria-label');$('#speaker').textContent='';$('#speech').dataset.who='';$('#speech').hidden=true;}
  function announce(text){$('#status').textContent=text;}
  function showSequence(lines,done,kind='dialogue'){
   clearSpeech();$('#observation').hidden=true;sequence={lines,index:0,done,kind};state.phase=kind==='joke'?'joke':'dialogue';target=x;pendingRoom=null;
@@ -229,7 +229,7 @@
   audio.stop();tw.clear();sequence=null;queue=[];detailNew=false;detailClue=null;cancelDrag();keyDrag=null;
   for(const d of document.querySelectorAll('dialog[open]'))d.close();
   state=R.fresh();started=false;audio.on=true;$('#sound').textContent='Sound: on';$('#sound').setAttribute('aria-pressed','true');x=target=105;pendingRoom=null;time=transition=captionTime=beepTime=musicTime=glow=reaction=acorn=0;
-  $('#caption').textContent='';$('#observation').hidden=true;$('#the-end').hidden=true;clearSpeech();render();begin();startLoop();
+  $('#caption').textContent='';$('#observation').hidden=true;$('#the-end').hidden=true;clearSpeech();render();begin();resume();startLoop();
  }
  function frame(now){
   raf=0;if(suspended||document.hidden)return;
@@ -273,7 +273,7 @@
  reduced.addEventListener('change',()=>{if(reduced.matches)tw.finish();draw();});
  $('#speech').onclick=advance;
  // Some browsers defer audio until the first gesture; no extra start screen is needed.
- const unlockOnGesture=()=>{if(started&&audio.on&&!document.hidden&&audio.ctx?.state!=='running')audio.unlock();};
+ const unlockOnGesture=()=>{if(document.hidden)return;if(suspended)resume();if(started&&audio.on&&audio.ctx?.state!=='running')audio.unlock();};
  document.addEventListener('pointerdown',unlockOnGesture,{capture:true});
  document.addEventListener('keydown',unlockOnGesture,{capture:true});
  $('#speech').onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();advance();}};

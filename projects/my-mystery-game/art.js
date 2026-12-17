@@ -157,9 +157,9 @@ window.TreeArt = function(canvas, room, options={}) {
   // Episode 2's wake-up uses relaxed eyelids and a small, soft speaking mouth.
   if(!jose&&options.sleepyDesiree||jose&&options.reclinedJose){
    const asleep=jose?options.asleepJose:options.asleepDesiree,open=!asleep&&(talking&&options.mouthOpen||laughing);
-   if(side){r(7,14,5,3,'#d8a37e');line(7,16,10,16,'#827252');if(!asleep)r(8,16,1,1,jose?'#8b8e50':'#5b9db8');r(7,22,6,5,'#d8a37e');r(8,24,4,open?(laughing?3:2):1,'#995f51');}
+   if(side){r(7,14,5,3,'#d8a37e');line(7,16,10,16,'#827252');if(!asleep)r(8,16,1,1,jose?'#8b8e50':'#5b9db8');r(7,22,6,5,'#d8a37e');r(8,24,4,open?(laughing?3:jose?1+Math.min(2,Number(open)):2):1,'#995f51');}
    else{
-    for(const eye of [7,18]){r(eye-1,15,6,4,'#d8a37e');if(!asleep)r(eye+1,17,2,1,'#5b9db8');line(eye,16,eye+3,17,'#9f7862');}
+    for(const eye of [7,18]){r(eye-1,15,6,4,'#d8a37e');if(!asleep)r(eye+1,17,2,1,jose?'#8b8e50':'#5b9db8');line(eye,16,eye+3,17,'#9f7862');}
     r(10,24,9,4,'#d8a37e');r(12,26,5,open?2:1,'#995f51');
    }
    return;
@@ -272,7 +272,8 @@ window.TreeArt = function(canvas, room, options={}) {
  human(0,0,'desiree',1,0,wake<.4?'side':'stand');g.restore();
 }else human(214,64+40*recline,'desiree',1.45,0,options.reclined&&recline>.8?'side':gettingUp?'lift':'stand');g.restore();}g.save();g.beginPath();g.rect(options.comfort?250:298,0,options.comfort?158:110,228);g.clip();if(options.reclinedJose){
  restingShoulder(346,125,'#eee6d2',1.08);
- g.save();g.translate(346,125);g.rotate(-1.2);g.scale(-1.56,1.56);g.translate(-14,-15);g.beginPath();g.rect(-8,-8,48,41);g.clip();human(0,0,'jose',1,0,'side');g.restore();
+ const turn=Math.max(0,Math.min(1,options.joseTurn||0)),headPose=turn>.25&&turn<.75?'stand':'side';
+ g.save();g.translate(346-2*turn,125);g.rotate(-1.2+.9*turn);g.scale(turn<=.25?-1.56:1.56,1.56);g.translate(-14,-15);g.beginPath();g.rect(-8,-8,48,41);g.clip();human(0,0,'jose',1,0,headPose);g.restore();
 }else human(options.comfort?256:321,101,'jose',1.56,0,options.comfort||options.blanketTime!=null&&options.blanketTime<1.5?'side':'stand');g.restore();const blanketProgress=options.blanketTime==null?1:Math.min(1,Math.max(0,(options.blanketTime-.5)/1.1)),blanketPull=Math.max(0,(options.blanketLevel||0)-(options.blanketTime==null?0:1-blanketProgress))*6;if(options.reclinedJose){
  g.fillStyle='#44878a';g.beginPath();g.moveTo(286,146);g.lineTo(357,146);g.bezierCurveTo(369,146,375,134,388,139);g.quadraticCurveTo(398,141,402,147);g.lineTo(402,228);g.lineTo(286,228);g.closePath();g.fill();
  g.strokeStyle='#72aaa5';g.lineWidth=2;g.beginPath();g.moveTo(290,147);g.lineTo(357,147);g.bezierCurveTo(369,147,376,136,388,141);g.lineTo(399,147);g.stroke();

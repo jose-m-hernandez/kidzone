@@ -209,3 +209,5 @@ Episode 2 opens with Desiree asleep and no Click to begin button. She lies down 
 The opening sit-up uses the shared elapsed-time loop and pauses with dialogs or hidden tabs. Opening dialogue is positioned above the bed; disabled clue tools are hidden until she gets out of bed so they cannot obscure her first lines.
 
 Both adults now recline on their pillows in Episode 2, with visible neck/shoulder joins tucked into shaped quilt folds. Jose remains lying down while Desiree sits up on the first scene click. These poses are opt-in for Episode 2.
+
+Jose rolls his head toward Desiree during the wake-up and articulates his dream reply. Restart explicitly clears paused state and speech visibility; a normal mouse or keyboard gesture also resumes a visible page if its native focus event was missed. The browser path checks readable first dialogue after restarting from a paused state.

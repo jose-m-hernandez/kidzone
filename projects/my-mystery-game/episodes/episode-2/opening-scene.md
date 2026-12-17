@@ -10,7 +10,7 @@ Desiree stays asleep until the player clicks her or the scene. No Click to begin
 
 Desiree: “What is that beeping?”
 
-The beep caption appears lower in the scene, clear of her dialogue. Jose pulls the comforter up slightly and tries to look asleep.
+The beep caption appears lower in the scene, clear of her dialogue. Jose keeps the comforter pulled up, rolls his head toward Desiree as she sits up, and moves his mouth while saying, “I was hoping that was part of my dream.” His body stays lying on the pillow.
 
 Desiree: “Jose… did you leave the refrigerator open?”
 
