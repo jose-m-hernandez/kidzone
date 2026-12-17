@@ -4,7 +4,7 @@
  const tw=createTreeTypewriter({reduced});
  let state=R.fresh(), started=false, x=105, target=105, pendingRoom=null, time=0, last=0, raf=0, suspended=false;
  let sequence=null, transition=0, captionTime=0, beepTime=0, musicTime=0, musicNote=0, glow=0, reaction=0, acorn=0, whineTime=0, discoveryTime=0;
- let detailClue=null, detailNew=false, queue=[], returnFocus=null, confirmAction=null, drag=null, keyDrag=null, replay=0, replayTime=0, replayCue=false;
+ let flight=null, detailClue=null, detailNew=false, queue=[], returnFocus=null, confirmAction=null, drag=null, keyDrag=null, replay=0, replayTime=0, replayCue=false;
  const durations=[3.4,2.5,3.3,3.8], rooms={bedroom:'The bedroom',bathroom:'The bathroom',kitchen:'The kitchen',living:'The living room'};
  const audio={
   on:true,ctx:null,nodes:new Set(),media:new Map(),
@@ -100,7 +100,7 @@
  function render(){
   $('#snack-game').dataset.phase=state.phase;$('#snack-game').dataset.room=state.room;$('#snack-game').dataset.peeked=String(state.peeked);$('#snack-game').dataset.inBed=String(state.room==='bedroom'&&!state.hasLeftBed);
   $('#room').textContent=state.phase==='replay'?'What really happened · '+(replay+1)+' / 4':rooms[state.room];
-  $('#targets').replaceChildren();$('#count').textContent=state.found.length;
+  $('#targets').replaceChildren();$('#count').textContent=state.found.length-((state.phase==='clueflight'||detailNew)?1:0);
   $('#bag').disabled=!['explore','end'].includes(state.phase);$('#hint').disabled=state.phase!=='explore';
   $('#bag').classList.toggle('ready',R.ready(state)&&state.phase==='explore');$('#the-end').hidden=state.phase!=='end';
   $('#tools').hidden=['replay','end'].includes(state.phase)||state.room==='bedroom'&&!state.hasLeftBed;$('#end-actions').hidden=state.phase!=='end';$('#episodes').hidden=state.phase==='end';
@@ -171,13 +171,28 @@
   const c=S.clues[id];$('#detail-title').textContent=id==='tippie'?'Tippie’s gravy nose':id==='arlo'?'Arlo’s suspicious accessory':id==='max'?'A very telling paw print':'The abandoned fork';
   $('#detail-art').setAttribute('aria-label',c.caption);SnackArt($('#detail-art'),state,{clue:id,reduced:true});
   $('#detail-caption').textContent=c.caption;
-  $('#new-clue').textContent=fresh?'New clue: '+c.title:'You have already collected this clue.';
+  $('#new-clue-icon').hidden=!fresh;$('#new-clue-text').textContent=fresh?'New clue: '+c.title:'You have already collected this clue.';
   render();openDialog('#detail');$('#detail').tabIndex=-1;$('#detail').focus();
   if(id==='arlo')audio.play('arlo');if(id==='max')audio.play('max');if(id==='tippie')audio.play('tippie');
  }
+ function clueComment(id){showSequence([['Desiree',S.clues[id].speech]],()=>{explore();if(returnFocus?.isConnected)returnFocus.focus();maybeJoke();});}
+ function finishClueFlight(){
+  const id=flight.id;flight=null;$('#clue-flight').hidden=true;glow=1.6;render();clueComment(id);
+ }
+ function drawClueFlight(){
+  if(!flight)return;const p=Math.min(1,transition/.9),ease=1-Math.pow(1-p,3),b=$('#bag .snack-magnifier').getBoundingClientRect();
+  const px=flight.x+(b.x+b.width/2-flight.x)*ease,py=flight.y+(b.y+b.height/2-flight.y)*ease-Math.sin(p*Math.PI)*55;
+  $('#clue-flight').style.transform=`translate(${px}px,${py}px) translate(-50%,-50%) scale(${1-.8*ease}) rotate(${Math.sin(p*Math.PI)*-9}deg)`;
+ }
  function closeDetail(){
-  const id=detailClue;tw.clear();$('#detail').close();audio.stop();if(detailNew){glow=1.6;if(['arlo','tippie'].includes(detailClue))queueJoke(detailClue);}
-  detailNew=false;detailClue=null;showSequence([['Desiree',S.clues[id].speech]],()=>{explore();if(returnFocus?.isConnected)returnFocus.focus();maybeJoke();});
+  const id=detailClue,fresh=detailNew,source=$('#detail-art').getBoundingClientRect();tw.clear();$('#detail').close();audio.stop();
+  if(fresh&&['arlo','tippie'].includes(id))queueJoke(id);
+  detailNew=false;detailClue=null;
+  if(!fresh){clueComment(id);return;}
+  flight={id,x:source.x+source.width/2,y:source.y+source.height/2};transition=0;state.phase='clueflight';render();
+  SnackArt($('#clue-flight-art'),state,{clue:id,reduced:true});$('#clue-flight').hidden=reduced.matches;drawClueFlight();
+  announce('The new clue is going into your Clues bag.');
+  if(reduced.matches)finishClueFlight();else startLoop();
  }
  function detailAdvance(){closeDetail();}
  function bag(){
@@ -239,7 +254,7 @@
  }
  function dismissConfirm(){if($('#confirm').open)$('#confirm').close();confirmAction=null;document.body.classList.remove('paused');tw.resume();last=0;startLoop();}
  function restart(){
-  audio.stop();tw.clear();sequence=null;queue=[];detailNew=false;detailClue=null;cancelDrag();keyDrag=null;
+  audio.stop();tw.clear();sequence=null;queue=[];flight=null;$('#clue-flight').hidden=true;detailNew=false;detailClue=null;cancelDrag();keyDrag=null;
   for(const d of document.querySelectorAll('dialog[open]'))d.close();
   state=R.fresh();started=false;audio.on=true;$('#sound').textContent='Sound: on';$('#sound').setAttribute('aria-pressed','true');x=target=105;pendingRoom=null;time=transition=captionTime=beepTime=musicTime=glow=reaction=acorn=whineTime=discoveryTime=0;
   $('#caption').textContent='';$('#observation').hidden=true;$('#the-end').hidden=true;clearSpeech();render();begin();resume();startLoop();
@@ -255,6 +270,7 @@
     beepTime+=dt;if(beepTime>=3.5){beepTime=0;audio.cue('beep');caption('BEEP BEEP — from the kitchen',.55);}
    }
    if(started){musicTime+=dt;const circus=['replay','end'].includes(state.phase);if(musicTime>(circus?.19:.8)){musicTime=0;const notes=circus?[523,659,523,392,440,587,440,349]:[262,330,392,330];audio.tone(notes[musicNote++%notes.length],circus?.14:.55,0,circus?.012:.006);}}
+   if(state.phase==='clueflight'){transition+=dt;drawClueFlight();if(transition>=.9||reduced.matches)finishClueFlight();}
    if(state.phase==='tippieglance'){transition+=dt;if(transition>=.75)startRun();}
    if(state.phase==='discoveryarrival'||sequence?.lines===S.discovery)discoveryTime+=dt;
    if(state.phase==='discoveryarrival'){transition+=dt;if(transition>=1.65)finishDiscoveryArrival();}
@@ -339,5 +355,6 @@
   else if(keyDrag&&e.key.startsWith('Arrow')){e.preventDefault();reorder(keyDrag.id,state.cards.indexOf(keyDrag.id)+(['ArrowLeft','ArrowUp'].includes(e.key)?-1:1));}
   else if(keyDrag&&e.key==='Escape'){e.preventDefault();e.stopPropagation();const id=keyDrag.id;state.cards=keyDrag.order;keyDrag=null;renderCards(id);$('#feedback').textContent='Move cancelled.';}
  });
+ for(const id of ['#new-clue-icon','#clue-flight-icon'])$(id).append($('#bag .snack-magnifier').cloneNode(true));
  render();begin();startLoop();
 })();

@@ -8,11 +8,13 @@ async function finishDialogue(page){
 }
 async function phase(page,name){await expect(page.locator('#snack-game')).toHaveAttribute('data-phase',name);}
 async function inspect(page,id){
- await page.locator('[data-id="'+id+'"]').click();
+ const before=Number(await page.locator('#count').textContent());await page.locator('[data-id="'+id+'"]').click();
  await expect(page.locator('#detail')).toBeVisible();await expect(page.locator('#detail').getByRole('button',{name:'Choose Episode',exact:true})).toHaveCount(0);
+ const fresh=await page.locator('#new-clue-text').textContent();if(fresh.startsWith('New clue:'))await expect(page.locator('#new-clue-icon svg')).toBeVisible();
  await expect(page.locator('#detail-line')).toHaveCount(0);await expect(page.locator('#speech')).toBeHidden();
  if(id==='max')await page.locator('#detail-art').click();else await page.locator('#detail').press('Escape');
- await phase(page,'dialogue');await expect(page.locator('#speaker')).toHaveText('Desiree');await expect(page.locator('#detail')).not.toBeVisible();await finishDialogue(page);
+ if(fresh.startsWith('New clue:')&&await page.evaluate(()=>!matchMedia('(prefers-reduced-motion: reduce)').matches)){await phase(page,'clueflight');await expect(page.locator('#clue-flight')).toBeVisible();await expect(page.locator('#speech')).toBeHidden();await expect(page.locator('#count')).toHaveText(String(before));}
+ await phase(page,'dialogue');await expect(page.locator('#clue-flight')).toBeHidden();await expect(page.locator('#count')).toHaveText(String(before+(fresh.startsWith('New clue:')?1:0)));await expect(page.locator('#speaker')).toHaveText('Desiree');await expect(page.locator('#detail')).not.toBeVisible();await finishDialogue(page);
 }
 for(const narrow of [false,true]){
  test('Midnight Snack complete '+(narrow?'phone reduced motion':'desktop animated')+' investigation',async({page,baseURL})=>{
@@ -74,6 +76,7 @@ for(const narrow of [false,true]){
   expect(await page.evaluate(()=>window.departureWhines)).toBe(1);await page.waitForFunction(()=>window.departureWhine.paused);
   await page.getByRole('button',{name:'Close the refrigerator',exact:true}).click();
   await phase(page,'joke');await finishDialogue(page);
+  await expect(page.locator('[data-id="max"]')).toHaveCSS('cursor',/inspect-cursor\.png/);await expect(page.getByRole('button',{name:'Walk to living',exact:true})).toHaveCSS('cursor','e-resize');
   await page.locator('[data-id="max"]').focus();await page.locator('[data-id="max"]').press('Shift+F10');
   await expect(page.locator('#observation')).toContainText('green collar');await page.locator('#observation').click();
   await inspect(page,'max');await inspect(page,'fork');await expect(page.locator('#count')).toHaveText('2');

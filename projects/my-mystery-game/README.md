@@ -217,3 +217,5 @@ Plate-smash asset: `assets/plate-smash.mp3`, [“Broken plate #3” #1645](https
 Episode 2’s sleeping heads are level with the pillows. Dialogue has no rectangular focus outline; keyboard focus underlines the speaker name instead.
 
 The plate crash now precedes a short startled reaction: Desiree flinches, faces the kitchen doorway, then says her fur-children line. The shared clock owns this pause; reduced motion uses the turned pose immediately. Individual clue close-ups in both episodes omit Choose Episode; menu controls remain on the main toolbar, ordering screen, and ending.
+
+Episode 2 uses `assets/inspect-cursor.png`, a transparent 40×40 raster copy of the project’s original CC0 `inspect-cursor.svg`, for interactive scene objects and Clues/Hint controls. Room exits retain directional arrows. New-clue icons reuse the original inline magnifier art; clue flights reuse the local code-drawn clue art.

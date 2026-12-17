@@ -79,3 +79,5 @@ Still to confirm: the close-up transition. Departure timing is approved. Approve
 Would you like two illustrated episode cards on the main title screen, so the player can start either mystery?
 
 Presentation: clue close-ups contain the picture, evidence description, and collection status. Desiree’s comment appears in the main room after the player closes the close-up. Click to reveal/advance her line; any queued Jose joke waits until she finishes. The same flow applies when reinspecting a clue.
+
+New clues display a magnifying-glass icon beside their collection message. Closing a newly found clue sends its illustrated card into the Clues control before Desiree speaks; the count increments and the control glows on arrival. Reinspection does not send a duplicate. Reduced motion skips the flight and shows the count/glow immediately. The flight uses the existing pause-aware animation loop and resets with the episode.
