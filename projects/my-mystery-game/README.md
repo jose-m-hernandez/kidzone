@@ -207,3 +207,5 @@ Run `node --test projects/my-mystery-game/*.test.mjs`, `node scripts/check.mjs`,
 Episode 2 opens with Desiree asleep and no Click to begin button. She lies down with her head on the pillow and covers up until the player clicks her or the scene, then sits up sleepily before asking, “What is that beeping?” Browsers that restrict audio unlock it on the first normal mouse or keyboard interaction; the scene stays asleep until the player chooses to wake Desiree. Restart returns to the same sleeping opening. Sound captions sit below the dialogue.
 
 The opening sit-up uses the shared elapsed-time loop and pauses with dialogs or hidden tabs. Opening dialogue is positioned above the bed; disabled clue tools are hidden until she gets out of bed so they cannot obscure her first lines.
+
+Both adults now recline on their pillows in Episode 2, with visible neck/shoulder joins tucked into shaped quilt folds. Jose remains lying down while Desiree sits up on the first scene click. These poses are opt-in for Episode 2.

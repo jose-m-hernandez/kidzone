@@ -8,7 +8,7 @@ window.SnackArt = function(canvas, state, opts={}) {
   fridgeUpper:opts.event!=null?true:state.fridgeOpen,fridgeLower:opts.event!=null?true:state.fridgeOpen,laughing:opts.laughing};
  if(opts.end){TreeArt(canvas,'curtain',{...common,entrance:1,waving:true,wavePhase:still?0:Math.sin(t*5)});return;}
  if(!opts.clue&&opts.event==null&&state.room==='bedroom'){
-  TreeArt(canvas, state.hasLeftBed||state.phase==='gettingup'?'bedroom':'opening',{...common,sleepWakeProgress:!state.hasLeftBed&&state.phase!=='gettingup'?(state.phase==='sleeping'?0:state.phase==='waking'?p:1):undefined,climb:state.phase==='gettingup'?p:null,wake:opts.awake?1:0,reclined:!state.hasLeftBed&&!opts.awake});
+  TreeArt(canvas, state.hasLeftBed||state.phase==='gettingup'?'bedroom':'opening',{...common,reclinedJose:true,asleepJose:state.phase==='sleeping'||state.phase==='waking',sleepWakeProgress:!state.hasLeftBed&&state.phase!=='gettingup'?(state.phase==='sleeping'?0:state.phase==='waking'?p:1):undefined,climb:state.phase==='gettingup'?p:null,wake:opts.awake?1:0,reclined:!state.hasLeftBed&&!opts.awake});
   return;
  }
  TreeArt(canvas,'snack',{...common,drawScene(h){

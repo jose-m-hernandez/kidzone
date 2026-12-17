@@ -4,7 +4,7 @@ Status: The author approved the bedroom opening, sound sequence, Desiree’s res
 
 ## Bedroom: an unfamiliar midnight sound
 
-The house is dark and quiet. Desiree and Jose are under their bluish-green comforter. A little refrigerator beep comes from the direction of the kitchen.
+The house is dark and quiet. Desiree and Jose both lie with their heads resting on their pillows, with the bluish-green comforter pulled up around connected necks and pajama shoulders. The blanket folds follow their covered bodies. A little refrigerator beep comes from the direction of the kitchen.
 
 Desiree stays asleep until the player clicks her or the scene. No Click to begin button is shown. She lies down with her head on the pillow and the covers pulled up. On that click, she sits up sleepily before her first line appears. Keep half-lidded eyes and a small, relaxed speaking mouth; reduced motion skips directly to the seated pose. Opening speech appears clearly above the bed.
 

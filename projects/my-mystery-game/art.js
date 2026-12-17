@@ -144,12 +144,20 @@ window.TreeArt = function(canvas, room, options={}) {
    poly([[27,36],[28,42],[25,49],[24,52],[25,44]],shine);
   }
  }
+ function restingShoulder(x,y,color,scale=1){
+  // A continuous neck and pajama shoulder tuck beneath the quilt, behind the head.
+  g.save();g.translate(x,y);g.scale(scale,scale);
+  g.fillStyle=color;g.beginPath();g.moveTo(17,11);g.bezierCurveTo(28,5,43,12,47,28);g.lineTo(48,39);g.lineTo(9,39);g.quadraticCurveTo(7,22,17,11);g.fill();
+  g.fillStyle='#d8a37e';g.beginPath();g.moveTo(15,4);g.quadraticCurveTo(23,4,29,15);g.lineTo(23,21);g.quadraticCurveTo(13,16,15,4);g.fill();
+  g.strokeStyle='#bc8a70';g.lineWidth=1;g.beginPath();g.moveTo(19,13);g.quadraticCurveTo(22,17,26,17);g.stroke();
+  g.strokeStyle=color==='#eee6d2'?'#c8c0ae':'#365f7d';g.beginPath();g.moveTo(14,18);g.quadraticCurveTo(19,24,28,18);g.stroke();g.restore();
+ }
  function faceMotion(jose,side=false){
   const laughing=jose&&options.laughing,talking=options.speaker===(jose?'Jose':'Desiree');
   // Episode 2's wake-up uses relaxed eyelids and a small, soft speaking mouth.
-  if(!jose&&options.sleepyDesiree){
-   const asleep=options.asleepDesiree,open=talking&&!asleep&&options.mouthOpen;
-   if(side){r(7,14,5,3,'#d8a37e');line(7,16,10,16,'#827252');r(7,22,6,5,'#d8a37e');r(8,24,4,open?2:1,'#995f51');}
+  if(!jose&&options.sleepyDesiree||jose&&options.reclinedJose){
+   const asleep=jose?options.asleepJose:options.asleepDesiree,open=!asleep&&(talking&&options.mouthOpen||laughing);
+   if(side){r(7,14,5,3,'#d8a37e');line(7,16,10,16,'#827252');if(!asleep)r(8,16,1,1,jose?'#8b8e50':'#5b9db8');r(7,22,6,5,'#d8a37e');r(8,24,4,open?(laughing?3:2):1,'#995f51');}
    else{
     for(const eye of [7,18]){r(eye-1,15,6,4,'#d8a37e');if(!asleep)r(eye+1,17,2,1,'#5b9db8');line(eye,16,eye+3,17,'#9f7862');}
     r(10,24,9,4,'#d8a37e');r(12,26,5,open?2:1,'#995f51');
@@ -257,13 +265,24 @@ window.TreeArt = function(canvas, room, options={}) {
  poly([[31,37],[13,51],[13,189],[31,181]],'#c3c4b0');line(18,60,18,174,'#9b9f91');r(22,118,3,4,'#ac915e');
  r(32,181,101,6,'#c9b693');r(170,78,244,154,'#514842');r(177,84,230,141,'#9f8b70');r(180,100,224,124,'#e6d6b6');r(193,105,88,40,'#f0e4c9');r(302,105,84,40,'#f0e4c9');if(options.pillowLift){r(302,125,20,20,'#d8c7a7');poly([[304,138],[309,131],[316,133],[320,139],[313,142]],'#c4778f');r(308,135,3,2,'#e9abb7');line(318,137,324,134,'#a0657b');poly([[302,105],[323,105],[328,125],[304,132]],'#fff0d3');line(305,128,326,122,'#d9c7a6')}const gettingUp=room==='bedroom'&&options.climb!=null,p=options.climb||0;if(room==='opening'||gettingUp&&p<.35){const recline=options.reclined?(gettingUp?1-Math.min(1,p/.35):1):room==='opening'&&options.wake!=null?1-options.wake:0;g.save();if(recline>0){g.beginPath();g.rect(180,0,110,228);g.clip()}if(options.sleepWakeProgress!=null){
  const wake=Math.max(0,Math.min(1,options.sleepWakeProgress)),ease=wake*wake*(3-2*wake);
- // Rotate around the head on the pillow, then lift into the existing seated pose.
+ // Keep a connected neck/shoulder behind the head as it lifts from the pillow.
+ if(wake<.5){g.save();g.globalAlpha=1-wake*2;restingShoulder(237-2.7*ease,125-39.25*ease,'#477b9f');g.restore();}
  g.save();g.translate(237-2.7*ease,125-39.25*ease);g.rotate(-1.25*(1-ease));g.scale(1.45,1.45);if(wake<.4)g.scale(-1,1);g.translate(-14,-15);
  g.beginPath();g.rect(-8,-8,50,39+54*ease);g.clip();
  human(0,0,'desiree',1,0,wake<.4?'side':'stand');g.restore();
-}else human(214,64+40*recline,'desiree',1.45,0,options.reclined&&recline>.8?'side':gettingUp?'lift':'stand');g.restore();}g.save();g.beginPath();g.rect(options.comfort?250:298,0,options.comfort?158:110,228);g.clip();human(options.comfort?256:321,101,'jose',1.56,0,options.comfort||options.blanketTime!=null&&options.blanketTime<1.5?'side':'stand');g.restore();const blanketProgress=options.blanketTime==null?1:Math.min(1,Math.max(0,(options.blanketTime-.5)/1.1)),blanketPull=Math.max(0,(options.blanketLevel||0)-(options.blanketTime==null?0:1-blanketProgress))*6;r(286,150+blanketPull,116,78-blanketPull,'#44878a');
+}else human(214,64+40*recline,'desiree',1.45,0,options.reclined&&recline>.8?'side':gettingUp?'lift':'stand');g.restore();}g.save();g.beginPath();g.rect(options.comfort?250:298,0,options.comfort?158:110,228);g.clip();if(options.reclinedJose){
+ restingShoulder(346,125,'#eee6d2',1.08);
+ g.save();g.translate(346,125);g.rotate(-1.2);g.scale(-1.56,1.56);g.translate(-14,-15);g.beginPath();g.rect(-8,-8,48,41);g.clip();human(0,0,'jose',1,0,'side');g.restore();
+}else human(options.comfort?256:321,101,'jose',1.56,0,options.comfort||options.blanketTime!=null&&options.blanketTime<1.5?'side':'stand');g.restore();const blanketProgress=options.blanketTime==null?1:Math.min(1,Math.max(0,(options.blanketTime-.5)/1.1)),blanketPull=Math.max(0,(options.blanketLevel||0)-(options.blanketTime==null?0:1-blanketProgress))*6;if(options.reclinedJose){
+ g.fillStyle='#44878a';g.beginPath();g.moveTo(286,146);g.lineTo(357,146);g.bezierCurveTo(369,146,375,134,388,139);g.quadraticCurveTo(398,141,402,147);g.lineTo(402,228);g.lineTo(286,228);g.closePath();g.fill();
+ g.strokeStyle='#72aaa5';g.lineWidth=2;g.beginPath();g.moveTo(290,147);g.lineTo(357,147);g.bezierCurveTo(369,147,376,136,388,141);g.lineTo(399,147);g.stroke();
+}else r(286,150+blanketPull,116,78-blanketPull,'#44878a');
  const coverTop=options.sleepWakeProgress!=null?146+11*options.sleepWakeProgress:room==='opening'?(options.reclined?150:options.wake!=null?150+7*options.wake:157):gettingUp?(p<.35?(options.reclined?150:157)-(options.reclined?12:19)*Math.sin(p/.35*Math.PI/2):138+60*Math.min(1,(p-.35)/.3)):198;
- r(182,coverTop,104,228-Math.floor(coverTop),'#44878a');
+ if(options.sleepWakeProgress!=null){
+ const rest=1-options.sleepWakeProgress;
+ g.fillStyle='#44878a';g.beginPath();g.moveTo(182,coverTop);g.lineTo(244,coverTop);g.bezierCurveTo(253,coverTop,263,coverTop-10*rest,274,coverTop-7*rest);g.quadraticCurveTo(281,coverTop-5*rest,286,coverTop);g.lineTo(286,228);g.lineTo(182,228);g.closePath();g.fill();
+ g.strokeStyle='#72aaa5';g.lineWidth=2;g.beginPath();g.moveTo(185,coverTop+1);g.lineTo(244,coverTop+1);g.bezierCurveTo(253,coverTop+1,263,coverTop-8*rest,274,coverTop-5*rest);g.lineTo(284,coverTop+1);g.stroke();
+}else r(182,coverTop,104,228-Math.floor(coverTop),'#44878a');
  for(let y=154;y<226;y+=6){if(y>=150+blanketPull){r(286,y,113,1,'#559997');r(289,y+2,108,1,'#3e7b80');}if(y>coverTop){r(185,y,101,1,'#559997');r(189,y+2,97,1,'#3e7b80')}}
  if(gettingUp||room==='bedroom')poly([[182,coverTop],[230,coverTop-8],[286,coverTop],[273,coverTop+8],[182,coverTop+6]],'#72aaa5');
  r(182,223,220,6,'#316970');if(options.comfort){const rub=Math.sin((options.comfortTime||0)*3)*1.6;
