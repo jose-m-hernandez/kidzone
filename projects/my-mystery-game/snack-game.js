@@ -3,7 +3,7 @@
  const $=s=>document.querySelector(s), R=SnackRules, S=SnackStory, reduced=matchMedia('(prefers-reduced-motion: reduce)');
  const tw=createTreeTypewriter({reduced});
  let state=R.fresh(), started=false, x=105, target=105, pendingRoom=null, time=0, last=0, raf=0, suspended=false;
- let sequence=null, transition=0, captionTime=0, beepTime=0, musicTime=0, musicNote=0, glow=0, reaction=0, acorn=0, whineTime=0, discoveryTime=0, peekTail=0;
+ let sequence=null, transition=0, captionTime=0, beepTime=0, musicTime=0, musicNote=0, glow=0, reaction=0, acorn=0, whineTime=0, discoveryTime=0, peekTail=0, endingLaugh=0, endTime=0, endRequested=false, snugglePurr=false;
  let exitGesture=null, flight=null, detailClue=null, detailNew=false, queue=[], returnFocus=null, confirmAction=null, drag=null, keyDrag=null, replay=0, replayTime=0, replayCue=0;
  const durations=[7.8,4.4,5.8,6.8], rooms={bedroom:'The bedroom',bathroom:'The bathroom',kitchen:'The kitchen',living:'The living room'};
  const audio={
@@ -61,11 +61,21 @@
   if(!$('#observation').hidden){$('#observation').hidden=true;return;}
   if(!sequence||!['dialogue','joke'].includes(state.phase))return;
   if(tw.active){tw.finish();return;}
-  if(sequence.index<sequence.lines.length-1){sequence.index++;if(sequence.lines===S.discovery&&sequence.index===2){clearSpeech();state.phase='discoveryglance';transition=0;render();announce('Desiree glances back toward Jose with one eyebrow raised.');if(reduced.matches)finishDiscoveryGlance();return;}say(...sequence.lines[sequence.index]);return;}
+  if(sequence.index<sequence.lines.length-1){sequence.index++;if(sequence.lines===S.ending&&sequence.index===2)reaction=1.5;if(sequence.lines===S.discovery&&sequence.index===2){clearSpeech();state.phase='discoveryglance';transition=0;render();announce('Desiree glances back toward Jose with one eyebrow raised.');if(reduced.matches)finishDiscoveryGlance();return;}say(...sequence.lines[sequence.index]);return;}
   const finished=sequence;sequence=null;clearSpeech();
   if(finished.kind==='joke'){audio.play('laugh');reaction=1.5;}
   finished.done();startLoop();
  }
+ function startSnuggle(){
+  clearSpeech();state.phase='snuggle';transition=0;endRequested=false;snugglePurr=false;endingLaugh=1.1;audio.play('laugh',1.1);render();announce('The pets snuggle around Desiree and Jose. Click once when you’re ready for The End.');
+  if(reduced.matches)finishSnuggle();else startLoop();
+ }
+ function finishSnuggle(){
+  if(!snugglePurr){snugglePurr=true;audio.play('arlo',.45);}state.phase='endingready';render();
+  if(endRequested)showEnd();else document.querySelector('[data-id="show-end"]')?.focus();
+ }
+ function requestEnd(){if(state.phase==='snuggle')endRequested=true;else if(state.phase==='endingready')showEnd();}
+ function showEnd(){audio.stop();endingLaugh=0;state.phase='end';endTime=0;clearSpeech();render();startLoop();}
  function explore(){state.phase='explore';render();startLoop();}
  function maybeJoke(){
   if(modal()||state.phase!=='explore'||!queue.length)return;
@@ -118,14 +128,16 @@
   $('#targets').append(b);return b;
  }
  function render(){
-  $('#snack-game').dataset.phase=state.phase;$('#snack-game').dataset.room=state.room;$('#snack-game').dataset.peeked=String(state.peeked);$('#snack-game').dataset.inBed=String(state.room==='bedroom'&&!state.hasLeftBed);
-  $('#status').classList.toggle('sr-only',state.phase==='replay');
-  $('#room').textContent=state.phase==='replay'?'The midnight snack':rooms[state.room];
+  $('#snack-game').dataset.phase=state.phase;$('#snack-game').dataset.room=state.room;$('#snack-game').dataset.peeked=String(state.peeked);$('#snack-game').dataset.inBed=String(state.room==='bedroom'&&state.phase!=='end'&&(!state.hasLeftBed||sequence?.lines===S.ending||['snuggle','endingready'].includes(state.phase)));
+  $('#snack-game').dataset.ending=String(sequence?.lines===S.ending||['snuggle','endingready'].includes(state.phase));
+  $('#status').classList.toggle('sr-only',['replay','snuggle','endingready'].includes(state.phase));
+  $('#room').textContent=state.phase==='end'?'The End':state.phase==='replay'?'The midnight snack':rooms[state.room];
   $('#targets').replaceChildren();$('#count').textContent=state.found.length-((state.phase==='clueflight'||detailNew)?1:0);
   $('#bag').disabled=!['explore','end'].includes(state.phase);$('#hint').disabled=state.phase!=='explore';
   $('#bag').classList.toggle('ready',R.ready(state)&&state.phase==='explore');$('#the-end').hidden=state.phase!=='end';
-  $('#tools').hidden=['replay','end'].includes(state.phase)||state.room==='bedroom'&&!state.hasLeftBed;$('#end-actions').hidden=state.phase!=='end';$('#episodes').hidden=state.phase==='end';
+  $('#tools').hidden=['replay','end','snuggle','endingready'].includes(state.phase)||sequence?.lines===S.ending||state.room==='bedroom'&&!state.hasLeftBed;$('#end-actions').hidden=state.phase!=='end';$('#episodes').hidden=state.phase==='end';
   if(state.phase==='sleeping')hotspot('Wake Desiree','wake',[37,34,22,46]);
+  if(['snuggle','endingready'].includes(state.phase))hotspot('Show The End','show-end',[0,0,100,100],'finale-continue');
   if(state.phase==='getup')hotspot('Get out of bed','bed',[37,34,22,46]);
   if(state.phase==='explore'){
    if(state.room==='kitchen'){
@@ -145,11 +157,16 @@
    }
    announce(state.found.length+' of 4 clues. '+(R.ready(state)?'Open Clues to arrange the event pictures.':'Left-click to explore; right-click to observe.'));
   }
-  if(state.phase==='end')announce('The End. Choose Episode to play another mystery, or Start over to play again.');
+  if(state.phase==='end')announce('The End. Episode 3 coming soon. Choose Episode to play another mystery, or Start over to play again.');
   draw();
  }
  function draw(){
   const s=sequence?.lines[sequence.index]?.[0]||'';
+  const ending=sequence?.lines===S.ending||['snuggle','endingready'].includes(state.phase);
+  const spin=state.phase==='end'?(reduced.matches?1:Math.max(0,Math.min(1,(endTime-.6)/1.6))):0,angle=(1-spin)*Math.PI*4,radius=(1-spin)*(1-spin)*90;
+  $('#episode-three').hidden=state.phase!=='end'||(!reduced.matches&&endTime<.6);
+  $('#episode-three').style.opacity=String(Math.min(1,spin*4));$('#episode-three').style.transform=`translate(${Math.cos(angle)*radius}px,${Math.sin(angle)*radius}px) rotate(${(1-spin)*720}deg) scale(${.2+.8*(1-(1-spin)**3)})`;
+  $('#snack-game').dataset.episodeThreeReady=String(state.phase==='end'&&spin>=1);
   const inCartoon=state.phase==='replay',fraction=replayTime/durations[replay];
   $('#cartoon-line').hidden=!(inCartoon&&replay===0&&fraction>=.44&&fraction<.65);
   $('#snack-game').dataset.cartoonAct=inCartoon?String(replay):'';
@@ -164,7 +181,7 @@
    progress:state.phase==='waking'?Math.min(1,transition/1.1):state.phase==='gettingup'?Math.min(1,transition/1.8):state.phase==='run'?Math.min(1,transition/1.1):state.phase==='peeking'?Math.max(0,Math.min(1,(transition-.45)/1.35)):Math.min(1,replayTime/durations[replay]),
    discoveryPets:discovery,discoveryTime,tippieReaction:discovery||state.phase==='tippieglance',tippieLookRight:lookingBack||state.phase==='tippieglance',
    running:state.phase==='run',peeking:state.phase==='peeking',peekTail,speaker:s,talking:tw.isActive($('#line')),reaction:reaction>0,
-   laughing:reaction>0,acorn:acorn>0,event:state.phase==='replay'?replay:undefined,playback:state.phase==='replay',end:state.phase==='end'});
+   laughing:endingLaugh>0||reaction>0,ending,noticePets:sequence?.lines===S.ending&&sequence.index===2,snuggleProgress:state.phase==='snuggle'?Math.min(1,transition/2.2):state.phase==='endingready'?1:0,endTime,acorn:acorn>0,event:state.phase==='replay'?replay:undefined,playback:state.phase==='replay',end:state.phase==='end'});
   $('#scene').setAttribute('aria-label',state.phase==='replay'?S.clues[R.order[replay]].title:state.phase==='end'?'The End. Desiree, Jose, Max, Arlo, and Tippie wave.':rooms[state.room]+'. '+(state.room==='living'&&state.tippieGone?(state.peeked?'Tippie peeks out with gravy on her nose.':'Tippie hides under the blue-green couch with her tail wagging.'):''));
  }
  function observe(id){
@@ -172,6 +189,7 @@
   $('#observation').hidden=false;$('#observation').textContent=S.observations[id]||S.observations[state.room];$('#announcement').textContent=$('#observation').textContent;
  }
  function act(id){
+  if(id==='show-end'){requestEnd();return;}
   if(id==='wake'){wake();return;}
   if(id==='bed'){getUp();return;}
   if(state.phase!=='explore')return;
@@ -293,7 +311,7 @@
  function restart(){
   audio.stop();tw.clear();sequence=null;queue=[];exitGesture=null;flight=null;$('#clue-flight').hidden=true;detailNew=false;detailClue=null;cancelDrag();keyDrag=null;
   for(const d of document.querySelectorAll('dialog[open]'))d.close();
-  state=R.fresh();started=false;audio.on=true;$('#sound').textContent='Sound: on';$('#sound').setAttribute('aria-pressed','true');x=target=105;pendingRoom=null;time=transition=captionTime=beepTime=musicTime=glow=reaction=acorn=whineTime=discoveryTime=peekTail=0;
+  state=R.fresh();started=false;audio.on=true;$('#sound').textContent='Sound: on';$('#sound').setAttribute('aria-pressed','true');x=target=105;pendingRoom=null;time=transition=captionTime=beepTime=musicTime=glow=reaction=acorn=whineTime=discoveryTime=peekTail=endingLaugh=endTime=0;endRequested=snugglePurr=false;
   $('#caption').textContent='';$('#observation').hidden=true;$('#the-end').hidden=true;clearSpeech();render();begin();resume();startLoop();
  }
  function frame(now){
@@ -301,13 +319,14 @@
   const dt=last?Math.min((now-last)/1000,.05):0;last=now;
   if(!modal()){
    audio.tick(dt);
-   if(started){time+=dt;reaction=Math.max(0,reaction-dt);acorn=Math.max(0,acorn-dt);glow=Math.max(0,glow-dt);$('#bag').classList.toggle('new-clue',glow>0);}
+   if(started){time+=dt;endingLaugh=Math.max(0,endingLaugh-dt);if(state.phase==='end')endTime+=dt;reaction=Math.max(0,reaction-dt);acorn=Math.max(0,acorn-dt);glow=Math.max(0,glow-dt);$('#bag').classList.toggle('new-clue',glow>0);}
    if(whineTime>0){whineTime=Math.max(0,whineTime-dt);const m=audio.media.get('tippie');if(m){m.volume=.45*Math.min(1,whineTime/.2);if(!whineTime){m.pause();m.currentTime=0;}}}
    if(captionTime>0){captionTime-=dt;if(captionTime<=0)$('#caption').textContent='';}
    if(started&&state.fridgeOpen&&state.phase!=='replay'&&state.phase!=='end'){
     beepTime+=dt;if(beepTime>=3.5){beepTime=0;audio.cue('beep');caption('BEEP BEEP — from the kitchen',.55);}
    }
    if(started){musicTime+=dt;const circus=['replay','end'].includes(state.phase);if(musicTime>(circus?.19:.8)){musicTime=0;const notes=circus?[523,659,523,392,440,587,440,349]:[262,330,392,330];audio.tone(notes[musicNote++%notes.length],circus?.14:.55,0,circus?.012:.006);}}
+   if(state.phase==='snuggle'){transition+=dt;if(!snugglePurr&&transition>=1.6){snugglePurr=true;audio.play('arlo',.45);}if(transition>=2.2||reduced.matches)finishSnuggle();}
    if(state.phase==='clueflight'){transition+=dt;drawClueFlight();if(transition>=.9||reduced.matches)finishClueFlight();}
    if(state.phase==='tippieglance'){transition+=dt;if(transition>=.75)startRun();}
    if(state.phase==='discoveryarrival'||sequence?.lines===S.discovery)discoveryTime+=dt;
@@ -330,7 +349,7 @@
     }
     if(replayTime>=durations[replay]){
      audio.stop(replay===1);if(replay<3){replay++;replayTime=0;replayCue=0;render();}
-     else{state.room='bedroom';x=target=105;$('#caption').textContent='';showSequence(S.ending,()=>{state.phase='end';audio.play('laugh');render();},'ending');}
+     else{state.room='bedroom';x=target=105;$('#caption').textContent='';showSequence(S.ending,startSnuggle,'ending');}
     }
    }
    draw();
@@ -359,6 +378,7 @@
   if(!started){begin();return;}
   if(state.phase==='sleeping'){wake();return;}
   if(state.phase==='getup'){getUp();return;}
+  if(['snuggle','endingready'].includes(state.phase)){requestEnd();return;}
   if(sequence){advance();return;}
   if(state.phase!=='explore')return;
   if(!$('#observation').hidden){$('#observation').hidden=true;return;}

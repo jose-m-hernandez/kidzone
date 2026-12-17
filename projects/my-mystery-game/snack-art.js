@@ -11,7 +11,29 @@ window.SnackArt = function(canvas, state, opts={}) {
   tippieHeadTilt:opts.tippieReaction?-.24*(still?1:Math.min(1,(opts.discoveryTime||0)/.55)):0,tippieLookRight:!!opts.tippieLookRight,tippieGravyNose:!!opts.tippieReaction,
   facing:opts.facing||'front',stride:opts.walking&&!still?Math.sin(t*12):0,
   fridgeUpper:opts.event!=null?true:state.fridgeOpen,fridgeLower:opts.event!=null?true:state.fridgeOpen,laughing:opts.laughing};
- if(opts.end){TreeArt(canvas,'curtain',{...common,entrance:1,waving:true,wavePhase:still?0:Math.sin(t*5)});return;}
+ if(opts.end){
+  const entrance=still?1:Math.min(1,(opts.endTime||0)/1.1);
+  TreeArt(canvas,'curtain',{...common,entrance,waving:true,wavePhase:still?0:Math.sin((opts.endTime||0)*5),afterScene({g,r,line}){
+   const e=Math.max(0,Math.min(1,(entrance-.4)*2)),ax=500-217*(1-(1-e)**3);
+   r(ax+5,233,23,3,'#6095cd');g.save();g.translate(ax+20,242);g.rotate(.22);line(0,-8,0,-3,'#aecbd0');g.globalAlpha=.7;g.fillStyle='#c2e5e6';g.beginPath();g.ellipse(0,3,20,8,0,0,Math.PI*2);g.fill();g.globalAlpha=1;g.strokeStyle='#91bdc9';g.lineWidth=2;g.stroke();g.restore();
+  }});return;
+ }
+ if(opts.ending){
+  const clamp=v=>Math.max(0,Math.min(1,v)),ease=v=>{v=clamp(v);return v*v*(3-2*v);},progress=still?(opts.snuggleProgress>0?1:0):opts.snuggleProgress||0,lie=ease(progress/.65);
+  TreeArt(canvas,'opening',{...common,reclinedJose:true,joseTurn:1,asleepJose:false,sleepyDesiree:true,asleepDesiree:false,sleepWakeProgress:1-lie,arloGuilty:false,afterScene({g,r,line,poly,cat,dog}){
+   const oval=(x,y,rx,ry,color)=>{g.fillStyle=color;g.beginPath();g.ellipse(x,y,rx,ry,0,0,Math.PI*2);g.fill();};
+   function accessory(x,y,s=1,rest=false){r(x+4*s,y+20*s,18*s,2*s,'#6095cd');g.save();g.translate(x+15*s,y+(rest?27:26)*s);g.rotate(.22);line(0,-5*s,0,0,'#adc9cd');g.globalAlpha=.72;oval(0,6*s,14*s,6*s,'#c2e5e6');g.globalAlpha=1;g.strokeStyle='#8fbac8';g.lineWidth=1.5;g.beginPath();g.ellipse(0,6*s,14*s,6*s,0,0,Math.PI*2);g.stroke();g.restore();}
+   function restingCat(x,y,arlo,s){
+    g.save();g.translate(x,y);g.scale(s,s);oval(15,29,23,11,'#222c36');g.strokeStyle='#171e28';g.lineWidth=4;g.lineCap='round';g.beginPath();g.moveTo(33,29);g.bezierCurveTo(49,18,49,42,22,37);g.stroke();
+    g.save();g.beginPath();g.rect(-5,-10,42,32);g.clip();cat(0,0,arlo);g.restore();r(3,34,12,4,'#303a44');if(arlo)accessory(0,0,1,true);else r(5,20,16,2,'#54976b');g.restore();
+   }
+   const m=ease((progress-.16)/.65),a=ease((progress-.3)/.65),mx=168+62*m,my=226-36*m-(still?0:Math.sin(m*Math.PI)*20),ax=365-63*a,ay=227-37*a-(still?0:Math.sin(a*Math.PI)*20);
+   if(progress<.72){dog(333,173,1,0,still?0:Math.sin(t*3)*.25);if(opts.noticePets){g.strokeStyle='#df8d9e';g.lineWidth=2;g.beginPath();g.moveTo(347,196);g.quadraticCurveTo(354,195+Math.sin(t*5)*2,352,192);g.stroke();}}
+   else{g.save();g.translate(333,176);oval(29,28,27,11,'#ede5cf');g.save();g.beginPath();g.rect(-2,-4,34,31);g.clip();dog(0,0);g.restore();r(8,34,12,4,'#e4dac3');r(38,34,12,4,'#e4dac3');g.strokeStyle='#e9dfc8';g.lineWidth=4;g.beginPath();g.moveTo(50,27);g.quadraticCurveTo(61,24,59,20);g.stroke();g.restore();}
+   if(m>=.98)restingCat(mx,my,false,.95);else{cat(mx,my,false,.95);if(opts.noticePets&&progress===0){const bob=still?0:Math.sin(t*6);poly([[mx+21,my+27],[mx+25,my+29],[mx+16,my+18+bob],[mx+11,my+17+bob],[mx+12,my+22+bob]],'#303c48');r(mx+11,my+17+bob,6,4,'#414d5c');}}
+   if(a>=.98)restingCat(ax,ay,true,1.12);else{cat(ax,ay,true,1.12);accessory(ax,ay,1.12);}
+  }});return;
+ }
  if(!opts.clue&&opts.event==null&&state.room==='bedroom'){
   TreeArt(canvas, state.hasLeftBed||state.phase==='gettingup'?'bedroom':'opening',{...common,reclinedJose:true,joseTurn:state.phase==='sleeping'?0:state.phase==='waking'?Math.max(0,Math.min(1,(p-.2)/.7)):1,asleepJose:state.phase==='sleeping'||state.phase==='waking'&&p<.45,sleepWakeProgress:!state.hasLeftBed&&state.phase!=='gettingup'?(state.phase==='sleeping'?0:state.phase==='waking'?p:1):undefined,climb:state.phase==='gettingup'?p:null,wake:opts.awake?1:0,reclined:!state.hasLeftBed&&!opts.awake});
   return;

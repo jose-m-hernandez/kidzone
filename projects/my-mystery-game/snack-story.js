@@ -3,7 +3,7 @@ window.SnackStory = {
  intro:[['Desiree','What is that beeping?'],['Desiree','Jose… did you leave the refrigerator open?'],['Jose','I was hoping that was part of my dream.'],['Desiree','I’m going to check.']],
  discovery:[['Desiree','I went to bed with leftover turkey. Now I have three very full suspects.'],['Jose','Before we jump to conclusions… is the pie okay?'],['Desiree','Interesting first question, Jose.']],
  clatter:[['Desiree','Oh no… what are those fur-children up to now?']],
- ending:[['Desiree','Mystery solved. A midnight snack with a full supporting cast.'],['Jose','Looks like someone quit cold turkey.'],['Desiree','You’re all on thin ice. Especially the one who can close the refrigerator.']],
+ ending:[['Desiree','Mystery solved. One midnight snack, three furry accomplices… and one very suspicious boyfriend.'],['Jose','In my defense, I was going to quit cold turkey.'],['Desiree','Tomorrow, we’re putting a lock on the leftovers.']],
  jokes:{
  fridge:[['Jose','Hey, Desiree!'],['Desiree','Does this help solve the mystery?'],['Jose','Why was the refrigerator so popular?'],['Desiree','Why, Jose?'],['Jose','It was cool with everyone.']],
  arlo:[['Jose','Hey, Desiree!'],['Desiree','Yes, Jose?'],['Jose','What do you call a turkey detective?'],['Desiree','I’m almost afraid to ask.'],['Jose','An investi-gobbler!']],

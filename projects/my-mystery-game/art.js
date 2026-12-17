@@ -401,5 +401,6 @@ g.fillStyle='#d8a37e';g.beginPath();g.moveTo(268,156+rub);g.lineTo(260,152+rub);
   }
  }
 
+ if(options.afterScene)options.afterScene({g,r,line,poly,cat,dog,walkingTippie});
  g.restore();
 };

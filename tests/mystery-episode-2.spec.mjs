@@ -142,8 +142,18 @@ for(const narrow of [false,true]){
   await expect(page.locator('#cartoon-line')).toBeHidden();await expect(page.locator('#snack-game')).toHaveAttribute('data-cartoon-moment','tippie-runs',{timeout:30000});
   await expect(page.locator('#speech')).toBeHidden();await page.screenshot({path:'/private/tmp/snack-cartoon-tippie-'+(narrow?'phone':'desktop')+'.png',fullPage:true});
   await phase(page,'dialogue');await expect(page.locator('#cartoon-line')).toBeHidden();expect(await page.evaluate(()=>window.cartoonPurr?.paused)).toBe(true);
-  await page.waitForFunction(()=>window.plateStarts===2);await finishDialogue(page);await phase(page,'end');
-  await expect(page.locator('#the-end')).toBeVisible();expect(errors).toEqual([]);expect(remote).toEqual([]);
+  await page.waitForFunction(()=>window.plateStarts===2);
+  const endingLines=['Mystery solved. One midnight snack, three furry accomplices… and one very suspicious boyfriend.','In my defense, I was going to quit cold turkey.','Tomorrow, we’re putting a lock on the leftovers.'];
+  for(const [i,text]of endingLines.entries()){
+   await expect(page.locator('#line')).toHaveText(text);await page.waitForTimeout(220);await expect(page.locator('#line')).toHaveAttribute('aria-label',text);
+   if(i===0)await page.screenshot({path:'/private/tmp/snack-ending-conversation-'+(narrow?'phone':'desktop')+'.png',fullPage:true});
+   await expect(page.locator('#the-end')).toBeHidden();await page.locator('#speech').click();
+  }
+  if(!narrow)await phase(page,'snuggle');await phase(page,'endingready');await expect(page.locator('#speech')).toBeHidden();await expect(page.locator('#the-end')).toBeHidden();
+  await page.waitForTimeout(250);await phase(page,'endingready');await page.screenshot({path:'/private/tmp/snack-ending-snuggle-'+(narrow?'phone':'desktop')+'.png',fullPage:true});
+  await page.getByRole('button',{name:'Show The End',exact:true}).click();await phase(page,'end');await expect(page.locator('#the-end')).toBeVisible();
+  await expect(page.locator('#episode-three')).toHaveText('Episode 3 coming soon');await expect(page.locator('#snack-game')).toHaveAttribute('data-episode-three-ready','true');
+  await page.screenshot({path:'/private/tmp/snack-ending-finale-'+(narrow?'phone':'desktop')+'.png',fullPage:true});expect(errors).toEqual([]);expect(remote).toEqual([]);
   await page.getByRole('button',{name:'Choose Episode',exact:true}).click();await expect(page.getByRole('heading',{name:'Choose a Mystery'})).toBeVisible();
   // The other episode starts through the same menu and can return safely.
   await page.getByRole('button',{name:/Episode 1/}).click();await expect(page.locator('#game')).toBeVisible();await expect(page.locator('#detail [data-episode-menu]')).toHaveCount(0);await expect(page.locator('#inventory [data-episode-menu]')).toHaveCount(0);
