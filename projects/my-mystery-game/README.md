@@ -203,3 +203,5 @@ New couch, food, gravy, lid, fork, and menu illustrations are original Canvas co
 First playable limitations: artwork remains deliberately simple; the second episode’s bathroom is a passage, and its household interactions are limited to the authored mystery. Real phones, Safari, and screen-reader use need further review. Mouse/keyboard gameplay, phone-width layout, reduced motion, menus, and the full clue-to-ending path are covered by `tests/mystery-episode-2.spec.mjs`. The older `browser-check.mjs` starts Episode 1 directly with its query parameter.
 
 Run `node --test projects/my-mystery-game/*.test.mjs`, `node scripts/check.mjs`, and `npx playwright test tests/mystery-episode-2.spec.mjs --global-timeout=280000`. Design decisions are saved under `episodes/episode-2/`.
+
+Episode 2 begins its opening immediately when selected, with no extra Click to begin step. Browsers that restrict audio unlock it on the first normal mouse or keyboard interaction; the visible opening dialogue does not wait for that gesture. Restart returns straight to this opening.

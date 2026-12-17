@@ -55,7 +55,7 @@
  }
  function queueJoke(id){if(!state.jokes.includes(id)&&!queue.includes(id))queue.push(id);}
  function begin(){
-  if(started)return;started=true;audio.unlock();$('#begin').hidden=true;audio.cue('beep');caption('BEEP BEEP — from the kitchen',.6);
+  if(started)return;started=true;audio.unlock();audio.cue('beep');caption('BEEP BEEP — from the kitchen',.6);
   showSequence(S.intro,()=>{state.phase='getup';render();announce('Click the bed or scene to get Desiree out of bed.');});
  }
  function caption(text,duration){$('#caption').textContent=text;captionTime=duration;}
@@ -219,7 +219,7 @@
   audio.stop();tw.clear();sequence=null;queue=[];detailNew=false;detailClue=null;cancelDrag();keyDrag=null;
   for(const d of document.querySelectorAll('dialog[open]'))d.close();
   state=R.fresh();started=false;audio.on=true;$('#sound').textContent='Sound: on';$('#sound').setAttribute('aria-pressed','true');x=target=105;pendingRoom=null;time=transition=captionTime=beepTime=musicTime=glow=reaction=acorn=0;
-  $('#caption').textContent='';$('#observation').hidden=true;$('#begin').hidden=false;$('#the-end').hidden=true;clearSpeech();render();$('#begin').focus();startLoop();
+  $('#caption').textContent='';$('#observation').hidden=true;$('#the-end').hidden=true;clearSpeech();render();begin();startLoop();
  }
  function frame(now){
   raf=0;if(suspended||document.hidden)return;
@@ -260,7 +260,11 @@
  window.addEventListener('blur',pause);window.addEventListener('focus',resume);window.addEventListener('pagehide',pause);
  document.addEventListener('visibilitychange',()=>document.hidden?pause():resume());
  reduced.addEventListener('change',()=>{if(reduced.matches)tw.finish();draw();});
- $('#begin').onclick=begin;$('#speech').onclick=advance;
+ $('#speech').onclick=advance;
+ // Some browsers defer audio until the first gesture; no extra start screen is needed.
+ const unlockOnGesture=()=>{if(started&&audio.on&&!document.hidden&&audio.ctx?.state!=='running')audio.unlock();};
+ document.addEventListener('pointerdown',unlockOnGesture,{capture:true});
+ document.addEventListener('keydown',unlockOnGesture,{capture:true});
  $('#speech').onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();advance();}};
  $('#stage').addEventListener('click',e=>{
   if(e.target.closest('button,#speech'))return;
@@ -304,5 +308,5 @@
   else if(keyDrag&&e.key.startsWith('Arrow')){e.preventDefault();reorder(keyDrag.id,state.cards.indexOf(keyDrag.id)+(['ArrowLeft','ArrowUp'].includes(e.key)?-1:1));}
   else if(keyDrag&&e.key==='Escape'){e.preventDefault();e.stopPropagation();const id=keyDrag.id;state.cards=keyDrag.order;keyDrag=null;renderCards(id);$('#feedback').textContent='Move cancelled.';}
  });
- render();startLoop();
+ render();begin();startLoop();
 })();

@@ -30,6 +30,8 @@ Branch: `feat/mystery-episode-2`
 - The sturdy serving dish and lightweight plastic lid are approved; the dish makes the clatter and stays intact.
 - Four-picture order is approved: Jose leaves the dish out and refrigerator open → Max knocks the dish down → Arlo tries a piece and catches the lid → Tippie finishes the cleanup.
 
+- The opening now starts automatically when Episode 2 is selected, with no Click to begin button; restart does the same.
+
 ## Current step
 
 The first playable is implemented in `../../episode-2.html`, reached from the shared episode-selection screen in `../../index.html`. The approved blue-green couch and two-click reveal flow are implemented. Both mysteries keep separate live state; episode switching reloads a fresh page.
