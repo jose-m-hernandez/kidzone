@@ -189,3 +189,17 @@ An open faucet plays a soft running-water loop while its room is active. Turning
 - Made Desiree’s profile bangs slightly fuller with a thicker, softly swept forehead section and matching highlight. Kept the approved flowing shoulder hair, face, and neck as they were.
 
 - Extended Desiree’s profile bangs over the upper corner of her forehead, with a softer lower sweep above the eye. The rest of the fuller shoulder hair is unchanged. The walking-pose hair coverage check now includes that forehead corner in both directions.
+
+## Episode 2: The Case of the Midnight Snack
+
+The title screen now offers both mysteries. Episode 2 is in `episode-2.html`; the main entry remains `index.html`. Choose Episode returns to the two cards, with confirmation during unfinished play. Start over resets the current episode. Neither episode saves progress.
+
+The second episode follows the approved bedroom beep → plate clatter → kitchen discovery. Collect Jose’s fork, Max’s gravy paw print, Arlo’s lid, and Tippie’s gravy nose. Tippie runs to the living room after “Interesting first question, Jose.” Click her wagging rear end beneath the blue-green couch to reveal her head, then click her face to inspect. Arrange Jose → Max → Arlo → Tippie to play the automatic cartoon. The approved refrigerator, detective, and stuffed-leftovers jokes occur once after their respective interactions.
+
+Episode 2 keeps its state, audio, and loop in `snack-game.js`; pure rules are in `snack-logic.js`, story text in `snack-story.js`, and new room/prop art in `snack-art.js`. A small optional drawing callback in `art.js` reuses the original character helpers. Episode 1’s game logic remains separate. `episode-menu.js` bridges its menu controls; navigation reloads the page to dispose of the previous episode completely.
+
+New couch, food, gravy, lid, fork, and menu illustrations are original Canvas code under the same CC0-1.0 terms as the existing code-drawn art. New synthesized beep, clatter, and music are original local Web Audio code. Recorded animal sounds and laughter reuse the bundled assets and licences documented above. No new dependencies, storage, permissions, or network access are introduced.
+
+First playable limitations: artwork remains deliberately simple; the second episode’s bathroom is a passage, and its household interactions are limited to the authored mystery. Real phones, Safari, and screen-reader use need further review. Mouse/keyboard gameplay, phone-width layout, reduced motion, menus, and the full clue-to-ending path are covered by `tests/mystery-episode-2.spec.mjs`. The older `browser-check.mjs` starts Episode 1 directly with its query parameter.
+
+Run `node --test projects/my-mystery-game/*.test.mjs`, `node scripts/check.mjs`, and `npx playwright test tests/mystery-episode-2.spec.mjs --global-timeout=280000`. Design decisions are saved under `episodes/episode-2/`.

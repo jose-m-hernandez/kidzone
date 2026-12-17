@@ -1,0 +1,57 @@
+# Opening scene — approved
+
+Status: The author approved the bedroom opening, sound sequence, Desiree’s response to the plate clatter, and kitchen discovery scene. This is the saved script; the first playable is implemented.
+
+## Bedroom: an unfamiliar midnight sound
+
+The house is dark and quiet. Desiree and Jose are under their bluish-green comforter. A little refrigerator beep comes from the direction of the kitchen.
+
+Desiree opens her eyes and listens. Jose pulls the comforter up slightly and tries to look asleep.
+
+Desiree: “Jose… did you leave the refrigerator open?”
+
+Jose: “I was hoping that was part of my dream.”
+
+Desiree gives him a sleepy, skeptical look.
+
+Desiree: “I’m going to check.”
+
+## First player action
+
+The dialogue advances only when the player clicks. After the exchange, the player clicks to get Desiree out of bed and walks through the familiar bathroom toward the kitchen. Do not automatically move her through the rooms.
+
+As Desiree gets out of bed to investigate, a plate clatters off-screen in the kitchen. Trigger this once during her first get-out-of-bed sequence, rather than before the bedroom conversation or on later bed interactions. The player still chooses when to walk toward the kitchen. This sound does not reveal who caused it or award a clue.
+
+Desiree: “Oh no… what are those fur-children up to now?”
+
+Show this line immediately after the plate clatters, and wait for the player to click before returning control for walking.
+
+The refrigerator beep gives the initial reason to investigate; the later plate clatter adds urgency without a timer. Visible sound captions keep both cues understandable with sound muted. Sound stays optional; reduced motion preserves the same story beats and their order.
+
+## Kitchen: the discovery
+
+The open refrigerator casts a pale pool of light across the parquet floor. The leftover turkey is gone. Max sits a little too neatly. Tippie looks very content. Arlo has turned his blue-collared side away from Desiree.
+
+Desiree stops and looks from the food to the pets.
+
+Desiree: “I went to bed with leftover turkey. Now I have three very full suspects.”
+
+Jose calls from the bedroom: “Before we jump to conclusions… is the pie okay?”
+
+Desiree: “Interesting first question, Jose.”
+
+After the player clicks through the exchange, normal exploration begins. No clue is awarded just for entering. Looking closely at the scene and pets should reveal the evidence.
+
+Approved addition: Tippie runs from the kitchen into the living room, and the player must follow her to inspect the gravy on her nose. Approved timing: when the player clicks past Desiree’s “Interesting first question, Jose,” Tippie runs into the living room before free exploration starts. Briefly pause walking so the departure is seen; run it only once per chapter. She hides under a couch with her rear end sticking out and her tail wagging, and clicking her there makes her head peek out for the clue. Show her departure without automatically moving Desiree to the next room; award no clue for the departure itself.
+
+## Presentation to carry over
+
+- Use the established side-on rooms and characters.
+- Put speech beside the visible speaker; put Jose's off-screen lines higher on screen.
+- Keep narration distinct from speech, and prevent text overlap.
+- Keep expressions affectionate and suspicious: sleepy Desiree becomes alert; Jose is trying too hard to sound casual; each pet has a different version of innocence.
+- Reserve the full explanation and cartoon for after the clue puzzle.
+
+## Next step
+
+Shape the four clues and the event pictures they reveal, one at a time.

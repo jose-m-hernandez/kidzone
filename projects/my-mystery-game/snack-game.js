@@ -1,0 +1,308 @@
+(() => {
+ 'use strict';
+ const $=s=>document.querySelector(s), R=SnackRules, S=SnackStory, reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ const tw=createTreeTypewriter({reduced});
+ let state=R.fresh(), started=false, x=105, target=105, pendingRoom=null, time=0, last=0, raf=0, suspended=false;
+ let sequence=null, transition=0, captionTime=0, beepTime=0, musicTime=0, musicNote=0, glow=0, reaction=0, acorn=0;
+ let detailClue=null, detailNew=false, queue=[], returnFocus=null, confirmAction=null, drag=null, keyDrag=null, replay=0, replayTime=0, replayCue=false;
+ const durations=[3.4,2.5,3.3,3.8], rooms={bedroom:'The bedroom',bathroom:'The bathroom',kitchen:'The kitchen',living:'The living room'};
+ const audio={
+  on:true,ctx:null,nodes:new Set(),media:new Map(),
+  unlock(){try{this.ctx??=new (window.AudioContext||window.webkitAudioContext)();this.ctx.resume().catch(()=>{});}catch{$('#announcement').textContent='Sound is unavailable. Visible captions describe the sound cues.';}},
+  tone(freq,duration=.15,delay=0,volume=.025,end=freq){
+   if(!this.on||!this.ctx||this.ctx.state!=='running'||suspended||document.hidden)return;
+   const c=this.ctx,o=c.createOscillator(),g=c.createGain(),start=c.currentTime+delay;
+   o.type='triangle';o.frequency.setValueAtTime(freq,start);o.frequency.exponentialRampToValueAtTime(Math.max(1,end),start+duration);
+   g.gain.setValueAtTime(.0001,start);g.gain.linearRampToValueAtTime(volume,start+.015);g.gain.exponentialRampToValueAtTime(.0001,start+duration);
+   o.connect(g);g.connect(c.destination);this.nodes.add(o);o.onended=()=>{this.nodes.delete(o);o.disconnect();g.disconnect();};o.start(start);o.stop(start+duration+.02);
+  },
+  cue(kind){
+   if(kind==='beep'){this.tone(1760,.12);this.tone(1760,.12,.23);}
+   if(kind==='clatter'){for(const [i,f] of [1460,820,1780,620].entries())this.tone(f,.23,i*.12,.035,f*.65);}
+   if(kind==='step')this.tone(140,.08,0,.025,80);
+  },
+  play(kind){
+   if(!this.on||suspended||document.hidden)return;
+   const files={max:'max-meow.mp3',arlo:'arlo-purr.mp3',laugh:'jose-laugh.mp3',tippie:'tippie-whimper.wav',bark:'tippie-bark.wav'};
+   if(!this.media.has(kind))this.media.set(kind,new Audio('./assets/'+files[kind]));
+   const m=this.media.get(kind);m.pause();m.currentTime=0;m.volume=.45;m.play().catch(()=>{});return m;
+  },
+  stop(){for(const n of this.nodes){try{n.stop();}catch{}}this.nodes.clear();for(const m of this.media.values()){m.pause();m.currentTime=0;}},
+ };
+ const modal=()=>!!document.querySelector('dialog[open]');
+ function say(who,text){$('#speech').dataset.who=who;$('#speaker').textContent=who;tw.write($('#line'),text);$('#announcement').textContent=who+': '+text;}
+ function clearSpeech(){tw.clear();$('#line').textContent='';$('#speaker').textContent='';}
+ function announce(text){$('#status').textContent=text;}
+ function showSequence(lines,done,kind='dialogue'){
+  clearSpeech();$('#observation').hidden=true;sequence={lines,index:0,done,kind};state.phase=kind==='joke'?'joke':'dialogue';target=x;pendingRoom=null;
+  render();say(...lines[0]);$('#speech').focus();startLoop();
+ }
+ function advance(){
+  if(!started||modal()||suspended)return;
+  if(!$('#observation').hidden){$('#observation').hidden=true;return;}
+  if(!sequence)return;
+  if(tw.active){tw.finish();return;}
+  if(sequence.index<sequence.lines.length-1){sequence.index++;say(...sequence.lines[sequence.index]);return;}
+  const finished=sequence;sequence=null;clearSpeech();
+  if(finished.kind==='joke'){audio.play('laugh');reaction=1.5;}
+  finished.done();startLoop();
+ }
+ function explore(){state.phase='explore';render();startLoop();}
+ function maybeJoke(){
+  if(modal()||state.phase!=='explore'||!queue.length)return;
+  const id=queue.shift();if(state.jokes.includes(id))return maybeJoke();
+  state.jokes.push(id);showSequence(S.jokes[id],()=>{explore();maybeJoke();},'joke');
+ }
+ function queueJoke(id){if(!state.jokes.includes(id)&&!queue.includes(id))queue.push(id);}
+ function begin(){
+  if(started)return;started=true;audio.unlock();$('#begin').hidden=true;audio.cue('beep');caption('BEEP BEEP — from the kitchen',.6);
+  showSequence(S.intro,()=>{state.phase='getup';render();announce('Click the bed or scene to get Desiree out of bed.');});
+ }
+ function caption(text,duration){$('#caption').textContent=text;captionTime=duration;}
+ function getUp(){
+  if(state.phase!=='getup')return;state.phase='gettingup';transition=0;render();startLoop();
+ }
+ function finishGetUp(){
+  state.hasLeftBed=true;audio.cue('clatter');caption('CLATTER! — from the kitchen',1.2);
+  showSequence(S.clatter,explore);
+ }
+ function startRun(){state.phase='run';transition=0;render();announce('Tippie runs into the living room. Follow when you are ready.');startLoop();}
+ function enter(room){
+  if(!R.routes[state.room].includes(room))return;
+  audio.stop();pendingRoom=null;state.room=room;x=target=room==='bedroom'?78:room==='living'?35:105;clearSpeech();$('#observation').hidden=true;
+  if(room==='kitchen'&&!state.discovered){state.discovered=true;showSequence(S.discovery,startRun);}
+  else {explore();maybeJoke();}
+ }
+ function move(room,instant=false){
+  if(state.phase!=='explore'||!R.routes[state.room].includes(room))return;
+  if(instant||reduced.matches){enter(room);return;}
+  pendingRoom=room;target=state.room==='bedroom'?75:R.routes[state.room].indexOf(room)===0&&room!=='bathroom'?20:['bedroom','bathroom','kitchen','living'].indexOf(room)<['bedroom','bathroom','kitchen','living'].indexOf(state.room)?20:435;startLoop();
+ }
+ function hotspot(label,id,box,extra=''){
+  const b=document.createElement('button');b.textContent=label;b.setAttribute('aria-label',label);b.dataset.id=id;b.className=extra;
+  if(box)b.style.cssText='left:'+box[0]+'%;top:'+box[1]+'%;width:'+box[2]+'%;height:'+box[3]+'%;';
+  $('#targets').append(b);return b;
+ }
+ function render(){
+  $('#snack-game').dataset.phase=state.phase;$('#snack-game').dataset.room=state.room;$('#snack-game').dataset.peeked=String(state.peeked);
+  $('#room').textContent=state.phase==='replay'?'What really happened · '+(replay+1)+' / 4':rooms[state.room];
+  $('#targets').replaceChildren();$('#count').textContent=state.found.length;
+  $('#bag').disabled=!['explore','end'].includes(state.phase);$('#hint').disabled=state.phase!=='explore';
+  $('#bag').classList.toggle('ready',R.ready(state)&&state.phase==='explore');$('#the-end').hidden=state.phase!=='end';
+  $('#tools').hidden=['replay','end'].includes(state.phase);$('#end-actions').hidden=state.phase!=='end';$('#episodes').hidden=state.phase==='end';
+  if(state.phase==='getup')hotspot('Get out of bed','bed',[37,34,22,46]);
+  if(state.phase==='explore'){
+   if(state.room==='kitchen'){
+    hotspot(state.fridgeOpen?'Close the refrigerator':'Open the refrigerator','fridge',[7,18,19,47]);
+    hotspot('Inspect Jose’s fork','fork',[33,35,13,9]);hotspot('Inspect the gravy paw print','max',[53,35,18,10]);
+    hotspot('Look at Max','max-pet',[54,69,12,24]);hotspot('Inspect Arlo’s lid','arlo',[73,69,14,24]);hotspot('Look at the empty dish','dish',[51,87,16,10]);
+   }
+   if(state.room==='living'){
+    hotspot('Look at the couch','couch',[44,35,51,45]);
+    if(state.tippieGone)hotspot(state.peeked?'Inspect Tippie’s gravy nose':'Ask Tippie to peek out','tippie',[62,79,15,18]);
+    hotspot('Look through the window','window',[6,12,20,39]);
+   }
+   if(state.room==='bedroom')hotspot('Talk to Jose','jose',[62,34,18,28]);
+   for(const room of R.routes[state.room]){
+    const side=state.room==='bedroom'?'up':['bedroom','bathroom','kitchen','living'].indexOf(room)<['bedroom','bathroom','kitchen','living'].indexOf(state.room)?'left':'right';
+    hotspot('Walk to '+room,'room:'+room,null,'exit '+side);
+   }
+   announce(state.found.length+' of 4 clues. '+(R.ready(state)?'Open Clues to arrange the event pictures.':'Left-click to explore; right-click to observe.'));
+  }
+  if(state.phase==='end')announce('The End. Choose Episode to play another mystery, or Start over to play again.');
+  draw();
+ }
+ function draw(){
+  const s=sequence?.lines[sequence.index]?.[0]||'';
+  SnackArt($('#scene'),state,{time,x,awake:started,reduced:reduced.matches,walking:Math.abs(target-x)>.5,facing:target>x+.5?'right':target<x-.5?'left':'front',
+   progress:state.phase==='gettingup'?Math.min(1,transition/1.8):state.phase==='run'?Math.min(1,transition/1.1):state.phase==='peeking'?Math.min(1,transition/.7):Math.min(1,replayTime/durations[replay]),
+   running:state.phase==='run',peeking:state.phase==='peeking',speaker:s,talking:tw.isActive($('#line')),reaction:reaction>0,
+   laughing:reaction>0,acorn:acorn>0,event:state.phase==='replay'?replay:undefined,end:state.phase==='end'});
+  $('#scene').setAttribute('aria-label',state.phase==='replay'?S.clues[R.order[replay]].title:state.phase==='end'?'The End. Desiree, Jose, Max, Arlo, and Tippie wave.':rooms[state.room]+'. '+(state.room==='living'&&state.tippieGone?(state.peeked?'Tippie peeks out with gravy on her nose.':'Tippie hides under the blue-green couch with her tail wagging.'):''));
+ }
+ function observe(id){
+  if(state.phase!=='explore')return;target=x;pendingRoom=null;clearSpeech();
+  $('#observation').hidden=false;$('#observation').textContent=S.observations[id]||S.observations[state.room];$('#announcement').textContent=$('#observation').textContent;
+ }
+ function act(id){
+  if(id==='bed'){getUp();return;}
+  if(state.phase!=='explore')return;
+  $('#observation').hidden=true;
+  if(id.startsWith('room:')){move(id.slice(5));return;}
+  if(id==='fridge'){
+   state.fridgeOpen=!state.fridgeOpen;beepTime=0;
+   audio.stop();if(!state.fridgeOpen)queueJoke('fridge');render();maybeJoke();return;
+  }
+  if(id==='tippie'&&!state.peeked){state.phase='peeking';transition=0;audio.play('bark');render();announce('Tippie turns around and peeks out. Click her face to inspect.');startLoop();return;}
+  if(R.order.includes(id)){inspect(id);return;}
+  if(id==='max-pet'){audio.play('max');observe('max');return;}
+  if(id==='window'){acorn=3.6;observe('window');startLoop();return;}
+  if(id==='jose'){showSequence([['Jose','I’ll save my next dad joke for later. Go solve your mystery!']],explore);return;}
+  observe(id);
+ }
+ function openDialog(id){
+  returnFocus=document.activeElement;audio.stop();cancelDrag();$(id).showModal();last=0;
+ }
+ function inspect(id){
+  const fresh=R.collect(state,id);detailClue=id;detailNew=fresh;clearSpeech();
+  const c=S.clues[id];$('#detail-title').textContent=id==='tippie'?'Tippie’s gravy nose':id==='arlo'?'Arlo’s suspicious accessory':id==='max'?'A very telling paw print':'The abandoned fork';
+  $('#detail-art').setAttribute('aria-label',c.caption);SnackArt($('#detail-art'),state,{clue:id,reduced:true});
+  $('#detail-caption').textContent=c.caption;tw.write($('#detail-line'),'Desiree: '+c.speech);
+  $('#new-clue').textContent=fresh?'New event picture: '+c.title:'You have already collected this picture.';
+  render();openDialog('#detail');$('#detail').tabIndex=-1;$('#detail').focus();
+  if(id==='arlo')audio.play('arlo');if(id==='max')audio.play('max');if(id==='tippie')audio.play('tippie');
+ }
+ function closeDetail(){
+  tw.clear();$('#detail').close();audio.stop();if(detailNew){glow=1.6;if(['arlo','tippie'].includes(detailClue))queueJoke(detailClue);}
+  detailNew=false;detailClue=null;render();if(returnFocus?.isConnected)returnFocus.focus();maybeJoke();startLoop();
+ }
+ function detailAdvance(){if(tw.active)tw.finish();else closeDetail();}
+ function bag(){
+  if(!['explore','end'].includes(state.phase))return;
+  clearSpeech();$('#feedback').textContent='';renderCards();openDialog('#inventory');
+ }
+ function renderCards(focusId){
+  cancelDrag();$('#cards').replaceChildren();const ready=R.ready(state);
+  $('#inventory-title').textContent=ready?'Arrange event pictures':'Your clues';
+  $('#bag-instructions').textContent=ready?'Drag the pictures into the order things happened. Keyboard: Space to pick up, arrows to move, Space to drop.':'Find all four clues before arranging the pictures.';
+  $('#play').disabled=$('#picture-hint').disabled=!ready;
+  for(const [i,id] of state.cards.entries()){
+   const card=document.createElement('section');card.className='card';card.dataset.card=id;card.tabIndex=ready?0:-1;card.setAttribute('aria-label',S.clues[id].title+', position '+(i+1)+' of '+state.cards.length);
+   const pos=document.createElement('span');pos.textContent=ready?'POSITION '+(i+1):'FOUND PICTURE';
+   const cv=document.createElement('canvas');cv.width=240;cv.height=140;cv.setAttribute('role','img');cv.setAttribute('aria-label',S.clues[id].title);
+   const h=document.createElement('h3');h.textContent=S.clues[id].title;card.append(pos,cv,h);$('#cards').append(card);
+   SnackArt(cv,{...state,fridgeOpen:true},{event:R.order.indexOf(id),progress:id==='fork'?.58:.85,reduced:true});
+  }
+  if(!state.cards.length)$('#cards').textContent='No clues yet. Follow the beeping to the kitchen.';
+  if(focusId)document.querySelector('[data-card="'+focusId+'"]')?.focus();
+ }
+ function reorder(id,to){
+  const from=state.cards.indexOf(id);if(to<0||to>=state.cards.length||from===to)return;
+  R.move(state.cards,from,to);renderCards(id);if(keyDrag)document.querySelector('[data-card="'+id+'"]')?.classList.add('chosen');
+  $('#feedback').textContent=S.clues[id].title+' moved to position '+(to+1)+'.';
+ }
+ function cancelDrag(){
+  if(!drag)return;const old=drag;drag=null;old.el.classList.remove('dragging');old.el.style.transform='';if(old.el.hasPointerCapture?.(old.pointer))old.el.releasePointerCapture(old.pointer);
+ }
+ function closeBag(){
+  if(keyDrag){state.cards=keyDrag.order;keyDrag=null;}
+  cancelDrag();$('#inventory').close();render();$('#bag').focus();maybeJoke();startLoop();
+ }
+ function playReplay(){
+  if(!R.ready(state))return;
+  if(!R.solved(state.cards)){$('#feedback').textContent='Desiree: hmm... I don’t think that is right.';return;}
+  $('#inventory').close();queue=[];keyDrag=null;audio.stop();clearSpeech();state.phase='replay';replay=replayTime=0;replayCue=false;render();announce('The cartoon plays automatically.');startLoop();
+ }
+ function hint(){
+  if(state.phase!=='explore')return;
+  const active=$('#targets .hinted');if(active){active.classList.remove('hinted');return;}
+  if(R.ready(state)){bag();pictureHint();return;}
+  let id=state.room==='kitchen'?['fork','max','arlo'].find(c=>!state.found.includes(c)):state.room==='living'&&!state.found.includes('tippie')?'tippie':null;
+  if(!id){const needed=state.found.filter(c=>c!=='tippie').length<3?'kitchen':'living';id='room:'+(state.room==='bedroom'?'bathroom':state.room==='bathroom'?'kitchen':needed==='kitchen'?'kitchen':'living');}
+  const b=document.querySelector('[data-id="'+id+'"]');b?.classList.add('hinted');b?.focus();announce('Highlighted area: '+(b?.getAttribute('aria-label')||'Follow the room exit.'));
+ }
+ function pictureHint(){
+  $('#cards .hinted')?.classList.remove('hinted');
+  const id=R.order.find((v,i)=>state.cards[i]!==v);
+  if(!id){$('#feedback').textContent='Every picture is in the right place. Play the scene!';return;}
+  document.querySelector('[data-card="'+id+'"]')?.classList.add('hinted');$('#feedback').textContent=S.clues[id].title+' belongs in position '+(R.order.indexOf(id)+1)+'.';
+ }
+ function ask(action){
+  if(state.phase==='end'&&action==='episodes'){location.href='./index.html';return;}
+  confirmAction=action;audio.stop();tw.pause();cancelDrag();
+  $('#confirm-title').textContent=action==='restart'?'Start this episode again?':'Return to episode selection?';
+  $('#confirm-message').textContent=action==='restart'?'Your clues will return to their hiding places.':'This mystery will start over when you play it again.';
+  $('#confirm-yes').textContent=action==='restart'?'Start again':'Return to episodes';$('#confirm').showModal();$('#cancel').focus();document.body.classList.add('paused');
+ }
+ function dismissConfirm(){if($('#confirm').open)$('#confirm').close();confirmAction=null;document.body.classList.remove('paused');tw.resume();last=0;startLoop();}
+ function restart(){
+  audio.stop();tw.clear();sequence=null;queue=[];detailNew=false;detailClue=null;cancelDrag();keyDrag=null;
+  for(const d of document.querySelectorAll('dialog[open]'))d.close();
+  state=R.fresh();started=false;audio.on=true;$('#sound').textContent='Sound: on';$('#sound').setAttribute('aria-pressed','true');x=target=105;pendingRoom=null;time=transition=captionTime=beepTime=musicTime=glow=reaction=acorn=0;
+  $('#caption').textContent='';$('#observation').hidden=true;$('#begin').hidden=false;$('#the-end').hidden=true;clearSpeech();render();$('#begin').focus();startLoop();
+ }
+ function frame(now){
+  raf=0;if(suspended||document.hidden)return;
+  const dt=last?Math.min((now-last)/1000,.05):0;last=now;
+  if(!modal()){
+   if(started){time+=dt;reaction=Math.max(0,reaction-dt);acorn=Math.max(0,acorn-dt);glow=Math.max(0,glow-dt);$('#bag').classList.toggle('new-clue',glow>0);}
+   if(captionTime>0){captionTime-=dt;if(captionTime<=0)$('#caption').textContent='';}
+   if(started&&state.fridgeOpen&&state.phase!=='replay'&&state.phase!=='end'){
+    beepTime+=dt;if(beepTime>=3.5){beepTime=0;audio.cue('beep');caption('BEEP BEEP — from the kitchen',.55);}
+   }
+   if(started){musicTime+=dt;const circus=['replay','end'].includes(state.phase);if(musicTime>(circus?.19:.8)){musicTime=0;const notes=circus?[523,659,523,392,440,587,440,349]:[262,330,392,330];audio.tone(notes[musicNote++%notes.length],circus?.14:.55,0,circus?.012:.006);}}
+   if(state.phase==='gettingup'){transition+=dt;if(transition>=1.8||reduced.matches)finishGetUp();}
+   if(state.phase==='run'){transition+=dt;if(transition>=1.1||reduced.matches){state.tippieGone=true;explore();announce('Tippie ran into the living room. You can follow her through the right-hand exit.');}}
+   if(state.phase==='peeking'){transition+=dt;if(transition>=.7||reduced.matches){state.peeked=true;explore();announce('Tippie’s head peeks out. Click her face to inspect the gravy.');}}
+   if(state.phase==='explore'&&Math.abs(target-x)>.5){
+    x+=Math.sign(target-x)*Math.min(Math.abs(target-x),dt*180);
+    if(Math.abs(target-x)<=.5&&pendingRoom)enter(pendingRoom);
+   }else if(state.phase==='explore'&&pendingRoom)enter(pendingRoom);
+   if(state.phase==='replay'){
+    replayTime+=dt;
+    if(!replayCue&&replayTime/durations[replay]>.72){replayCue=true;if(replay===1){audio.cue('clatter');caption('CLATTER!',.8);}if(replay===2)audio.play('arlo');if(replay===3)audio.play('bark');}
+    if(replayTime>=durations[replay]){
+     audio.stop();if(replay<3){replay++;replayTime=0;replayCue=false;render();}
+     else{state.room='bedroom';x=target=105;$('#caption').textContent='';showSequence(S.ending,()=>{state.phase='end';audio.play('laugh');render();},'ending');}
+    }
+   }
+   draw();
+  }
+  raf=requestAnimationFrame(frame);
+ }
+ function startLoop(){if(!raf&&!suspended&&!document.hidden){last=0;raf=requestAnimationFrame(frame);}}
+ function pause(){
+  suspended=true;cancelAnimationFrame(raf);raf=0;last=0;audio.stop();tw.pause();cancelDrag();
+  if(keyDrag){state.cards=keyDrag.order;keyDrag=null;if($('#inventory').open)renderCards();}
+  document.body.classList.add('paused');
+ }
+ function resume(){if(document.hidden)return;suspended=false;last=0;if(!$('#confirm').open){document.body.classList.remove('paused');tw.resume();}if(audio.on&&started)audio.unlock();startLoop();}
+ window.addEventListener('blur',pause);window.addEventListener('focus',resume);window.addEventListener('pagehide',pause);
+ document.addEventListener('visibilitychange',()=>document.hidden?pause():resume());
+ reduced.addEventListener('change',()=>{if(reduced.matches)tw.finish();draw();});
+ $('#begin').onclick=begin;$('#speech').onclick=advance;
+ $('#speech').onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();advance();}};
+ $('#stage').addEventListener('click',e=>{
+  if(e.target.closest('button,#speech'))return;
+  if(!started){begin();return;}
+  if(state.phase==='getup'){getUp();return;}
+  if(sequence){advance();return;}
+  if(state.phase!=='explore')return;
+  if(!$('#observation').hidden){$('#observation').hidden=true;return;}
+  const b=$('#stage').getBoundingClientRect();pendingRoom=null;target=Math.max(25,Math.min(430,(e.clientX-b.left)/b.width*480));
+  if(reduced.matches){x=target;draw();}startLoop();
+ });
+ $('#targets').addEventListener('click',e=>{const b=e.target.closest('button');if(b)act(b.dataset.id);});
+ $('#targets').addEventListener('dblclick',e=>{const b=e.target.closest('.exit');if(b){e.preventDefault();move(b.dataset.id.slice(5),true);}});
+ $('#stage').addEventListener('contextmenu',e=>{e.preventDefault();observe(e.target.closest('[data-id]')?.dataset.id||state.room);});
+ $('#stage').addEventListener('keydown',e=>{if(e.shiftKey&&e.key==='F10'){e.preventDefault();observe(e.target.closest('[data-id]')?.dataset.id||state.room);}});
+ $('#detail').addEventListener('click',e=>{if(!e.target.closest('button'))detailAdvance();});
+ $('#detail').addEventListener('keydown',e=>{if(['Enter',' '].includes(e.key)&&!e.target.closest('button')){e.preventDefault();detailAdvance();}});
+ $('#detail').addEventListener('cancel',e=>{e.preventDefault();closeDetail();});
+ $('#inventory').addEventListener('cancel',e=>{e.preventDefault();closeBag();});
+ $('#confirm').addEventListener('cancel',e=>{e.preventDefault();dismissConfirm();});
+ $('#bag').onclick=bag;$('#close-bag').onclick=closeBag;$('#play').onclick=playReplay;
+ $('#hint').onclick=hint;$('#picture-hint').onclick=pictureHint;
+ $('#sound').onclick=()=>{audio.on=!audio.on;if(audio.on)audio.unlock();else audio.stop();$('#sound').textContent='Sound: '+(audio.on?'on':'off');$('#sound').setAttribute('aria-pressed',String(audio.on));};
+ $('#again').onclick=()=>ask('restart');$('#restart').onclick=()=>ask('restart');$('#episodes').onclick=()=>ask('episodes');
+ for(const b of document.querySelectorAll('.menu-link'))b.onclick=()=>ask('episodes');
+ $('#cancel').onclick=dismissConfirm;
+ $('#confirm-yes').onclick=()=>{const action=confirmAction;dismissConfirm();if(action==='episodes'){audio.stop();location.href='./index.html';}else restart();};
+ $('#cards').addEventListener('pointerdown',e=>{
+  const el=e.target.closest('.card');if(!el||!R.ready(state)||e.button!==0)return;
+  e.preventDefault();el.focus();drag={id:el.dataset.card,el,pointer:e.pointerId,x:e.clientX,y:e.clientY};el.setPointerCapture(e.pointerId);el.classList.add('dragging');
+ });
+ $('#cards').addEventListener('pointermove',e=>{if(drag&&drag.pointer===e.pointerId){e.preventDefault();drag.el.style.transform='translate('+(e.clientX-drag.x)+'px,'+(e.clientY-drag.y)+'px)';}});
+ $('#cards').addEventListener('pointerup',e=>{
+  if(!drag||drag.pointer!==e.pointerId)return;const id=drag.id,el=document.elementFromPoint(e.clientX,e.clientY)?.closest('.card'),to=el?state.cards.indexOf(el.dataset.card):-1;
+  cancelDrag();reorder(id,to);
+ });
+ for(const name of ['pointercancel','lostpointercapture'])$('#cards').addEventListener(name,cancelDrag);
+ $('#cards').addEventListener('keydown',e=>{
+  const el=e.target.closest('.card');if(!el||!R.ready(state))return;
+  if(e.key===' '||e.key==='Enter'){e.preventDefault();if(keyDrag){keyDrag=null;el.classList.remove('chosen');$('#feedback').textContent='Picture dropped.';}else{keyDrag={id:el.dataset.card,order:[...state.cards]};el.classList.add('chosen');$('#feedback').textContent='Picked up. Use arrows, then Space to drop.';}}
+  else if(keyDrag&&e.key.startsWith('Arrow')){e.preventDefault();reorder(keyDrag.id,state.cards.indexOf(keyDrag.id)+(['ArrowLeft','ArrowUp'].includes(e.key)?-1:1));}
+  else if(keyDrag&&e.key==='Escape'){e.preventDefault();e.stopPropagation();const id=keyDrag.id;state.cards=keyDrag.order;keyDrag=null;renderCards(id);$('#feedback').textContent='Move cancelled.';}
+ });
+ render();startLoop();
+})();

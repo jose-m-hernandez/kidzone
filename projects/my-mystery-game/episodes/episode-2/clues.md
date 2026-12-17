@@ -1,0 +1,79 @@
+# Episode 2: the clue trail
+
+Status: Four clue ideas are accepted in `plot.md`. The details below are proposals until the author approves them.
+
+## Familiar puzzle rules
+
+Find all four clues before arranging the event pictures. Each new inspection adds one picture, never duplicates it, and can be revisited. Discovery order is free; the final picture order follows what actually happened. Hints are optional and wrong arrangements allow unlimited retries. The full cartoon waits until the pictures are correct and the player chooses to play it.
+
+## Jose’s abandoned fork — location and dialogue approved
+
+Approved location: the kitchen counter near the open refrigerator. A little gravy on the fork remains a proposed visual detail.
+
+Proposed interaction: inspect the fork to open a close-up and collect its event picture.
+
+Approved Desiree line: “A fork. Unless one of you has learned table manners, Jose and I need to talk.”
+
+What it suggests: a person had a midnight snack. It implicates Jose without pretending that a fork alone proves he left the door open.
+
+Proposed event picture: Jose takes a snack and heads back toward bed, leaving the refrigerator open. This is the first event chronologically, even if the player discovers the fork later.
+
+Still to confirm: the inspection details and event picture. Also decide how the other evidence and Jose’s response establish the open-door connection.
+
+## Max’s clue — approved
+
+The accepted pitch connects Max to the missing turkey and the container sliding off the counter. Make that connection visible rather than relying only on the absence of food.
+
+Approved evidence and location: a small gravy paw print on the kitchen counter, followed by a long smear toward the edge. The emptied turkey dish is on the floor below. Max has a matching dab of gravy on his paw.
+
+Proposed interaction: inspect the paw print and smear to see a close-up and collect Max’s event picture. Inspecting Max can point back to the evidence without awarding a duplicate picture.
+
+Approved Desiree line: “Max, were you serving dinner, or launching it?”
+
+Approved event picture: Max reaches across the counter and pushes the turkey dish over the edge. This follows Jose’s midnight snack; the full order is now approved.
+
+Still to confirm: the precise inspection interaction. Whether Jose left the turkey dish on the counter, and whether this is the plate heard clattering, remain staging proposals to settle with the author.
+
+## Arlo’s clue — pose and dialogue approved
+
+The accepted pitch has the turkey-container lid caught on Arlo’s blue collar after he tries to fish out one small piece.
+
+Approved presentation: Arlo sits in the kitchen with the lightweight lid hanging crookedly against his fluffy chest. He turns that side away from Desiree and rests a paw over the lid, trying to maintain his usual innocent dignity.
+
+Proposed interaction: click Arlo to inspect the lid in a close-up and collect his event picture. Keep his soft purr. His reaction is a slightly guilty sideways glance toward Max.
+
+Approved Desiree line: “Arlo, that’s a very suspicious accessory for an innocent bystander.”
+
+Proposed event picture: Arlo reaches for a small piece of turkey in the fallen container; the lid tips up and catches on his blue collar. This happens after Max knocks the dish down. The approved sequence places Arlo’s attempt before Tippie finishes the food.
+
+What it reveals: Arlo joined the snack expedition, rather than merely supervising Max.
+
+Still to confirm: the inspection interaction, purr and glance, and event picture. The final dish/lid staging must make this moment physically clear.
+
+## Tippie’s clue — pose, dialogue, and living-room location approved
+
+The accepted pitch has gravy on Tippie’s nose, revealing her share of the cleanup.
+
+Approved presentation: Tippie has an obvious dab of gravy on her white muzzle and nose. She looks comfortably full. When Desiree looks at her, her tail starts wagging and her pink tongue briefly peeks out.
+
+Approved location change: Tippie runs from the kitchen into the living room. The player must follow her there to inspect her face and collect her clue. The empty turkey dish stays in the kitchen. She hides under a couch with her rear end sticking out and her tail wagging. Clicking her makes her head peek out so the player can inspect the gravy clue.
+
+Approved reveal: click Tippie under the living-room couch to make her head peek out, revealing the gravy. Inspect her face there to collect her event picture. The exact close-up transition remains to be laid out. Do not award the clue in the kitchen or just for watching her run. The gravy remains visible and the clue stays available even if the player explores elsewhere first; a nose lick must not erase the evidence.
+
+Approved Desiree line: “Tippie, I see you’ve been helping with the dishes.”
+
+Proposed event picture: Tippie happily eats the turkey that landed on the floor and licks gravy from the dish, getting some on her nose. This happens after Max knocks the dish down. The approved sequence places this after Arlo tries his piece.
+
+What it reveals: Tippie ate the fallen turkey. Her happy expression and wagging tail make the discovery affectionate and funny.
+
+Still to confirm: the close-up transition. Departure timing is approved. Approved timing: after the player clicks past Desiree’s “Interesting first question, Jose,” show Tippie running into the living room once. Pause walking briefly so her departure is visible, then let the player choose when to follow. She remains available under the couch on revisits. Reduced motion preserves the move and clue access.
+
+## Sequence and staging questions for later
+
+- Approved staging: Jose takes the turkey dish from the refrigerator and leaves it on the counter after his snack.
+- Approved props: the sturdy serving dish itself clatters onto the floor intact; its lightweight plastic lid becomes Arlo’s clue.
+- The four-picture order is approved: Jose, Max, Arlo, then Tippie.
+
+## Next question
+
+Would you like two illustrated episode cards on the main title screen, so the player can start either mystery?

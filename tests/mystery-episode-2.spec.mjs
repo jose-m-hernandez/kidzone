@@ -1,0 +1,81 @@
+import {test,expect} from '@playwright/test';
+const root='/projects/my-mystery-game/';
+async function finishDialogue(page){
+ for(let i=0;i<35&&['dialogue','joke'].includes(await page.locator('#snack-game').getAttribute('data-phase'));i++){
+  await page.locator('#speech').press('Enter');await page.waitForTimeout(30);
+ }
+}
+async function phase(page,name){await expect(page.locator('#snack-game')).toHaveAttribute('data-phase',name);}
+async function inspect(page,id){
+ await page.locator('[data-id="'+id+'"]').click();
+ await expect(page.locator('#detail')).toBeVisible();
+ await page.locator('#detail').press('Escape');await finishDialogue(page);
+}
+for(const narrow of [false,true]){
+ test('Midnight Snack complete '+(narrow?'phone reduced motion':'desktop animated')+' investigation',async({page,baseURL})=>{
+  await page.setViewportSize(narrow?{width:390,height:844}:{width:1280,height:900});
+  await page.emulateMedia({reducedMotion:narrow?'reduce':'no-preference'});
+  const errors=[],remote=[];page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>{if(!r.url().startsWith(new URL(baseURL).origin)&&!r.url().startsWith('data:'))remote.push(r.url());});
+  await page.goto(root);await expect(page.getByRole('heading',{name:'Choose a Mystery'})).toBeVisible();
+  await page.getByRole('link',{name:/Episode 2/}).click();await expect(page.locator('#begin')).toBeVisible();
+  // Restart is safe before the chapter starts and restores the default sound setting.
+  await page.locator('#sound').click();await expect(page.locator('#sound')).toHaveAttribute('aria-pressed','false');
+  await page.getByRole('button',{name:'Start over',exact:true}).click();await page.locator('#confirm-yes').click();await expect(page.locator('#sound')).toHaveAttribute('aria-pressed','true');
+  await page.locator('#begin').click();await finishDialogue(page);await phase(page,'getup');
+  await page.locator('[data-id="bed"]').click();await phase(page,'dialogue');
+  await expect(page.locator('#line')).toHaveAttribute('aria-label','Oh no… what are those fur-children up to now?');
+  await finishDialogue(page);await phase(page,'explore');
+  for(const room of ['bathroom','kitchen']){
+   await page.getByRole('button',{name:'Walk to '+room,exact:true}).click();
+   if(room==='bathroom')await expect(page.locator('#snack-game')).toHaveAttribute('data-room','bathroom');
+   else await phase(page,'dialogue');
+  }
+  await expect(page.locator('#line')).toHaveAttribute('aria-label','I went to bed with leftover turkey. Now I have three very full suspects.');
+  await finishDialogue(page);await phase(page,'explore');
+  await expect(page.locator('[data-id="tippie"]')).toHaveCount(0);
+  await page.getByRole('button',{name:'Close the refrigerator',exact:true}).click();
+  await phase(page,'joke');await finishDialogue(page);
+  await page.locator('[data-id="max"]').focus();await page.locator('[data-id="max"]').press('Shift+F10');
+  await expect(page.locator('#observation')).toContainText('green collar');await page.locator('#observation').click();
+  await inspect(page,'max');await inspect(page,'fork');await expect(page.locator('#count')).toHaveText('2');
+  // A modal and returning from the menu confirmation preserve collected clues.
+  await page.locator('#bag').click();await expect(page.locator('#play')).toBeDisabled();
+  await page.locator('#inventory .menu-link').click();await page.locator('#cancel').click();
+  await expect(page.locator('#inventory')).toBeVisible();await page.locator('#close-bag').click();
+  await page.getByRole('button',{name:'Walk to living',exact:true}).click();await expect(page.locator('#snack-game')).toHaveAttribute('data-room','living');
+  await page.screenshot({path:'/private/tmp/snack-'+(narrow?'phone':'desktop')+'-couch.png',fullPage:true});
+  await page.locator('[data-id="tippie"]').click();await phase(page,'explore');
+  await expect(page.locator('#snack-game')).toHaveAttribute('data-peeked','true');
+  await expect(page.locator('#count')).toHaveText('2');await page.locator('[data-id="tippie"]').click();
+  await expect(page.locator('#detail-caption')).toContainText('Gravy on Tippie');
+  await page.screenshot({path:'/private/tmp/snack-'+(narrow?'phone':'desktop')+'-closeup.png',fullPage:true});
+  await page.locator('#detail').press('Escape');await phase(page,'joke');await finishDialogue(page);
+  await page.getByRole('button',{name:'Walk to kitchen',exact:true}).click();await expect(page.locator('#snack-game')).toHaveAttribute('data-room','kitchen');
+  await inspect(page,'arlo');await expect(page.locator('#count')).toHaveText('4');
+  // Reinspection cannot duplicate a clue or repeat the joke.
+  await inspect(page,'arlo');await phase(page,'explore');await expect(page.locator('#count')).toHaveText('4');
+  await page.locator('#bag').focus();await page.locator('#bag').press('Enter');await page.locator('#play').click();
+  await expect(page.locator('#feedback')).toContainText('I don’t think that is right');
+  await page.locator('#picture-hint').click();await expect(page.locator('#feedback')).toContainText('position 1');
+  // Mouse drag and keyboard ordering both affect the actual card order.
+  const card=page.locator('[data-card="fork"]'),dest=page.locator('[data-card="max"]');
+  const a=await card.boundingBox(),b=await dest.boundingBox();
+  await page.mouse.move(a.x+a.width/2,a.y+a.height/2);await page.mouse.down();await page.mouse.move(b.x+b.width/2,b.y+b.height/2,{steps:8});await page.mouse.up();
+  await expect(page.locator('.card').first()).toHaveAttribute('data-card','fork');
+  const ids=['fork','max','arlo','tippie'];
+  for(let i=0;i<4;i++){
+   const all=await page.locator('.card').evaluateAll(es=>es.map(e=>e.dataset.card));const from=all.indexOf(ids[i]);
+   await page.locator('[data-card="'+ids[i]+'"]').focus();await page.keyboard.press('Space');
+   for(let j=from;j>i;j--)await page.keyboard.press('ArrowLeft');await page.keyboard.press('Space');
+  }
+  await page.locator('#play').click();await phase(page,'replay');
+  if(!narrow){await page.waitForTimeout(500);await page.evaluate(()=>window.dispatchEvent(new Event('blur')));const room=await page.locator('#room').textContent();await page.waitForTimeout(500);expect(await page.locator('#room').textContent()).toBe(room);await page.evaluate(()=>window.dispatchEvent(new Event('focus')));}
+  await phase(page,'dialogue');await finishDialogue(page);await phase(page,'end');
+  await expect(page.locator('#the-end')).toBeVisible();expect(errors).toEqual([]);expect(remote).toEqual([]);
+  await page.getByRole('button',{name:'Choose Episode',exact:true}).click();await expect(page.getByRole('heading',{name:'Choose a Mystery'})).toBeVisible();
+  // The other episode starts through the same menu and can return safely.
+  await page.getByRole('button',{name:/Episode 1/}).click();await expect(page.locator('#game')).toBeVisible();
+  await page.locator('.toolbar [data-episode-menu]').click();await page.locator('[data-stay]').click();await expect(page.locator('#game')).toBeVisible();
+  await page.locator('.toolbar [data-episode-menu]').click();await page.locator('[data-return]').click();await expect(page.getByRole('heading',{name:'Choose a Mystery'})).toBeVisible();
+ });
+}

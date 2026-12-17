@@ -1,7 +1,7 @@
 {
-  "title": "Desiree & the Usual Suspects: A Very Merry Cat-astrophe",
-  "summary": "Follow glitter, inspect mischievous pets, and piece together a Christmas-tree mystery.",
-  "description": "A gentle point-and-click mystery with optional hints, four event pictures, and pet dad jokes. First playable with placeholder pixel art and synthesized and recorded audio.",
+  "title": "Desiree & the Usual Suspects",
+  "summary": "Solve two cozy pet mysteries: a Christmas cat-astrophe and a midnight turkey caper.",
+  "description": "Choose an episode, explore the house, collect four clues, and arrange the pictures to unlock a cartoon reveal. Includes A Very Merry Cat-astrophe and The Case of the Midnight Snack.",
   "date": "2026-12-09",
   "dateSource": "project metadata",
   "entry": "index.html",
@@ -21,7 +21,7 @@
   "safety": {
     "privacy": "Offline local play. No accounts, messages, sharing, tracking, saved data, or device permissions.",
     "adultHelp": "A reader may help with dialogue and arranging the event pictures.",
-    "notes": "No losing, timer pressure, or retry limit. Optional quiet synthesized background and circus music, running-water sounds, sound cues, and locally bundled recordings of a cat meow, cat purr, dog whimper, a short dog bark, and cheerful laughter, enabled by default with a mute button; browser activation may require a click, with text equivalents. A treasured ornament is broken; Desiree yells at Max, then the ending is affectionate."
+    "notes": "No losing, timer pressure, or retry limit. Optional quiet synthesized background and circus music, running-water sounds, sound cues, and locally bundled recordings of a cat meow, cat purr, dog whimper, a short dog bark, and cheerful laughter, enabled by default with a mute button; browser activation may require a click, with text equivalents. A treasured ornament is broken; Desiree yells at Max, then the ending is affectionate. Episode 2 follows a humorous turkey-leftovers mystery. Episode switching asks before discarding unfinished progress; no progress is saved."
   },
   "runtime": {
     "type": "static",
@@ -31,6 +31,6 @@
     "externalDependencies": []
   },
   "screenshot": "screenshot.jpg",
-  "updatedAt": "2026-12-11T21:02:16-08:00",
+  "updatedAt": "2026-12-17T00:17:33+00:00",
   "updatedAtSource": "latest project-content commit; excludes gallery previews, project metadata and documentation"
 }

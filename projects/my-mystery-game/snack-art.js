@@ -1,0 +1,60 @@
+/* Original Episode 2 props and staging, using the existing cast renderer. */
+window.SnackArt = function(canvas, state, opts={}) {
+ const t=opts.time||0, still=opts.reduced, p=opts.progress||0;
+ const common={x:opts.x??105,petTime:t,reducedMotion:still,speaker:opts.speaker||'',mouthOpen:opts.talking&&!still?1+Math.floor(t*8)%2:0,
+  dadJokeReaction:!!opts.reaction,reactionTime:.6,arloGuilty:true,tongueOut:true,tippieEager:true,
+  facing:opts.facing||'front',stride:opts.walking&&!still?Math.sin(t*12):0,
+  fridgeUpper:opts.event!=null?true:state.fridgeOpen,fridgeLower:opts.event!=null?true:state.fridgeOpen,laughing:opts.laughing};
+ if(opts.end){TreeArt(canvas,'curtain',{...common,entrance:1,waving:true,wavePhase:still?0:Math.sin(t*5)});return;}
+ if(!opts.clue&&opts.event==null&&state.room==='bedroom'){
+  TreeArt(canvas, state.hasLeftBed||state.phase==='gettingup'?'bedroom':'opening',{...common,climb:state.phase==='gettingup'?p:null,wake:opts.awake?1:0,reclined:!state.hasLeftBed&&!opts.awake});
+  return;
+ }
+ TreeArt(canvas,'snack',{...common,drawScene(h){
+  const {g,r,line,poly,floor,cat,dog,human,walkingDesiree,walkingTippie,windowAt,familyPortrait,petPortraits,refrigerator,squirrelAtWindow}=h;
+  const oval=(x,y,rx,ry,color)=>{g.fillStyle=color;g.beginPath();g.ellipse(x,y,rx,ry,0,0,Math.PI*2);g.fill();};
+  function dish(x,y,food=false,s=1){g.save();g.translate(x,y);g.scale(s,s);oval(0,0,31,10,'#607d83');oval(0,-3,29,9,'#f4e5cb');oval(0,-3,23,5,'#bea985');if(food)for(let i=0;i<7;i++){oval(-15+i*5,-4+i%2,7,3,'#b77b49');line(-17+i*5,-5,-13+i*5,-4,'#e5be81');}g.restore();}
+  function lid(x,y,scale=1){g.save();g.translate(x,y);g.scale(scale,scale);g.globalAlpha=.8;oval(0,0,22,10,'#c2e5e6');g.globalAlpha=1;g.strokeStyle='#86b7c0';g.lineWidth=2;g.beginPath();g.ellipse(0,0,22,10,0,0,Math.PI*2);g.stroke();r(-3,-4,6,3,'#eaf9f5');g.restore();}
+  function fork(x,y,s=1){g.save();g.translate(x,y);g.scale(s,s);line(0,0,22,3,'#e9e6d1');line(0,2,22,5,'#9eaaa4');for(let i=0;i<4;i++)line(20+i*.8,3,28+i*.8,-3+i,'#d5e3dd');g.restore();}
+  function gravy(x,y,s=1){oval(x,y,3*s,2*s,'#94633b');}
+  function paw(x,y){oval(x,y,4,3,'#997047');for(let i=0;i<3;i++)oval(x-4+i*4,y-5,1.5,2,'#997047');}
+  function collaredCat(x,y,arlo=false,s=1,hasLid=true){cat(x,y,arlo,s);r(x+4*s,y+19*s,18*s,2*s,arlo?'#6095cd':'#54976b');if(arlo&&hasLid){lid(x+15*s,y+28*s,.7*s);r(x+16*s,y+25*s,9*s,7*s,'#293540');}else gravy(x+21*s,y+38*s,.7*s);}
+  function gravyDog(x,y,s=1){dog(x,y,s,0,still?0:Math.sin(t*12)*.5);gravy(x+17*s,y+19*s,.65*s);}
+  function kitchen(){floor('parquet');refrigerator();windowAt(340,30,90,78);r(150,113,300,10,'#e9d7b4');r(154,123,290,65,'#9d8062');for(let x=160;x<440;x+=70){r(x,129,62,53,'#b19a79');r(x+48,150,5,4,'#e9dbb6');}
+   if(state.fridgeOpen){g.save();g.globalAlpha=.12;poly([[37,180],[122,180],[208,279],[0,279]],'#ffeaa7');g.restore();}
+   fork(177,108);paw(267,108);g.strokeStyle='#997047';g.lineWidth=3;g.beginPath();g.moveTo(270,111);g.quadraticCurveTo(300,110,322,118);g.stroke();
+  }
+  if(opts.clue){
+   r(0,0,480,280,'#e8f0df');floor('carpet');
+   if(opts.clue==='tippie'){r(0,0,480,70,'#629895');r(0,65,480,12,'#416e70');r(35,75,14,70,'#876746');r(430,75,14,70,'#876746');gravyDog(155,88,5);}
+   if(opts.clue==='arlo'){collaredCat(171,53,true,4.4);}
+   if(opts.clue==='max'){r(15,75,450,100,'#dfc39a');g.save();g.translate(25,90);g.scale(4,4);paw(25,8);g.strokeStyle='#997047';g.lineWidth=2;g.beginPath();g.moveTo(28,10);g.lineTo(90,17);g.stroke();g.restore();collaredCat(315,170,false,1.8);}
+   if(opts.clue==='fork'){r(20,70,440,110,'#ddc39d');fork(90,130,8);gravy(380,120,3);}
+   return;
+  }
+  if(opts.event!=null){
+   kitchen();
+   const n=opts.event;
+   if(n===0){const put=Math.min(1,p/.3),leave=Math.max(0,(p-.55)/.45);dish(100+152*put,110,true);lid(288,111);human(130-210*leave,66,'jose',1.6,still?0:Math.sin(p*20),'side');fork(177,108);}
+   if(n===1){const drop=Math.max(0,Math.min(1,(p-.35)/.4));collaredCat(246,72,false,1.2);g.strokeStyle='#293540';g.lineWidth=6;g.beginPath();g.moveTo(270,107);g.lineTo(282+14*Math.min(1,p/.35),108);g.stroke();g.save();g.translate(286+25*p,111+139*drop*drop);g.rotate(drop*.4);dish(0,0,true);g.restore();lid(318+12*drop,110+133*drop);}
+   if(n===2){dish(295,250,true);const approach=Math.min(1,p*3),catchLid=Math.max(0,Math.min(1,(p-.45)/.35));collaredCat(370-62*approach,207,true,1.2,p>=.8);if(p<.8)lid(345-19*catchLid,251-10*catchLid,.84);if(p>.25&&p<.65){g.strokeStyle='#293540';g.lineWidth=5;g.beginPath();g.moveTo(315,236);g.lineTo(295,246);g.stroke();}}
+   if(n===3){dish(295,250,p<.7);const approach=Math.min(1,p*2);walkingTippie(125+102*approach,210,still?0:Math.sin(p*25),'right');gravy(125+102*approach+56,225,.9);collaredCat(370,208,true);}
+   return;
+  }
+  if(state.room==='kitchen'){
+   kitchen();dish(280,256);collaredCat(274,201);collaredCat(362,202,true,1.12);
+   if(!state.tippieGone){walkingTippie(180+(opts.running?p*340:0),213,opts.running&&!still?Math.sin(p*30):0,'right');gravy(236+p*340,228,.7);}
+  }else if(state.room==='living'){
+   floor('carpet');windowAt(35,37,90,100);familyPortrait();g.save();g.translate(-30,-15);petPortraits();g.restore();
+   if(opts.acorn){squirrelAtWindow(.5);oval(77,109,6,7,'#ba8b4e');oval(77,103,7,3,'#695438');}
+   r(219,104,231,85,'#56888a');r(212,169,244,49,'#487577');r(223,174,108,26,'#75aaa5');r(336,174,108,26,'#81b5ad');r(210,142,17,65,'#659997');r(442,142,17,65,'#659997');r(229,216,9,27,'#76593d');r(433,216,9,27,'#76593d');r(239,219,193,22,'#3e4c48');
+   if(state.tippieGone){
+    if(state.peeked||opts.peeking){const reveal=state.peeked?1:p;gravyDog(324-20*reveal,234-8*reveal,.98);}
+    else {oval(329,242,21,14,'#f2ead7');r(315,248,9,14,'#e8dfca');r(334,248,9,14,'#e8dfca');g.save();g.translate(340,235);g.rotate(still?-.3:Math.sin(t*12)*.6);poly([[0,2],[15,-9],[17,-7],[7,5]],'#f5ecda');g.restore();}
+   }
+  }else{
+   floor('lino');windowAt(33,35,65,85);r(167,37,119,95,'#cfbe9d');r(173,43,107,83,'#a1bdc0');r(152,140,150,12,'#e7dbbd');r(161,152,130,42,'#b7b9a0');oval(222,143,30,5,'#80a6ac');r(218,123,5,19,'#d9e1d0');r(218,122,17,4,'#d9e1d0');r(40,131,50,55,'#e8eadc');oval(65,184,30,12,'#ecebdb');r(49,185,33,31,'#c9d5c8');r(375,37,62,154,'#a78c6b');r(381,43,50,148,'#687d77');
+  }
+  walkingDesiree(opts.x??105,108,opts.walking&&!still?Math.sin(t*12):0,opts.expression||'neutral');
+ }});
+};

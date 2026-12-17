@@ -229,6 +229,7 @@ window.TreeArt = function(canvas, room, options={}) {
  function ornament(x,y,s=1){g.save();g.translate(x,y);g.scale(s,s);r(7,-4,5,5,'#a89159');poly([[4,0],[16,0],[21,6],[20,16],[13,21],[4,19],[0,11]],'#c89d43');r(4,3,12,12,'#e1bd66');r(8,5,6,6,'#ddc9a2');poly([[7,5],[11,0],[15,5]],'#a34c3c');r(8,10,6,6,'#e8dec1');line(2,14,17,7,'#7e694b');glitter(0,0,5);g.restore()}
  function tree(x,y,fallen=false){g.save();g.translate(x,y);if(fallen){g.translate(90,20);g.rotate(Math.PI/2.7)}r(-4,80,9,17,'#806446');poly([[0,0],[-20,30],[-11,30],[-35,58],[-22,58],[-49,88],[47,88],[22,58],[34,58],[13,31],[21,31]],'#31574e');poly([[0,4],[-11,31],[-2,31],[-24,60],[-8,59],[-35,84],[5,84]],'#426e5b');for(let i=0;i<12;i++){let a=(i*17%57)-27,b=35+(i*19%48);r(a,b,4,4,i%3?'#b65e47':'#dfbd6c');r(a+1,b,1,1,'#f7d89c')}g.restore()}
  r(0,0,480,280,'#687c76');for(let y=0;y<190;y+=4)r(0,y,480,1,y%8?'#6b7e78':'#667a74');r(0,181,480,9,'#b6aa8c');
+ if(options.drawScene){options.drawScene({g,r,line,poly,floor,cat,dog,human,walkingDesiree,walkingTippie,windowAt,familyPortrait,petPortraits,refrigerator,squirrelAtWindow});g.restore();return;}
  if(room==='curtain'){
   r(0,0,480,280,'#648e84');g.fillStyle='#82ab96';g.beginPath();g.ellipse(240,111,168,106,0,0,Math.PI*2);g.fill();r(0,224,480,56,'#e6d5ac');
   for(let i=0;i<30;i++){const x=20+i*47%440,y=16+i*29%186;if(x>144&&x<337&&y>59&&y<190)continue;r(x,y,2,3,i%2?'#f4d078':'#c2dac0')}
