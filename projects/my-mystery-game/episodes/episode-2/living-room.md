@@ -41,3 +41,5 @@ Pause the shared game clock while the inspection is open. Reduced motion uses st
 ## Next question
 
 Do you like a soft blue-green couch and the click-to-peek, then click-to-inspect flow for Tippie?
+
+Latest presentation: the first click freezes Tippie’s wagging tail for 0.45 seconds, then she shuffles beneath the couch and slowly brings just her gravy-nosed head and front paws into view over 1.35 seconds. Her body remains concealed by the couch. Only the next click opens her clue; she stays peeking with her little tongue out after inspection and on return visits. Reduced motion goes straight to that same lasting peek pose. Clue comments now play in the room after closing the close-up, with the new-clue flight before Desiree speaks.

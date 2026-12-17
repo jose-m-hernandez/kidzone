@@ -86,12 +86,14 @@ for(const narrow of [false,true]){
   await page.locator('#episodes').click();await page.locator('#cancel').click();await expect(page.locator('#count')).toHaveText('2');
   await page.getByRole('button',{name:'Walk to living',exact:true}).click();await expect(page.locator('#snack-game')).toHaveAttribute('data-room','living');
   await page.screenshot({path:'/private/tmp/snack-'+(narrow?'phone':'desktop')+'-couch.png',fullPage:true});
-  await page.locator('[data-id="tippie"]').click();await phase(page,'explore');
+  await page.locator('[data-id="tippie"]').click();if(!narrow){await phase(page,'peeking');await expect(page.locator('#detail')).not.toBeVisible();await expect(page.locator('#count')).toHaveText('2');await expect(page.locator('#bag')).toBeDisabled();}await phase(page,'explore');
+  await page.screenshot({path:'/private/tmp/snack-'+(narrow?'phone':'desktop')+'-peek.png',fullPage:true});
   await expect(page.locator('#snack-game')).toHaveAttribute('data-peeked','true');
   await expect(page.locator('#count')).toHaveText('2');await page.locator('[data-id="tippie"]').click();
   await expect(page.locator('#detail-caption')).toContainText('Gravy on Tippie');
   await page.screenshot({path:'/private/tmp/snack-'+(narrow?'phone':'desktop')+'-closeup.png',fullPage:true});
   await page.locator('#detail').press('Escape');await phase(page,'dialogue');await expect(page.locator('#line')).toHaveAttribute('aria-label','Tippie, I see you’ve been helping with the dishes.');await finishDialogue(page);
+  await expect(page.locator('#snack-game')).toHaveAttribute('data-peeked','true');await expect(page.getByRole('button',{name:'Inspect Tippie’s gravy nose',exact:true})).toBeVisible();
   await page.getByRole('button',{name:'Walk to kitchen',exact:true}).click();await expect(page.locator('#snack-game')).toHaveAttribute('data-room','kitchen');
   await inspect(page,'arlo');await expect(page.locator('#count')).toHaveText('4');
   // Reinspection cannot duplicate a clue or repeat the joke.

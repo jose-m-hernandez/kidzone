@@ -3,7 +3,7 @@
  const $=s=>document.querySelector(s), R=SnackRules, S=SnackStory, reduced=matchMedia('(prefers-reduced-motion: reduce)');
  const tw=createTreeTypewriter({reduced});
  let state=R.fresh(), started=false, x=105, target=105, pendingRoom=null, time=0, last=0, raf=0, suspended=false;
- let sequence=null, transition=0, captionTime=0, beepTime=0, musicTime=0, musicNote=0, glow=0, reaction=0, acorn=0, whineTime=0, discoveryTime=0;
+ let sequence=null, transition=0, captionTime=0, beepTime=0, musicTime=0, musicNote=0, glow=0, reaction=0, acorn=0, whineTime=0, discoveryTime=0, peekTail=0;
  let flight=null, detailClue=null, detailNew=false, queue=[], returnFocus=null, confirmAction=null, drag=null, keyDrag=null, replay=0, replayTime=0, replayCue=false;
  const durations=[3.4,2.5,3.3,3.8], rooms={bedroom:'The bedroom',bathroom:'The bathroom',kitchen:'The kitchen',living:'The living room'};
  const audio={
@@ -136,9 +136,9 @@
   const turned=hearingCrash&&(!reacting||transition>=.35||reduced.matches);
   $('#snack-game').dataset.crashReaction=hearingCrash?(turned?'turned-to-kitchen':'startled'):'';
   SnackArt($('#scene'),state,{time,x,awake:started&&state.phase!=='sleeping',reduced:reduced.matches,walking:Math.abs(target-x)>.5,facing:turned||lookingBack?'left':target>x+.5?'right':target<x-.5?'left':'front',expression:hearingCrash||state.phase==='discoveryarrival'?'startled':discovery?'suspicious':'neutral',startleLift:reacting&&!turned&&!reduced.matches?Math.sin(transition/.35*Math.PI)*2:0,
-   progress:state.phase==='waking'?Math.min(1,transition/1.1):state.phase==='gettingup'?Math.min(1,transition/1.8):state.phase==='run'?Math.min(1,transition/1.1):state.phase==='peeking'?Math.min(1,transition/.7):Math.min(1,replayTime/durations[replay]),
+   progress:state.phase==='waking'?Math.min(1,transition/1.1):state.phase==='gettingup'?Math.min(1,transition/1.8):state.phase==='run'?Math.min(1,transition/1.1):state.phase==='peeking'?Math.max(0,Math.min(1,(transition-.45)/1.35)):Math.min(1,replayTime/durations[replay]),
    discoveryPets:discovery,discoveryTime,tippieReaction:discovery||state.phase==='tippieglance',tippieLookRight:lookingBack||state.phase==='tippieglance',
-   running:state.phase==='run',peeking:state.phase==='peeking',speaker:s,talking:tw.isActive($('#line')),reaction:reaction>0,
+   running:state.phase==='run',peeking:state.phase==='peeking',peekTail,speaker:s,talking:tw.isActive($('#line')),reaction:reaction>0,
    laughing:reaction>0,acorn:acorn>0,event:state.phase==='replay'?replay:undefined,end:state.phase==='end'});
   $('#scene').setAttribute('aria-label',state.phase==='replay'?S.clues[R.order[replay]].title:state.phase==='end'?'The End. Desiree, Jose, Max, Arlo, and Tippie wave.':rooms[state.room]+'. '+(state.room==='living'&&state.tippieGone?(state.peeked?'Tippie peeks out with gravy on her nose.':'Tippie hides under the blue-green couch with her tail wagging.'):''));
  }
@@ -156,7 +156,7 @@
    state.fridgeOpen=!state.fridgeOpen;beepTime=0;
    audio.stop();if(!state.fridgeOpen)queueJoke('fridge');render();maybeJoke();return;
   }
-  if(id==='tippie'&&!state.peeked){state.phase='peeking';transition=0;audio.play('bark');render();announce('Tippie turns around and peeks out. Click her face to inspect.');startLoop();return;}
+  if(id==='tippie'&&!state.peeked){state.phase='peeking';transition=0;peekTail=Math.sin(time*12)*.6;audio.play('bark');render();announce('Tippie freezes, then slowly peeks out from under the couch.');startLoop();return;}
   if(R.order.includes(id)){inspect(id);return;}
   if(id==='max-pet'){audio.play('max');observe('max');return;}
   if(id==='window'){acorn=3.6;observe('window');startLoop();return;}
@@ -256,7 +256,7 @@
  function restart(){
   audio.stop();tw.clear();sequence=null;queue=[];flight=null;$('#clue-flight').hidden=true;detailNew=false;detailClue=null;cancelDrag();keyDrag=null;
   for(const d of document.querySelectorAll('dialog[open]'))d.close();
-  state=R.fresh();started=false;audio.on=true;$('#sound').textContent='Sound: on';$('#sound').setAttribute('aria-pressed','true');x=target=105;pendingRoom=null;time=transition=captionTime=beepTime=musicTime=glow=reaction=acorn=whineTime=discoveryTime=0;
+  state=R.fresh();started=false;audio.on=true;$('#sound').textContent='Sound: on';$('#sound').setAttribute('aria-pressed','true');x=target=105;pendingRoom=null;time=transition=captionTime=beepTime=musicTime=glow=reaction=acorn=whineTime=discoveryTime=peekTail=0;
   $('#caption').textContent='';$('#observation').hidden=true;$('#the-end').hidden=true;clearSpeech();render();begin();resume();startLoop();
  }
  function frame(now){
@@ -279,7 +279,7 @@
    if(state.phase==='crashreaction'){transition+=dt;if(transition>=.95)finishCrashReaction();}
    if(state.phase==='gettingup'){transition+=dt;if(transition>=1.8||reduced.matches)finishGetUp();}
    if(state.phase==='run'){transition+=dt;if(transition>=1.1||reduced.matches){state.tippieGone=true;explore();announce('Tippie ran into the living room. You can follow her through the right-hand exit.');}}
-   if(state.phase==='peeking'){transition+=dt;if(transition>=.7||reduced.matches){state.peeked=true;explore();announce('Tippie’s head peeks out. Click her face to inspect the gravy.');}}
+   if(state.phase==='peeking'){transition+=dt;if(transition>=1.8||reduced.matches){state.peeked=true;explore();announce('Tippie’s head peeks out. Click her face to inspect the gravy.');}}
    if(state.phase==='explore'&&Math.abs(target-x)>.5){
     x+=Math.sign(target-x)*Math.min(Math.abs(target-x),dt*180);
     if(Math.abs(target-x)<=.5&&pendingRoom)enter(pendingRoom);

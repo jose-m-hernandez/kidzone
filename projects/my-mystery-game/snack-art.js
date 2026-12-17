@@ -72,8 +72,19 @@ window.SnackArt = function(canvas, state, opts={}) {
    if(opts.acorn){squirrelAtWindow(.5);oval(77,109,6,7,'#ba8b4e');oval(77,103,7,3,'#695438');}
    r(219,104,231,85,'#56888a');r(212,169,244,49,'#487577');r(223,174,108,26,'#75aaa5');r(336,174,108,26,'#81b5ad');r(210,142,17,65,'#659997');r(442,142,17,65,'#659997');r(229,216,9,27,'#76593d');r(433,216,9,27,'#76593d');r(239,219,193,22,'#3e4c48');
    if(state.tippieGone){
-    if(state.peeked||opts.peeking){const reveal=state.peeked?1:p;gravyDog(324-20*reveal,234-8*reveal,.98);}
-    else {oval(329,242,21,14,'#f2ead7');r(315,248,9,14,'#e8dfca');r(334,248,9,14,'#e8dfca');g.save();g.translate(340,235);g.rotate(still?-.3:Math.sin(t*12)*.6);poly([[0,2],[15,-9],[17,-7],[7,5]],'#f5ecda');g.restore();}
+    const turn=state.peeked?1:opts.peeking?p:0,retreat=Math.min(1,turn/.32);
+    if(retreat<1){
+     g.save();if(retreat>0){g.beginPath();g.rect(299,239,80,40);g.clip();}g.translate(0,-18*retreat);
+     oval(329,242,21,14,'#f2ead7');r(315,248,9,14,'#e8dfca');r(334,248,9,14,'#e8dfca');
+     g.save();g.translate(340,235);g.rotate(still?-.3:opts.peeking?opts.peekTail||0:Math.sin(t*12)*.6);poly([[0,2],[15,-9],[17,-7],[7,5]],'#f5ecda');g.restore();g.restore();
+    }
+    if(turn>.24){
+     const reveal=Math.min(1,(turn-.24)/.76),ease=reveal*reveal*(3-2*reveal),headY=199+31*ease;
+     // The couch edge conceals her body; only her head and front paws slide into view.
+     g.save();g.beginPath();g.rect(304,231,62,49);g.clip();
+     oval(320,headY+29,6,4,'#e8dfca');oval(340,headY+29,6,4,'#e8dfca');
+     g.save();g.translate(315,headY);g.scale(1.05,1.05);g.beginPath();g.rect(-1,-2,33,30);g.clip();dog(0,0,1,0,0);gravy(17,19,.8);g.restore();g.restore();
+    }
    }
   }else{
    floor('lino');windowAt(33,35,65,85);r(167,37,119,95,'#cfbe9d');r(173,43,107,83,'#a1bdc0');r(152,140,150,12,'#e7dbbd');r(161,152,130,42,'#b7b9a0');oval(222,143,30,5,'#80a6ac');r(218,123,5,19,'#d9e1d0');r(218,122,17,4,'#d9e1d0');r(40,131,50,55,'#e8eadc');oval(65,184,30,12,'#ecebdb');r(49,185,33,31,'#c9d5c8');r(375,37,62,154,'#a78c6b');r(381,43,50,148,'#687d77');
