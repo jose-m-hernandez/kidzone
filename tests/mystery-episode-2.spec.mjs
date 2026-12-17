@@ -10,7 +10,9 @@ async function phase(page,name){await expect(page.locator('#snack-game')).toHave
 async function inspect(page,id){
  await page.locator('[data-id="'+id+'"]').click();
  await expect(page.locator('#detail')).toBeVisible();await expect(page.locator('#detail').getByRole('button',{name:'Choose Episode',exact:true})).toHaveCount(0);
- await page.locator('#detail').press('Escape');await finishDialogue(page);
+ await expect(page.locator('#detail-line')).toHaveCount(0);await expect(page.locator('#speech')).toBeHidden();
+ if(id==='max')await page.locator('#detail-art').click();else await page.locator('#detail').press('Escape');
+ await phase(page,'dialogue');await expect(page.locator('#speaker')).toHaveText('Desiree');await expect(page.locator('#detail')).not.toBeVisible();await finishDialogue(page);
 }
 for(const narrow of [false,true]){
  test('Midnight Snack complete '+(narrow?'phone reduced motion':'desktop animated')+' investigation',async({page,baseURL})=>{
@@ -86,7 +88,7 @@ for(const narrow of [false,true]){
   await expect(page.locator('#count')).toHaveText('2');await page.locator('[data-id="tippie"]').click();
   await expect(page.locator('#detail-caption')).toContainText('Gravy on Tippie');
   await page.screenshot({path:'/private/tmp/snack-'+(narrow?'phone':'desktop')+'-closeup.png',fullPage:true});
-  await page.locator('#detail').press('Escape');await phase(page,'joke');await finishDialogue(page);
+  await page.locator('#detail').press('Escape');await phase(page,'dialogue');await expect(page.locator('#line')).toHaveAttribute('aria-label','Tippie, I see you’ve been helping with the dishes.');await finishDialogue(page);
   await page.getByRole('button',{name:'Walk to kitchen',exact:true}).click();await expect(page.locator('#snack-game')).toHaveAttribute('data-room','kitchen');
   await inspect(page,'arlo');await expect(page.locator('#count')).toHaveText('4');
   // Reinspection cannot duplicate a clue or repeat the joke.

@@ -77,3 +77,5 @@ Still to confirm: the close-up transition. Departure timing is approved. Approve
 ## Next question
 
 Would you like two illustrated episode cards on the main title screen, so the player can start either mystery?
+
+Presentation: clue close-ups contain the picture, evidence description, and collection status. Desiree’s comment appears in the main room after the player closes the close-up. Click to reveal/advance her line; any queued Jose joke waits until she finishes. The same flow applies when reinspecting a clue.

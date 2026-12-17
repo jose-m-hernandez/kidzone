@@ -170,16 +170,16 @@
   const fresh=R.collect(state,id);detailClue=id;detailNew=fresh;clearSpeech();
   const c=S.clues[id];$('#detail-title').textContent=id==='tippie'?'Tippie’s gravy nose':id==='arlo'?'Arlo’s suspicious accessory':id==='max'?'A very telling paw print':'The abandoned fork';
   $('#detail-art').setAttribute('aria-label',c.caption);SnackArt($('#detail-art'),state,{clue:id,reduced:true});
-  $('#detail-caption').textContent=c.caption;tw.write($('#detail-line'),'Desiree: '+c.speech);
+  $('#detail-caption').textContent=c.caption;
   $('#new-clue').textContent=fresh?'New clue: '+c.title:'You have already collected this clue.';
   render();openDialog('#detail');$('#detail').tabIndex=-1;$('#detail').focus();
   if(id==='arlo')audio.play('arlo');if(id==='max')audio.play('max');if(id==='tippie')audio.play('tippie');
  }
  function closeDetail(){
-  tw.clear();$('#detail').close();audio.stop();if(detailNew){glow=1.6;if(['arlo','tippie'].includes(detailClue))queueJoke(detailClue);}
-  detailNew=false;detailClue=null;render();if(returnFocus?.isConnected)returnFocus.focus();maybeJoke();startLoop();
+  const id=detailClue;tw.clear();$('#detail').close();audio.stop();if(detailNew){glow=1.6;if(['arlo','tippie'].includes(detailClue))queueJoke(detailClue);}
+  detailNew=false;detailClue=null;showSequence([['Desiree',S.clues[id].speech]],()=>{explore();if(returnFocus?.isConnected)returnFocus.focus();maybeJoke();});
  }
- function detailAdvance(){if(tw.active)tw.finish();else closeDetail();}
+ function detailAdvance(){closeDetail();}
  function bag(){
   if(!['explore','end'].includes(state.phase))return;
   clearSpeech();$('#feedback').textContent='';renderCards();openDialog('#inventory');
