@@ -3,7 +3,7 @@
  const $=s=>document.querySelector(s), R=SnackRules, S=SnackStory, reduced=matchMedia('(prefers-reduced-motion: reduce)');
  const tw=createTreeTypewriter({reduced});
  let state=R.fresh(), started=false, x=105, target=105, pendingRoom=null, time=0, last=0, raf=0, suspended=false;
- let sequence=null, transition=0, captionTime=0, beepTime=0, musicTime=0, musicNote=0, glow=0, reaction=0, acorn=0, whineTime=0;
+ let sequence=null, transition=0, captionTime=0, beepTime=0, musicTime=0, musicNote=0, glow=0, reaction=0, acorn=0, whineTime=0, discoveryTime=0;
  let detailClue=null, detailNew=false, queue=[], returnFocus=null, confirmAction=null, drag=null, keyDrag=null, replay=0, replayTime=0, replayCue=false;
  const durations=[3.4,2.5,3.3,3.8], rooms={bedroom:'The bedroom',bathroom:'The bathroom',kitchen:'The kitchen',living:'The living room'};
  const audio={
@@ -83,7 +83,7 @@
  function enter(room){
   if(!R.routes[state.room].includes(room))return;
   audio.stop();pendingRoom=null;state.room=room;x=target=room==='bedroom'?78:room==='living'?35:105;clearSpeech();$('#observation').hidden=true;
-  if(room==='kitchen'&&!state.discovered){state.discovered=true;state.phase='discoveryarrival';transition=0;target=x;render();announce('Desiree stops in the doorway, eyes wide at the open refrigerator and three suspects.');if(reduced.matches)finishDiscoveryArrival();else startLoop();}
+  if(room==='kitchen'&&!state.discovered){state.discovered=true;state.phase='discoveryarrival';transition=0;discoveryTime=0;target=x;render();announce('Desiree stops in the doorway, eyes wide at the open refrigerator and three suspects.');if(reduced.matches)finishDiscoveryArrival();else startLoop();}
   else {explore();maybeJoke();}
  }
  function move(room,instant=false){
@@ -136,6 +136,7 @@
   $('#snack-game').dataset.crashReaction=hearingCrash?(turned?'turned-to-kitchen':'startled'):'';
   SnackArt($('#scene'),state,{time,x,awake:started&&state.phase!=='sleeping',reduced:reduced.matches,walking:Math.abs(target-x)>.5,facing:turned||lookingBack?'left':target>x+.5?'right':target<x-.5?'left':'front',expression:hearingCrash||state.phase==='discoveryarrival'?'startled':discovery?'suspicious':'neutral',startleLift:reacting&&!turned&&!reduced.matches?Math.sin(transition/.35*Math.PI)*2:0,
    progress:state.phase==='waking'?Math.min(1,transition/1.1):state.phase==='gettingup'?Math.min(1,transition/1.8):state.phase==='run'?Math.min(1,transition/1.1):state.phase==='peeking'?Math.min(1,transition/.7):Math.min(1,replayTime/durations[replay]),
+   discoveryPets:discovery,discoveryTime,
    running:state.phase==='run',peeking:state.phase==='peeking',speaker:s,talking:tw.isActive($('#line')),reaction:reaction>0,
    laughing:reaction>0,acorn:acorn>0,event:state.phase==='replay'?replay:undefined,end:state.phase==='end'});
   $('#scene').setAttribute('aria-label',state.phase==='replay'?S.clues[R.order[replay]].title:state.phase==='end'?'The End. Desiree, Jose, Max, Arlo, and Tippie wave.':rooms[state.room]+'. '+(state.room==='living'&&state.tippieGone?(state.peeked?'Tippie peeks out with gravy on her nose.':'Tippie hides under the blue-green couch with her tail wagging.'):''));
@@ -239,7 +240,7 @@
  function restart(){
   audio.stop();tw.clear();sequence=null;queue=[];detailNew=false;detailClue=null;cancelDrag();keyDrag=null;
   for(const d of document.querySelectorAll('dialog[open]'))d.close();
-  state=R.fresh();started=false;audio.on=true;$('#sound').textContent='Sound: on';$('#sound').setAttribute('aria-pressed','true');x=target=105;pendingRoom=null;time=transition=captionTime=beepTime=musicTime=glow=reaction=acorn=whineTime=0;
+  state=R.fresh();started=false;audio.on=true;$('#sound').textContent='Sound: on';$('#sound').setAttribute('aria-pressed','true');x=target=105;pendingRoom=null;time=transition=captionTime=beepTime=musicTime=glow=reaction=acorn=whineTime=discoveryTime=0;
   $('#caption').textContent='';$('#observation').hidden=true;$('#the-end').hidden=true;clearSpeech();render();begin();resume();startLoop();
  }
  function frame(now){
@@ -253,7 +254,8 @@
     beepTime+=dt;if(beepTime>=3.5){beepTime=0;audio.cue('beep');caption('BEEP BEEP — from the kitchen',.55);}
    }
    if(started){musicTime+=dt;const circus=['replay','end'].includes(state.phase);if(musicTime>(circus?.19:.8)){musicTime=0;const notes=circus?[523,659,523,392,440,587,440,349]:[262,330,392,330];audio.tone(notes[musicNote++%notes.length],circus?.14:.55,0,circus?.012:.006);}}
-   if(state.phase==='discoveryarrival'){transition+=dt;if(transition>=.85)finishDiscoveryArrival();}
+   if(state.phase==='discoveryarrival'||sequence?.lines===S.discovery)discoveryTime+=dt;
+   if(state.phase==='discoveryarrival'){transition+=dt;if(transition>=1.65)finishDiscoveryArrival();}
    if(state.phase==='discoveryglance'){transition+=dt;if(transition>=.65)finishDiscoveryGlance();}
    if(state.phase==='waking'){transition+=dt;if(transition>=1.1)finishWake();}
    if(state.phase==='crashreaction'){transition+=dt;if(transition>=.95)finishCrashReaction();}

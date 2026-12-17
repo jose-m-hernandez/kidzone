@@ -4,7 +4,7 @@ window.SnackArt = function(canvas, state, opts={}) {
  const common={x:opts.x??105,petTime:t,reducedMotion:still,speaker:opts.speaker||'',mouthOpen:opts.talking&&!still?Math.floor(t*8)%3:0,
   sleepyDesiree:state.room==='bedroom'&&!state.hasLeftBed,asleepDesiree:!opts.awake||state.phase==='waking'&&p<.45,
   expression:opts.expression||'neutral',startleLift:opts.startleLift||0,
-  dadJokeReaction:!!opts.reaction,reactionTime:.6,arloGuilty:true,tongueOut:true,tippieEager:true,
+  dadJokeReaction:!!opts.reaction,reactionTime:.6,arloGuilty:!opts.discoveryPets,tongueOut:true,tippieEager:true,
   facing:opts.facing||'front',stride:opts.walking&&!still?Math.sin(t*12):0,
   fridgeUpper:opts.event!=null?true:state.fridgeOpen,fridgeLower:opts.event!=null?true:state.fridgeOpen,laughing:opts.laughing};
  if(opts.end){TreeArt(canvas,'curtain',{...common,entrance:1,waving:true,wavePhase:still?0:Math.sin(t*5)});return;}
@@ -20,7 +20,27 @@ window.SnackArt = function(canvas, state, opts={}) {
   function fork(x,y,s=1){g.save();g.translate(x,y);g.scale(s,s);line(0,0,22,3,'#e9e6d1');line(0,2,22,5,'#9eaaa4');for(let i=0;i<4;i++)line(20+i*.8,3,28+i*.8,-3+i,'#d5e3dd');g.restore();}
   function gravy(x,y,s=1){oval(x,y,3*s,2*s,'#94633b');}
   function paw(x,y){oval(x,y,4,3,'#997047');for(let i=0;i<3;i++)oval(x-4+i*4,y-5,1.5,2,'#997047');}
-  function collaredCat(x,y,arlo=false,s=1,hasLid=true){cat(x,y,arlo,s);r(x+4*s,y+19*s,18*s,2*s,arlo?'#6095cd':'#54976b');if(arlo&&hasLid){lid(x+15*s,y+28*s,.7*s);r(x+16*s,y+25*s,9*s,7*s,'#293540');}else gravy(x+21*s,y+38*s,.7*s);}
+  function collaredCat(x,y,arlo=false,s=1,hasLid=true,discovery=false){
+   const elapsed=opts.discoveryTime||0,tuck=still?1:Math.max(0,Math.min(1,(elapsed-.3)/.85));
+   if(discovery&&!arlo){
+    // Draw the raised paw behind the torso so it really disappears as Max tucks it away.
+    g.save();g.translate(x,y);g.scale(s,s);const handX=34-22*tuck,handY=13+21*tuck;
+    poly([[20,25],[24,25],[handX+4,handY],[handX+6,handY+5],[handX,handY+6],[20,30]],'#303c48');
+    oval(handX+3,handY+2,5,4,'#414d5c');gravy(handX+4,handY+1,1.25);g.restore();
+   }
+   cat(x,y,arlo,s);r(x+4*s,y+19*s,18*s,2*s,arlo?'#6095cd':'#54976b');
+   if(discovery){
+    g.save();g.translate(x,y);g.scale(s,s);
+    for(const eye of [5,17]){r(eye,9,4,2,'#d2bd76');r(eye+(arlo?0:1),9,1,2,'#17212b');}
+    if(!arlo){r(19,33,7,9,'#171e28');line(19,30,21,35,'#303c48');}
+    g.restore();
+   }
+   if(arlo&&hasLid){
+    g.save();g.translate(x+15*s,y+20*s);
+    if(discovery)g.rotate(still?-.12:Math.sin(elapsed*12)*.32*Math.max(0,1-elapsed/1.65));
+    line(0,0,0,8*s,'#86b7c0');lid(0,8*s,.7*s);r(s,5*s,9*s,7*s,'#293540');g.restore();
+   }else if(!discovery||arlo)gravy(x+21*s,y+38*s,.7*s);
+  }
   function gravyDog(x,y,s=1){dog(x,y,s,0,still?0:Math.sin(t*12)*.5);gravy(x+17*s,y+19*s,.65*s);}
   function kitchen(){floor('parquet');refrigerator();windowAt(340,30,90,78);r(150,113,300,10,'#e9d7b4');r(154,123,290,65,'#9d8062');for(let x=160;x<440;x+=70){r(x,129,62,53,'#b19a79');r(x+48,150,5,4,'#e9dbb6');}
    if(state.fridgeOpen){g.save();g.globalAlpha=.12;poly([[37,180],[122,180],[208,279],[0,279]],'#ffeaa7');g.restore();}
@@ -44,7 +64,7 @@ window.SnackArt = function(canvas, state, opts={}) {
    return;
   }
   if(state.room==='kitchen'){
-   kitchen();dish(280,256);collaredCat(274,201);collaredCat(362,202,true,1.12);
+   kitchen();dish(280,256);collaredCat(274,201,false,1,true,opts.discoveryPets);collaredCat(362,202,true,1.12,true,opts.discoveryPets);
    if(!state.tippieGone){walkingTippie(180+(opts.running?p*340:0),213,opts.running&&!still?Math.sin(p*30):0,'right');gravy(236+p*340,228,.7);}
   }else if(state.room==='living'){
    floor('carpet');windowAt(35,37,90,100);familyPortrait();g.save();g.translate(-30,-15);petPortraits();g.restore();

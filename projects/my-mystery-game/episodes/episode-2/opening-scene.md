@@ -63,3 +63,5 @@ Shape the four clues and the event pictures they reveal, one at a time.
 Latest presentation choices: flatter sleeping poses, no yellow dialogue outline, and a real plate-smash recording for the falling dish’s impact.
 
 Kitchen discovery: Desiree pauses with wide eyes before her first line, then gives the pets a tired, suspicious look. After Jose’s pie question she pauses to glance back with one eyebrow raised before replying. Existing lines stay click-paced. Tippie gives a short recorded whine as she runs to the living room. Reduced motion skips the timed entrance and glance while retaining the expressions and dialogue.
+
+During the first kitchen entrance, Max freezes with a visibly gravy-covered paw raised, then tucks it behind his body. Arlo sits upright and glances left at Max while the lid on his blue collar wobbles and settles. The entrance pause gives both reactions time before Desiree’s first line. Reduced motion shows Max’s concealed paw, Arlo’s sideways glance, and a still tilted lid. Reactions are confined to this first discovery, with no repeated entrance animation on return visits.
