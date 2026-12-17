@@ -78,7 +78,8 @@
  }
  function finishCrashReaction(){showSequence(S.clatter,explore);}
  function startRun(){state.phase='run';transition=0;audio.play('tippie');whineTime=1.1;caption('Tippie gives a little whine.',1.1);render();announce('Tippie whines and runs into the living room. Follow when you are ready.');startLoop();}
- function finishDiscoveryArrival(){showSequence(S.discovery,startRun);}
+ function startTippieDeparture(){state.phase='tippieglance';transition=0;render();announce('Tippie freezes, tilts her head guiltily, and glances toward the living room.');if(reduced.matches)startRun();else startLoop();}
+ function finishDiscoveryArrival(){showSequence(S.discovery,startTippieDeparture);}
  function finishDiscoveryGlance(){state.phase='dialogue';render();say(...sequence.lines[sequence.index]);$('#speech').focus();}
  function enter(room){
   if(!R.routes[state.room].includes(room))return;
@@ -136,7 +137,7 @@
   $('#snack-game').dataset.crashReaction=hearingCrash?(turned?'turned-to-kitchen':'startled'):'';
   SnackArt($('#scene'),state,{time,x,awake:started&&state.phase!=='sleeping',reduced:reduced.matches,walking:Math.abs(target-x)>.5,facing:turned||lookingBack?'left':target>x+.5?'right':target<x-.5?'left':'front',expression:hearingCrash||state.phase==='discoveryarrival'?'startled':discovery?'suspicious':'neutral',startleLift:reacting&&!turned&&!reduced.matches?Math.sin(transition/.35*Math.PI)*2:0,
    progress:state.phase==='waking'?Math.min(1,transition/1.1):state.phase==='gettingup'?Math.min(1,transition/1.8):state.phase==='run'?Math.min(1,transition/1.1):state.phase==='peeking'?Math.min(1,transition/.7):Math.min(1,replayTime/durations[replay]),
-   discoveryPets:discovery,discoveryTime,
+   discoveryPets:discovery,discoveryTime,tippieReaction:discovery||state.phase==='tippieglance',tippieLookRight:lookingBack||state.phase==='tippieglance',
    running:state.phase==='run',peeking:state.phase==='peeking',speaker:s,talking:tw.isActive($('#line')),reaction:reaction>0,
    laughing:reaction>0,acorn:acorn>0,event:state.phase==='replay'?replay:undefined,end:state.phase==='end'});
   $('#scene').setAttribute('aria-label',state.phase==='replay'?S.clues[R.order[replay]].title:state.phase==='end'?'The End. Desiree, Jose, Max, Arlo, and Tippie wave.':rooms[state.room]+'. '+(state.room==='living'&&state.tippieGone?(state.peeked?'Tippie peeks out with gravy on her nose.':'Tippie hides under the blue-green couch with her tail wagging.'):''));
@@ -254,6 +255,7 @@
     beepTime+=dt;if(beepTime>=3.5){beepTime=0;audio.cue('beep');caption('BEEP BEEP — from the kitchen',.55);}
    }
    if(started){musicTime+=dt;const circus=['replay','end'].includes(state.phase);if(musicTime>(circus?.19:.8)){musicTime=0;const notes=circus?[523,659,523,392,440,587,440,349]:[262,330,392,330];audio.tone(notes[musicNote++%notes.length],circus?.14:.55,0,circus?.012:.006);}}
+   if(state.phase==='tippieglance'){transition+=dt;if(transition>=.75)startRun();}
    if(state.phase==='discoveryarrival'||sequence?.lines===S.discovery)discoveryTime+=dt;
    if(state.phase==='discoveryarrival'){transition+=dt;if(transition>=1.65)finishDiscoveryArrival();}
    if(state.phase==='discoveryglance'){transition+=dt;if(transition>=.65)finishDiscoveryGlance();}

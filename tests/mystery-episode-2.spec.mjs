@@ -66,7 +66,8 @@ for(const narrow of [false,true]){
   if(!narrow){await phase(page,'discoveryglance');await expect(page.locator('#speech')).toBeHidden();}
   await phase(page,'dialogue');await expect(page.locator('#snack-game')).toHaveAttribute('data-discovery-reaction','glancing-back');
   await expect(page.locator('#line')).toHaveAttribute('aria-label','Interesting first question, Jose.');
-  await finishDialogue(page);await phase(page,'explore');
+  await finishDialogue(page);if(!narrow){await phase(page,'tippieglance');await expect(page.locator('#speech')).toBeHidden();expect(await page.evaluate(()=>window.departureWhines)).toBe(0);}
+  await phase(page,'explore');
   await expect(page.locator('[data-id="tippie"]')).toHaveCount(0);
   expect(await page.evaluate(()=>window.departureWhines)).toBe(1);await page.waitForFunction(()=>window.departureWhine.paused);
   await page.getByRole('button',{name:'Close the refrigerator',exact:true}).click();
@@ -76,8 +77,8 @@ for(const narrow of [false,true]){
   await inspect(page,'max');await inspect(page,'fork');await expect(page.locator('#count')).toHaveText('2');
   // A modal and returning from the menu confirmation preserve collected clues.
   await page.locator('#bag').click();await expect(page.locator('#play')).toBeDisabled();
-  await page.locator('#inventory .menu-link').click();await page.locator('#cancel').click();
-  await expect(page.locator('#inventory')).toBeVisible();await page.locator('#close-bag').click();
+  await expect(page.locator('#inventory').getByRole('button',{name:'Choose Episode',exact:true})).toHaveCount(0);await page.locator('#close-bag').click();
+  await page.locator('#episodes').click();await page.locator('#cancel').click();await expect(page.locator('#count')).toHaveText('2');
   await page.getByRole('button',{name:'Walk to living',exact:true}).click();await expect(page.locator('#snack-game')).toHaveAttribute('data-room','living');
   await page.screenshot({path:'/private/tmp/snack-'+(narrow?'phone':'desktop')+'-couch.png',fullPage:true});
   await page.locator('[data-id="tippie"]').click();await phase(page,'explore');
@@ -110,7 +111,7 @@ for(const narrow of [false,true]){
   await expect(page.locator('#the-end')).toBeVisible();expect(errors).toEqual([]);expect(remote).toEqual([]);
   await page.getByRole('button',{name:'Choose Episode',exact:true}).click();await expect(page.getByRole('heading',{name:'Choose a Mystery'})).toBeVisible();
   // The other episode starts through the same menu and can return safely.
-  await page.getByRole('button',{name:/Episode 1/}).click();await expect(page.locator('#game')).toBeVisible();await expect(page.locator('#detail [data-episode-menu]')).toHaveCount(0);
+  await page.getByRole('button',{name:/Episode 1/}).click();await expect(page.locator('#game')).toBeVisible();await expect(page.locator('#detail [data-episode-menu]')).toHaveCount(0);await expect(page.locator('#inventory [data-episode-menu]')).toHaveCount(0);
   await page.locator('.toolbar [data-episode-menu]').click();await page.locator('[data-stay]').click();await expect(page.locator('#game')).toBeVisible();
   await page.locator('.toolbar [data-episode-menu]').click();await page.locator('[data-return]').click();await expect(page.getByRole('heading',{name:'Choose a Mystery'})).toBeVisible();
  });

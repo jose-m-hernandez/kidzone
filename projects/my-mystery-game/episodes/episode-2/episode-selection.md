@@ -15,7 +15,7 @@ Use original code-drawn artwork that matches the game. Keep the titles readable 
 
 ## Returning to the menu — approved
 
-Place a clearly labelled “Choose Episode” button in the top toolbar beside Sound and Start over, outside the illustrated scene. Keep it reachable during exploration, dialogue, and the cartoon. Let the toolbar wrap on narrow screens so the scene and other buttons stay usable. Keep the action in the Clues ordering dialog, but remove it from individual clue close-ups. The player closes an inspection to use the top-toolbar episode control.
+Place a clearly labelled “Choose Episode” button in the top toolbar beside Sound and Start over, outside the illustrated scene. Keep it reachable during exploration, dialogue, and the cartoon. Let the toolbar wrap on narrow screens so the scene and other buttons stay usable. Keep the action out of both the Clues ordering dialog and individual clue close-ups. The player closes the clue screen to use the top-toolbar episode control.
 
 During an unfinished episode, clicking it pauses the game and opens a light, cartoony confirmation:
 
