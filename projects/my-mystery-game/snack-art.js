@@ -49,7 +49,27 @@ window.SnackArt = function(canvas, state, opts={}) {
   }
   if(opts.clue){
    r(0,0,480,280,'#e8f0df');floor('carpet');
-   if(opts.clue==='tippie'){r(0,0,480,70,'#629895');r(0,65,480,12,'#416e70');r(35,75,14,70,'#876746');r(430,75,14,70,'#876746');gravyDog(155,88,5);}
+   if(opts.clue==='tippie'){
+    r(0,0,480,59,'#629895');r(0,54,480,13,'#416e70');r(35,65,14,86,'#876746');r(430,65,14,86,'#876746');
+    oval(184,254,29,12,'#e8dfca');oval(292,254,29,12,'#e8dfca');
+    g.save();g.translate(240,161);g.rotate(-.12);g.scale(1.15,1.15);
+    poly([[-47,46],[46,46],[56,83],[-55,83]],'#ede5cf');
+    oval(-76,6,22,57,'#e6dcc7');oval(76,6,22,57,'#e6dcc7');
+    oval(-78,-5,11,17,'#9a7754');oval(-72,25,8,12,'#aa8058');oval(78,-13,12,18,'#aa8058');oval(81,23,7,11,'#9a7754');
+    oval(0,-2,78,74,'#f6eedc');oval(-8,-20,64,48,'#fff7e6');
+    for(const eye of [-30,30]){
+     oval(eye,-11,20,25,'#e6dcc7');oval(eye,-13,18,23,'#fffdf3');
+     oval(eye+2,-9,13,18,'#70503b');oval(eye+2,-8,9,14,'#302c2c');
+     oval(eye-3,-17,5,6,'#fffdf3');oval(eye+7,-4,2.5,3,'#fffdf3');
+     g.strokeStyle='#b7a78a';g.lineWidth=2;g.beginPath();g.moveTo(eye-14,-40);g.quadraticCurveTo(eye,-48,eye+14,-40);g.stroke();
+    }
+    oval(-15,33,29,22,'#fff7e8');oval(16,33,29,22,'#fff7e8');
+    oval(1,24,16,11,'#53463f');oval(-3,20,6,2.5,'#8a7b6c');
+    oval(11,23,10,6,'#94633b');oval(14,21,4,2,'#b58a55');
+    line(1,34,1,44,'#bd927f');g.strokeStyle='#bd927f';g.lineWidth=2;g.beginPath();g.moveTo(-21,43);g.quadraticCurveTo(0,57,22,43);g.stroke();
+    poly([[-10,49],[10,49],[10,67],[6,78],[0,82],[-7,77],[-11,67]],'#df8d9e');
+    line(0,55,0,74,'#b9657c');oval(-5,57,3,6,'#f4b0bc');g.restore();
+   }
    if(opts.clue==='arlo'){collaredCat(171,53,true,4.4);}
    if(opts.clue==='max'){r(15,75,450,100,'#dfc39a');g.save();g.translate(25,90);g.scale(4,4);paw(25,8);g.strokeStyle='#997047';g.lineWidth=2;g.beginPath();g.moveTo(28,10);g.lineTo(90,17);g.stroke();g.restore();collaredCat(315,170,false,1.8);}
    if(opts.clue==='fork'){r(20,70,440,110,'#ddc39d');fork(90,130,8);gravy(380,120,3);}
