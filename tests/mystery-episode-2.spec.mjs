@@ -57,7 +57,7 @@ for(const narrow of [false,true]){
   await page.waitForFunction(()=>window.plateStarts===1);
   await page.locator('#sound').click();expect(await page.evaluate(()=>window.plateSound.paused)).toBe(true);await page.locator('#sound').click();
   await finishDialogue(page);await phase(page,'explore');
-  for(const room of ['bathroom','kitchen']){
+  for(const room of narrow?['bathroom','kitchen']:['kitchen']){
    await page.getByRole('button',{name:'Walk to '+room,exact:true}).click();
    if(room==='bathroom')await expect(page.locator('#snack-game')).toHaveAttribute('data-room','bathroom');
    else {if(!narrow){await phase(page,'discoveryarrival');await expect(page.locator('#speech')).toBeHidden();await expect(page.locator('#snack-game')).toHaveAttribute('data-discovery-reaction','surprised');}await phase(page,'dialogue');}
@@ -73,6 +73,8 @@ for(const narrow of [false,true]){
   await finishDialogue(page);if(!narrow){await phase(page,'tippieglance');await expect(page.locator('#speech')).toBeHidden();expect(await page.evaluate(()=>window.departureWhines)).toBe(0);}
   await phase(page,'explore');
   await expect(page.locator('[data-id="tippie"]')).toHaveCount(0);
+  await page.getByRole('button',{name:'Walk to bedroom',exact:true}).dblclick();await expect(page.locator('#snack-game')).toHaveAttribute('data-room','bedroom');
+  await expect(page.getByRole('button',{name:'Walk to bathroom',exact:true})).toBeVisible();await page.getByRole('button',{name:'Walk to kitchen',exact:true}).dblclick();await expect(page.locator('#snack-game')).toHaveAttribute('data-room','kitchen');await phase(page,'explore');
   expect(await page.evaluate(()=>window.departureWhines)).toBe(1);await page.waitForFunction(()=>window.departureWhine.paused);
   await page.getByRole('button',{name:'Close the refrigerator',exact:true}).click();
   await phase(page,'joke');await finishDialogue(page);

@@ -4,7 +4,7 @@
  const tw=createTreeTypewriter({reduced});
  let state=R.fresh(), started=false, x=105, target=105, pendingRoom=null, time=0, last=0, raf=0, suspended=false;
  let sequence=null, transition=0, captionTime=0, beepTime=0, musicTime=0, musicNote=0, glow=0, reaction=0, acorn=0, whineTime=0, discoveryTime=0, peekTail=0;
- let flight=null, detailClue=null, detailNew=false, queue=[], returnFocus=null, confirmAction=null, drag=null, keyDrag=null, replay=0, replayTime=0, replayCue=false;
+ let exitGesture=null, flight=null, detailClue=null, detailNew=false, queue=[], returnFocus=null, confirmAction=null, drag=null, keyDrag=null, replay=0, replayTime=0, replayCue=false;
  const durations=[3.4,2.5,3.3,3.8], rooms={bedroom:'The bedroom',bathroom:'The bathroom',kitchen:'The kitchen',living:'The living room'};
  const audio={
   on:true,ctx:null,nodes:new Set(),media:new Map(),
@@ -83,14 +83,15 @@
  function finishDiscoveryGlance(){state.phase='dialogue';render();say(...sequence.lines[sequence.index]);$('#speech').focus();}
  function enter(room){
   if(!R.routes[state.room].includes(room))return;
-  audio.stop();pendingRoom=null;state.room=room;x=target=room==='bedroom'?78:room==='living'?35:105;clearSpeech();$('#observation').hidden=true;
+  const from=state.room;audio.stop();pendingRoom=null;state.room=room;x=target=room==='bedroom'?(from==='kitchen'?430:78):room==='living'?35:105;clearSpeech();$('#observation').hidden=true;
   if(room==='kitchen'&&!state.discovered){state.discovered=true;state.phase='discoveryarrival';transition=0;discoveryTime=0;target=x;render();announce('Desiree stops in the doorway, eyes wide at the open refrigerator and three suspects.');if(reduced.matches)finishDiscoveryArrival();else startLoop();}
   else {explore();maybeJoke();}
  }
+ function exitSide(from,to){return from==='bedroom'&&to==='bathroom'?'up':['bedroom','bathroom','kitchen','living'].indexOf(to)<['bedroom','bathroom','kitchen','living'].indexOf(from)?'left':'right';}
  function move(room,instant=false){
   if(state.phase!=='explore'||!R.routes[state.room].includes(room))return;
   if(instant||reduced.matches){enter(room);return;}
-  pendingRoom=room;target=state.room==='bedroom'?75:R.routes[state.room].indexOf(room)===0&&room!=='bathroom'?20:['bedroom','bathroom','kitchen','living'].indexOf(room)<['bedroom','bathroom','kitchen','living'].indexOf(state.room)?20:435;startLoop();
+  pendingRoom=room;const side=exitSide(state.room,room);target=side==='up'?75:side==='left'?20:435;startLoop();
  }
  function hotspot(label,id,box,extra=''){
   const b=document.createElement('button');b.textContent=label;b.setAttribute('aria-label',label);b.dataset.id=id;b.className=extra;
@@ -119,8 +120,8 @@
    }
    if(state.room==='bedroom')hotspot('Talk to Jose','jose',[62,34,18,28]);
    for(const room of R.routes[state.room]){
-    const side=state.room==='bedroom'?'up':['bedroom','bathroom','kitchen','living'].indexOf(room)<['bedroom','bathroom','kitchen','living'].indexOf(state.room)?'left':'right';
-    hotspot('Walk to '+room,'room:'+room,null,'exit '+side);
+    const side=exitSide(state.room,room),box=state.room==='kitchen'&&side==='left'?[0,room==='bedroom'?51:76,7,24]:null;
+    const b=hotspot('Walk to '+room,'room:'+room,box,'exit '+side);b.dataset.destination=room[0].toUpperCase()+room.slice(1);b.title=b.dataset.destination;
    }
    announce(state.found.length+' of 4 clues. '+(R.ready(state)?'Open Clues to arrange the event pictures.':'Left-click to explore; right-click to observe.'));
   }
@@ -236,7 +237,7 @@
   const active=$('#targets .hinted');if(active){active.classList.remove('hinted');return;}
   if(R.ready(state)){bag();pictureHint();return;}
   let id=state.room==='kitchen'?['fork','max','arlo'].find(c=>!state.found.includes(c)):state.room==='living'&&!state.found.includes('tippie')?'tippie':null;
-  if(!id){const needed=state.found.filter(c=>c!=='tippie').length<3?'kitchen':'living';id='room:'+(state.room==='bedroom'?'bathroom':state.room==='bathroom'?'kitchen':needed==='kitchen'?'kitchen':'living');}
+  if(!id){const needed=state.found.filter(c=>c!=='tippie').length<3?'kitchen':'living';id='room:'+(state.room==='bedroom'?'kitchen':state.room==='bathroom'?'kitchen':needed==='kitchen'?'kitchen':'living');}
   const b=document.querySelector('[data-id="'+id+'"]');b?.classList.add('hinted');b?.focus();announce('Highlighted area: '+(b?.getAttribute('aria-label')||'Follow the room exit.'));
  }
  function pictureHint(){
@@ -254,7 +255,7 @@
  }
  function dismissConfirm(){if($('#confirm').open)$('#confirm').close();confirmAction=null;document.body.classList.remove('paused');tw.resume();last=0;startLoop();}
  function restart(){
-  audio.stop();tw.clear();sequence=null;queue=[];flight=null;$('#clue-flight').hidden=true;detailNew=false;detailClue=null;cancelDrag();keyDrag=null;
+  audio.stop();tw.clear();sequence=null;queue=[];exitGesture=null;flight=null;$('#clue-flight').hidden=true;detailNew=false;detailClue=null;cancelDrag();keyDrag=null;
   for(const d of document.querySelectorAll('dialog[open]'))d.close();
   state=R.fresh();started=false;audio.on=true;$('#sound').textContent='Sound: on';$('#sound').setAttribute('aria-pressed','true');x=target=105;pendingRoom=null;time=transition=captionTime=beepTime=musicTime=glow=reaction=acorn=whineTime=discoveryTime=peekTail=0;
   $('#caption').textContent='';$('#observation').hidden=true;$('#the-end').hidden=true;clearSpeech();render();begin();resume();startLoop();
@@ -323,8 +324,17 @@
   const b=$('#stage').getBoundingClientRect();pendingRoom=null;target=Math.max(25,Math.min(430,(e.clientX-b.left)/b.width*480));
   if(reduced.matches){x=target;draw();}startLoop();
  });
- $('#targets').addEventListener('click',e=>{const b=e.target.closest('button');if(b)act(b.dataset.id);});
- $('#targets').addEventListener('dblclick',e=>{const b=e.target.closest('.exit');if(b){e.preventDefault();move(b.dataset.id.slice(5),true);}});
+ $('#targets').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.classList.contains('exit')&&e.detail>0){
+   const repeated=exitGesture&&e.timeStamp-exitGesture.time<500&&Math.hypot(e.clientX-exitGesture.x,e.clientY-exitGesture.y)<8;
+   // One double-click chooses one destination, even if the first click already reached it.
+   if(repeated&&exitGesture.room!==state.room)return;
+   exitGesture={room:state.room,time:e.timeStamp,x:e.clientX,y:e.clientY};
+  }
+  act(b.dataset.id);
+ });
+ $('#targets').addEventListener('dblclick',e=>{const b=e.target.closest('.exit');if(b&&exitGesture?.room===state.room){e.preventDefault();move(b.dataset.id.slice(5),true);}});
  $('#stage').addEventListener('contextmenu',e=>{e.preventDefault();observe(e.target.closest('[data-id]')?.dataset.id||state.room);});
  $('#stage').addEventListener('keydown',e=>{if(e.shiftKey&&e.key==='F10'){e.preventDefault();observe(e.target.closest('[data-id]')?.dataset.id||state.room);}});
  $('#detail').addEventListener('click',e=>{if(!e.target.closest('button'))detailAdvance();});

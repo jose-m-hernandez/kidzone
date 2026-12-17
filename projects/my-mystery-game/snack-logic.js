@@ -1,7 +1,7 @@
 /* Episode 2 rules: no browser, audio, or rendering dependencies. */
 (function(root) {
   const order = ['fork', 'max', 'arlo', 'tippie'];
-  const routes = {bedroom:['bathroom'], bathroom:['bedroom','kitchen'], kitchen:['bathroom','living'], living:['kitchen']};
+  const routes = {bedroom:['bathroom','kitchen'], bathroom:['bedroom','kitchen'], kitchen:['bedroom','bathroom','living'], living:['kitchen']};
   function fresh() { return {room:'bedroom', phase:'sleeping', found:[], cards:[], jokes:[], fridgeOpen:true, tippieGone:false, peeked:false, hasLeftBed:false}; }
   function collect(s, id) {
     if(s.phase !== 'explore' || !order.includes(id) || s.found.includes(id)) return false;
