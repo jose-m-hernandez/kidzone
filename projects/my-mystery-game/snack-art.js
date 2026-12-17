@@ -71,7 +71,34 @@ window.SnackArt = function(canvas, state, opts={}) {
     line(0,55,0,74,'#b9657c');oval(-5,57,3,6,'#f4b0bc');g.restore();
    }
    if(opts.clue==='arlo'){collaredCat(171,53,true,4.4);}
-   if(opts.clue==='max'){r(15,75,450,100,'#dfc39a');g.save();g.translate(25,90);g.scale(4,4);paw(25,8);g.strokeStyle='#997047';g.lineWidth=2;g.beginPath();g.moveTo(28,10);g.lineTo(90,17);g.stroke();g.restore();collaredCat(315,170,false,1.8);}
+   if(opts.clue==='max'){
+    r(20,154,440,65,'#dfc39a');r(20,210,440,10,'#bda17e');r(450,155,10,85,'#a58969');
+    g.save();g.translate(325,176);g.scale(2,2);paw(0,0);g.restore();
+    g.strokeStyle='#997047';g.lineWidth=7;g.lineCap='round';g.beginPath();g.moveTo(331,178);g.bezierCurveTo(369,178,407,190,450,196);g.stroke();line(353,178,438,192,'#b58a55');
+    // Max's head peeks over his raised paw; his green collar stays visible behind it.
+    poly([[147,83],[133,18],[178,45],[219,42],[260,17],[253,87]],'#141b23');
+    poly([[145,57],[141,31],[167,49]],'#805f65');poly([[231,48],[252,30],[248,59]],'#805f65');
+    oval(198,103,68,58,'#171e28');oval(194,87,57,40,'#252f3a');
+    poly([[139,100],[128,110],[138,116],[130,126],[151,138],[169,151],[203,160],[238,148],[260,125],[266,111],[252,104]],'#171e28');
+    for(const eye of [172,219]){
+     oval(eye,94,18,22,'#111820');oval(eye,93,15,19,'#d7d596');oval(eye+1,94,9,16,'#16212a');
+     oval(eye-4,86,4,5,'#fff8df');oval(eye+6,100,2,2.5,'#fff8df');
+     g.strokeStyle='#65717b';g.lineWidth=2;g.beginPath();g.moveTo(eye-13,67);g.quadraticCurveTo(eye,61,eye+12,67);g.stroke();
+    }
+    oval(184,128,17,13,'#2b3540');oval(213,128,17,13,'#2b3540');poly([[191,119],[205,119],[198,128]],'#bc8991');
+    line(198,128,198,135,'#9a7a82');line(198,135,189,139,'#9a7a82');line(198,135,207,139,'#9a7a82');
+    for(const side of [-1,1]){line(198+side*26,128,198+side*69,121,'#8e999e');line(198+side*26,134,198+side*72,139,'#8e999e');}
+    poly([[164,153],[231,153],[238,169],[157,169]],'#54976b');line(169,157,226,157,'#8ab58d');
+    // The foreground foreleg reaches the bottom of the frame, with rounded furry toes.
+    poly([[178,280],[267,280],[255,224],[179,224]],'#222c37');oval(211,223,64,44,'#252f3a');
+    for(const [tx,ty,rx,ry]of [[163,197,17,25],[195,180,20,28],[231,181,20,28],[260,199,18,25]]){
+     oval(tx,ty,rx+1,ry+1,'#151e28');oval(tx,ty,rx,ry,'#303b47');oval(tx-3,ty-8,rx*.55,ry*.5,'#3b4652');
+    }
+    for(const [tx,ty]of [[179,191],[215,185],[247,199]])line(tx,ty,tx+2,ty+12,'#18222c');
+    g.fillStyle='#94633b';g.beginPath();g.moveTo(182,217);g.bezierCurveTo(187,205,207,207,217,200);g.bezierCurveTo(230,194,248,206,248,217);g.bezierCurveTo(257,237,235,241,223,235);g.bezierCurveTo(209,243,178,235,182,217);g.fill();
+    oval(195,176,8,5,'#94633b');oval(233,181,6,4,'#94633b');oval(206,216,13,4,'#b58a55');
+    for(const [fx,fy]of [[179,246],[186,259],[194,270],[250,247],[256,263],[240,272]])line(fx,fy,fx-3,fy+6,'#46515c');
+   }
    if(opts.clue==='fork'){r(20,70,440,110,'#ddc39d');fork(90,130,8);gravy(380,120,3);}
    return;
   }

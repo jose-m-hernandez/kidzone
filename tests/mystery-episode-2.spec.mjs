@@ -10,6 +10,7 @@ async function phase(page,name){await expect(page.locator('#snack-game')).toHave
 async function inspect(page,id){
  const before=Number(await page.locator('#count').textContent());await page.locator('[data-id="'+id+'"]').click();
  await expect(page.locator('#detail')).toBeVisible();await expect(page.locator('#detail').getByRole('button',{name:'Choose Episode',exact:true})).toHaveCount(0);
+ if(id==='max'){await expect(page.locator('#detail-caption')).toHaveText('Gravy on Max’s paw. A matching smear leads to the counter’s edge.');await page.screenshot({path:'/private/tmp/snack-max-clue-'+(await page.viewportSize()).width+'.png',fullPage:true});}
  const fresh=await page.locator('#new-clue-text').textContent();if(fresh.startsWith('New clue:'))await expect(page.locator('#new-clue-icon svg')).toBeVisible();
  await expect(page.locator('#detail-line')).toHaveCount(0);await expect(page.locator('#speech')).toBeHidden();
  if(id==='max')await page.locator('#detail-art').click();else await page.locator('#detail').press('Escape');

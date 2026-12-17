@@ -11,7 +11,7 @@ window.SnackStory = {
  },
  clues:{
  fork:{title:'Jose leaves the refrigerator open', caption:'A fork on the counter beside the open refrigerator.', speech:'A fork. Unless one of you has learned table manners, Jose and I need to talk.'},
- max:{title:'Max pushes the dish off the counter', caption:'A gravy paw print and a long smear lead to the counter’s edge. Max has matching gravy on his paw.', speech:'Max, were you serving dinner, or launching it?'},
+ max:{title:'Max pushes the dish off the counter', caption:'Gravy on Max’s paw. A matching smear leads to the counter’s edge.', speech:'Max, were you serving dinner, or launching it?'},
  arlo:{title:'Arlo tries one little piece', caption:'The lightweight plastic lid hangs crookedly from Arlo’s blue collar.', speech:'Arlo, that’s a very suspicious accessory for an innocent bystander.'},
  tippie:{title:'Tippie handles the cleanup', caption:'Gravy on Tippie’s nose. Someone enjoyed the leftovers.', speech:'Tippie, I see you’ve been helping with the dishes.'}
  },
