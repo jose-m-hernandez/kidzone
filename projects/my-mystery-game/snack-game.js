@@ -71,9 +71,12 @@
   if(state.phase!=='getup')return;state.phase='gettingup';transition=0;render();startLoop();
  }
  function finishGetUp(){
-  state.hasLeftBed=true;audio.cue('clatter');caption('CRASH! — from the kitchen',1.6);
-  showSequence(S.clatter,explore);
+  state.hasLeftBed=true;clearSpeech();state.phase='crashreaction';transition=0;x=target=105;
+  audio.cue('clatter');caption('CRASH! — from the kitchen',1.6);render();
+  announce('A plate crashes. Desiree startles and turns toward the kitchen.');
+  if(reduced.matches)finishCrashReaction();else startLoop();
  }
+ function finishCrashReaction(){showSequence(S.clatter,explore);}
  function startRun(){state.phase='run';transition=0;render();announce('Tippie runs into the living room. Follow when you are ready.');startLoop();}
  function enter(room){
   if(!R.routes[state.room].includes(room))return;
@@ -123,7 +126,10 @@
  }
  function draw(){
   const s=sequence?.lines[sequence.index]?.[0]||'';
-  SnackArt($('#scene'),state,{time,x,awake:started&&state.phase!=='sleeping',reduced:reduced.matches,walking:Math.abs(target-x)>.5,facing:target>x+.5?'right':target<x-.5?'left':'front',
+  const reacting=state.phase==='crashreaction',crashLine=sequence?.lines===S.clatter,hearingCrash=reacting||crashLine;
+  const turned=hearingCrash&&(!reacting||transition>=.35||reduced.matches);
+  $('#snack-game').dataset.crashReaction=hearingCrash?(turned?'turned-to-kitchen':'startled'):'';
+  SnackArt($('#scene'),state,{time,x,awake:started&&state.phase!=='sleeping',reduced:reduced.matches,walking:Math.abs(target-x)>.5,facing:turned?'left':target>x+.5?'right':target<x-.5?'left':'front',expression:hearingCrash?'startled':'neutral',startleLift:reacting&&!turned&&!reduced.matches?Math.sin(transition/.35*Math.PI)*2:0,
    progress:state.phase==='waking'?Math.min(1,transition/1.1):state.phase==='gettingup'?Math.min(1,transition/1.8):state.phase==='run'?Math.min(1,transition/1.1):state.phase==='peeking'?Math.min(1,transition/.7):Math.min(1,replayTime/durations[replay]),
    running:state.phase==='run',peeking:state.phase==='peeking',speaker:s,talking:tw.isActive($('#line')),reaction:reaction>0,
    laughing:reaction>0,acorn:acorn>0,event:state.phase==='replay'?replay:undefined,end:state.phase==='end'});
@@ -242,6 +248,7 @@
    }
    if(started){musicTime+=dt;const circus=['replay','end'].includes(state.phase);if(musicTime>(circus?.19:.8)){musicTime=0;const notes=circus?[523,659,523,392,440,587,440,349]:[262,330,392,330];audio.tone(notes[musicNote++%notes.length],circus?.14:.55,0,circus?.012:.006);}}
    if(state.phase==='waking'){transition+=dt;if(transition>=1.1)finishWake();}
+   if(state.phase==='crashreaction'){transition+=dt;if(transition>=.95)finishCrashReaction();}
    if(state.phase==='gettingup'){transition+=dt;if(transition>=1.8||reduced.matches)finishGetUp();}
    if(state.phase==='run'){transition+=dt;if(transition>=1.1||reduced.matches){state.tippieGone=true;explore();announce('Tippie ran into the living room. You can follow her through the right-hand exit.');}}
    if(state.phase==='peeking'){transition+=dt;if(transition>=.7||reduced.matches){state.peeked=true;explore();announce('Tippie’s head peeks out. Click her face to inspect the gravy.');}}

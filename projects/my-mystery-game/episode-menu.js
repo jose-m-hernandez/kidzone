@@ -25,7 +25,7 @@
   confirm=document.createElement('dialog');confirm.className='episode-confirm';confirm.setAttribute('aria-labelledby','episode-return-title');
   confirm.innerHTML='<h2 id="episode-return-title">Return to episode selection?</h2><p>This mystery will start over when you play it again.</p><div><button data-stay>Keep playing</button><button data-return>Return to episodes</button></div>';
   confirm.addEventListener('cancel',e=>{e.preventDefault();confirm.close();resume();focusBefore?.focus();});document.body.append(confirm);
-  for(const parent of [document.querySelector('.toolbar'),document.querySelector('#detail'),document.querySelector('#inventory'),document.querySelector('.end-actions')]){
+  for(const parent of [document.querySelector('.toolbar'),document.querySelector('#inventory'),document.querySelector('.end-actions')]){
    const b=document.createElement('button');b.textContent='Choose Episode';b.dataset.episodeMenu='';parent.append(b);
   }
   document.querySelector('#episodecoming').textContent='Episode 2: The Case of the Midnight Snack';

@@ -28,7 +28,7 @@ As Desiree gets out of bed to investigate, a plate crashes off-screen in the kit
 
 Desiree: “Oh no… what are those fur-children up to now?”
 
-Show this line immediately after the plate clatters, and wait for the player to click before returning control for walking.
+After the crash, Desiree first flinches with wide eyes, then turns toward the open doorway leading to the kitchen. Show her line only after this brief reaction finishes. Keep her turned while she speaks; wait for the player to click before returning control for walking. Reduced motion uses the startled, turned pose without the flinch animation.
 
 The refrigerator beep gives the initial reason to investigate; the later plate clatter adds urgency without a timer. Visible sound captions keep both cues understandable with sound muted. Sound stays optional; reduced motion preserves the same story beats and their order.
 

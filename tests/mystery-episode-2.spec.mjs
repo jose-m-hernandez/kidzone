@@ -8,7 +8,7 @@ async function finishDialogue(page){
 async function phase(page,name){await expect(page.locator('#snack-game')).toHaveAttribute('data-phase',name);}
 async function inspect(page,id){
  await page.locator('[data-id="'+id+'"]').click();
- await expect(page.locator('#detail')).toBeVisible();
+ await expect(page.locator('#detail')).toBeVisible();await expect(page.locator('#detail').getByRole('button',{name:'Choose Episode',exact:true})).toHaveCount(0);
  await page.locator('#detail').press('Escape');await finishDialogue(page);
 }
 for(const narrow of [false,true]){
@@ -44,7 +44,9 @@ for(const narrow of [false,true]){
   await page.locator('#sound').click();await expect(page.locator('#sound')).toHaveAttribute('aria-pressed','false');
   await page.getByRole('button',{name:'Start over',exact:true}).click();await page.locator('#confirm-yes').click();await expect(page.locator('#sound')).toHaveAttribute('aria-pressed','true');
   await phase(page,'sleeping');await expect(page.locator('#speech')).toBeHidden();const opening=await page.locator('#scene').boundingBox();await page.mouse.click(opening.x+opening.width*.4,opening.y+opening.height*.15);await phase(page,'dialogue');await expect(page.locator('#speech')).toBeVisible();await expect(page.locator('#line')).toHaveText('What is that beeping?');await finishDialogue(page);await phase(page,'getup');
-  await page.locator('[data-id="bed"]').click();await phase(page,'dialogue');
+  await page.locator('[data-id="bed"]').click();
+  if(!narrow){await phase(page,'crashreaction');await expect(page.locator('#speech')).toBeHidden();await expect(page.locator('#snack-game')).toHaveAttribute('data-crash-reaction','turned-to-kitchen');await expect(page.locator('#speech')).toBeHidden();}
+  await phase(page,'dialogue');await expect(page.locator('#snack-game')).toHaveAttribute('data-crash-reaction','turned-to-kitchen');
   await expect(page.locator('#line')).toHaveAttribute('aria-label','Oh no… what are those fur-children up to now?');
   await page.waitForFunction(()=>window.plateStarts===1);
   await page.locator('#sound').click();expect(await page.evaluate(()=>window.plateSound.paused)).toBe(true);await page.locator('#sound').click();
@@ -98,7 +100,7 @@ for(const narrow of [false,true]){
   await expect(page.locator('#the-end')).toBeVisible();expect(errors).toEqual([]);expect(remote).toEqual([]);
   await page.getByRole('button',{name:'Choose Episode',exact:true}).click();await expect(page.getByRole('heading',{name:'Choose a Mystery'})).toBeVisible();
   // The other episode starts through the same menu and can return safely.
-  await page.getByRole('button',{name:/Episode 1/}).click();await expect(page.locator('#game')).toBeVisible();
+  await page.getByRole('button',{name:/Episode 1/}).click();await expect(page.locator('#game')).toBeVisible();await expect(page.locator('#detail [data-episode-menu]')).toHaveCount(0);
   await page.locator('.toolbar [data-episode-menu]').click();await page.locator('[data-stay]').click();await expect(page.locator('#game')).toBeVisible();
   await page.locator('.toolbar [data-episode-menu]').click();await page.locator('[data-return]').click();await expect(page.getByRole('heading',{name:'Choose a Mystery'})).toBeVisible();
  });
