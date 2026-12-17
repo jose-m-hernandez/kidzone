@@ -70,7 +70,40 @@ window.SnackArt = function(canvas, state, opts={}) {
     poly([[-10,49],[10,49],[10,67],[6,78],[0,82],[-7,77],[-11,67]],'#df8d9e');
     line(0,55,0,74,'#b9657c');oval(-5,57,3,6,'#f4b0bc');g.restore();
    }
-   if(opts.clue==='arlo'){collaredCat(171,53,true,4.4);}
+   if(opts.clue==='arlo'){
+    // A broad, fluffy chest and tapered muzzle keep Arlo distinct from little Max.
+    poly([[135,280],[137,224],[153,184],[179,156],[302,156],[332,186],[350,227],[350,280]],'#141c24');
+    oval(241,199,99,67,'#1b252e');
+    poly([[163,65],[168,12],[203,39],[263,37],[291,33],[327,46],[306,76]],'#141b23');
+    poly([[172,47],[173,23],[193,43]],'#6d555c');
+    poly([[283,42],[315,47],[297,62]],'#725960');line(288,44,308,49,'#a17e80');
+    oval(241,100,78,64,'#18212a');oval(234,78,63,41,'#26313b');
+    poly([[167,101],[150,113],[163,119],[145,132],[164,136],[155,149],[178,150],[185,164],[212,161],[239,174],[266,163],[295,166],[304,151],[325,147],[314,136],[332,128],[315,118],[322,107],[308,101]],'#18212a');
+    g.fillStyle='#222d36';g.beginPath();g.moveTo(181,102);g.bezierCurveTo(174,124,191,146,219,151);g.quadraticCurveTo(240,167,261,151);g.bezierCurveTo(292,147,309,125,299,104);g.quadraticCurveTo(240,123,181,102);g.fill();
+    for(const ex of [209,273]){
+     g.fillStyle='#111a22';g.beginPath();g.moveTo(ex-22,91);g.bezierCurveTo(ex-9,74,ex+12,76,ex+22,91);g.bezierCurveTo(ex+8,105,ex-9,104,ex-22,91);g.fill();
+     g.fillStyle='#babe83';g.beginPath();g.moveTo(ex-19,91);g.quadraticCurveTo(ex,76,ex+19,91);g.quadraticCurveTo(ex,107,ex-19,91);g.fill();g.save();g.clip();
+     oval(ex-7,92,6,10,'#8c9a63');oval(ex-8,92,2.5,9,'#101b22');oval(ex-10,86,2,2.5,'#f6f0d1');g.restore();
+     g.strokeStyle='#36434d';g.lineWidth=3;g.beginPath();g.moveTo(ex-21,90);g.quadraticCurveTo(ex-3,79,ex+20,90);g.stroke();
+    }
+    line(191,70,222,65,'#65717b');line(259,65,291,72,'#53616d');
+    oval(226,128,18,12,'#303c46');oval(255,128,18,12,'#303c46');
+    poly([[234,118],[247,118],[241,125]],'#b48b91');line(241,125,241,136,'#a2828a');line(241,136,233,140,'#8f767e');line(241,136,250,139,'#8f767e');
+    for(const side of [-1,1]){
+     for(let i=0;i<10;i++){const fx=241+side*(62+i%3*3),fy=108+i*4.5;line(fx,fy,fx+side*(13+Math.sin(i*2)*4),fy+8,i%2?'#35414b':'#28343f');}
+     for(let i=0;i<8;i++){const fx=241+side*(65+i%3*5),fy=191+i*10;line(fx,fy,fx+side*9,fy+15,i%2?'#2e3b46':'#26333e');}
+     line(241+side*27,126,241+side*84,119,'#8e999e');line(241+side*29,133,241+side*88,138,'#8e999e');line(241+side*26,139,241+side*76,152,'#65747e');
+    }
+    g.strokeStyle='#6095cd';g.lineWidth=10;g.beginPath();g.moveTo(176,176);g.quadraticCurveTo(242,196,308,176);g.stroke();
+    g.strokeStyle='#9bbfe1';g.lineWidth=2;g.beginPath();g.moveTo(181,175);g.quadraticCurveTo(242,192,302,175);g.stroke();
+    g.strokeStyle='#c7d4d4';g.lineWidth=2;g.beginPath();g.ellipse(247,185,5,6,0,0,Math.PI*2);g.stroke();
+    // The lid catches at its rim and hangs at an angle, with translucent plastic over the fur.
+    g.save();g.translate(247,190);g.rotate(.24);line(0,0,0,18,'#b0c6c8');
+    g.save();g.globalAlpha=.5;oval(0,47,64,29,'#c2e5e6');g.restore();
+    g.strokeStyle='#91c1c9';g.lineWidth=3;g.beginPath();g.ellipse(0,47,64,29,0,0,Math.PI*2);g.stroke();
+    g.strokeStyle='#d7efee';g.lineWidth=1.5;g.beginPath();g.ellipse(0,47,59,25,0,0,Math.PI*2);g.stroke();g.beginPath();g.ellipse(0,47,12,6,0,0,Math.PI*2);g.stroke();
+    g.strokeStyle='#e5f5f0';g.lineWidth=3;g.beginPath();g.ellipse(-3,44,48,18,0,Math.PI*1.12,Math.PI*1.52);g.stroke();g.restore();
+   }
    if(opts.clue==='max'){
     r(20,154,440,65,'#dfc39a');r(20,210,440,10,'#bda17e');r(450,155,10,85,'#a58969');
     g.save();g.translate(325,176);g.scale(2,2);paw(0,0);g.restore();
