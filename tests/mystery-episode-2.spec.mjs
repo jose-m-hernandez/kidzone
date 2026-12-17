@@ -110,13 +110,18 @@ for(const narrow of [false,true]){
   await inspect(page,'arlo');await expect(page.locator('#count')).toHaveText('4');
   // Reinspection cannot duplicate a clue or repeat the joke.
   await inspect(page,'arlo');await phase(page,'explore');await expect(page.locator('#count')).toHaveText('4');
-  await page.locator('#bag').focus();await page.locator('#bag').press('Enter');await page.locator('#play').click();
-  await expect(page.locator('#feedback')).toContainText('I don’t think that is right');
+  await page.locator('#bag').focus();await page.locator('#bag').press('Enter');await expect(page.locator('.slot-number')).toHaveText(['1','2','3','4']);await expect(page.locator('#play')).not.toHaveClass(/solved/);await page.locator('#play').click();
+  await expect(page.locator('#feedback')).toContainText('keep rearranging');
   await page.locator('#picture-hint').click();await expect(page.locator('#feedback')).toContainText('position 1');
+  // Dropping outside a numbered space cancels cleanly and keeps the board order.
+  const beforeDrop=await page.locator('.card').evaluateAll(es=>es.map(e=>e.dataset.card));
+  const trial=await page.locator('.card').first().boundingBox(),heading=await page.locator('#inventory-title').boundingBox();
+  await page.mouse.move(trial.x+trial.width/2,trial.y+trial.height/2);await page.mouse.down();await page.mouse.move(heading.x+heading.width/2,heading.y+heading.height/2,{steps:5});await page.mouse.up();
+  expect(await page.locator('.card').evaluateAll(es=>es.map(e=>e.dataset.card))).toEqual(beforeDrop);await expect(page.locator('.card.dragging')).toHaveCount(0);
   // Mouse drag and keyboard ordering both affect the actual card order.
-  const card=page.locator('[data-card="fork"]'),dest=page.locator('[data-card="max"]');
+  const card=page.locator('[data-card="fork"]'),dest=page.locator('.event-slot[data-slot="0"]');await card.hover();
   const a=await card.boundingBox(),b=await dest.boundingBox();
-  await page.mouse.move(a.x+a.width/2,a.y+a.height/2);await page.mouse.down();await page.mouse.move(b.x+b.width/2,b.y+b.height/2,{steps:8});await page.mouse.up();
+  await page.mouse.move(a.x+a.width/2,a.y+a.height/2);await page.mouse.down();await page.mouse.move(b.x+b.width/2,b.y+b.height/2,{steps:8});await expect(page.locator('.event-slot.drop-target')).toHaveCount(1);await page.mouse.up();
   await expect(page.locator('.card').first()).toHaveAttribute('data-card','fork');
   const ids=['fork','max','arlo','tippie'];
   for(let i=0;i<4;i++){
@@ -124,6 +129,8 @@ for(const narrow of [false,true]){
    await page.locator('[data-card="'+ids[i]+'"]').focus();await page.keyboard.press('Space');
    for(let j=from;j>i;j--)await page.keyboard.press('ArrowLeft');await page.keyboard.press('Space');
   }
+  await expect(page.locator('#play')).toHaveClass(/solved/);await expect(page.locator('#board-status')).toHaveText('The pictures are in order. Ready to play!');
+  await page.screenshot({path:'/private/tmp/snack-detective-board-'+(narrow?'phone':'desktop')+'.png',fullPage:true});
   await page.locator('#play').click();await phase(page,'replay');
   if(!narrow){await page.waitForTimeout(500);await page.evaluate(()=>window.dispatchEvent(new Event('blur')));const room=await page.locator('#room').textContent();await page.waitForTimeout(500);expect(await page.locator('#room').textContent()).toBe(room);await page.evaluate(()=>window.dispatchEvent(new Event('focus')));}
   await phase(page,'dialogue');await page.waitForFunction(()=>window.plateStarts===2);await finishDialogue(page);await phase(page,'end');

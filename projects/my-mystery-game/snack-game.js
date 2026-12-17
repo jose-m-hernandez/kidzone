@@ -201,19 +201,31 @@
   clearSpeech();$('#feedback').textContent='';renderCards();openDialog('#inventory');
  }
  function renderCards(focusId){
-  cancelDrag();$('#cards').replaceChildren();const ready=R.ready(state);
-  $('#inventory-title').textContent=ready?'Arrange event pictures':'Your clues';
-  $('#bag-instructions').textContent=ready?'Drag the pictures into the order things happened. Keyboard: Space to pick up, arrows to move, Space to drop.':'Find all four clues before arranging the pictures.';
-  $('#play').disabled=$('#picture-hint').disabled=!ready;
-  for(const [i,id] of state.cards.entries()){
-   const card=document.createElement('section');card.className='card';card.dataset.card=id;card.tabIndex=ready?0:-1;card.setAttribute('aria-label',S.clues[id].title+', position '+(i+1)+' of '+state.cards.length);
-   const pos=document.createElement('span');pos.textContent=ready?'POSITION '+(i+1):'FOUND PICTURE';
+  cancelDrag();$('#cards').replaceChildren();const ready=R.ready(state),solved=ready&&R.solved(state.cards);
+  $('#inventory-title').textContent=ready?'Arrange Event Pictures':'Your clues';
+  $('#bag-instructions').textContent=ready?'Drag each picture into a numbered space. Keyboard: Space to pick up, arrows to move, Space to drop.':'Find all four clues before arranging the pictures.';
+  $('#board-status').textContent=solved?'The pictures are in order. Ready to play!':ready?'Four clues. What happened first?':state.found.length+' of 4 clues collected.';
+  $('#play').disabled=$('#picture-hint').disabled=!ready;$('#play').classList.toggle('solved',solved);
+  for(let i=0;i<4;i++){
+   const slot=document.createElement('div');slot.className='event-slot';slot.dataset.slot=i;
+   const pos=document.createElement('span');pos.className='slot-number';pos.textContent=i+1;pos.setAttribute('aria-label','Event position '+(i+1));slot.append(pos);$('#cards').append(slot);
+   const id=state.cards[i];if(!id){const empty=document.createElement('p');empty.className='missing-clue';empty.textContent='Clue not found yet';slot.append(empty);continue;}
+   const card=document.createElement('section');card.className='card';card.dataset.card=id;card.tabIndex=ready?0:-1;card.setAttribute('aria-label',S.clues[id].title+', position '+(i+1)+' of 4');
    const cv=document.createElement('canvas');cv.width=240;cv.height=140;cv.setAttribute('role','img');cv.setAttribute('aria-label',S.clues[id].title);
-   const h=document.createElement('h3');h.textContent=S.clues[id].title;card.append(pos,cv,h);$('#cards').append(card);
+   const h=document.createElement('h3');h.textContent=S.clues[id].title;card.append(cv,h);slot.append(card);
    SnackArt(cv,{...state,fridgeOpen:true},{event:R.order.indexOf(id),progress:id==='fork'?.58:.85,reduced:true});
   }
-  if(!state.cards.length)$('#cards').textContent='No clues yet. Follow the beeping to the kitchen.';
   if(focusId)document.querySelector('[data-card="'+focusId+'"]')?.focus();
+ }
+ function slotAt(x,y){
+  return [...$('#cards').children].findIndex(slot=>{const r=slot.getBoundingClientRect();return x>=r.left&&x<=r.right&&y>=r.top-14&&y<=r.bottom;});
+ }
+ function previewDrag(to){
+  const order=[...state.cards];if(to>=0)R.move(order,order.indexOf(drag.id),to);
+  const slots=[...$('#cards').children];
+  for(const slot of slots){slot.classList.toggle('drop-target',Number(slot.dataset.slot)===to);const card=slot.querySelector('.card');if(!card||card===drag.el)continue;
+   const from=slot.getBoundingClientRect(),dest=slots[order.indexOf(card.dataset.card)].getBoundingClientRect();card.style.transform=`translate(${dest.x-from.x}px,${dest.y-from.y}px)`;
+  }
  }
  function reorder(id,to){
   const from=state.cards.indexOf(id);if(to<0||to>=state.cards.length||from===to)return;
@@ -221,7 +233,7 @@
   $('#feedback').textContent=S.clues[id].title+' moved to position '+(to+1)+'.';
  }
  function cancelDrag(){
-  if(!drag)return;const old=drag;drag=null;old.el.classList.remove('dragging');old.el.style.transform='';if(old.el.hasPointerCapture?.(old.pointer))old.el.releasePointerCapture(old.pointer);
+  if(!drag)return;const old=drag;drag=null;for(const card of document.querySelectorAll('#cards .card'))card.style.transform='';for(const slot of document.querySelectorAll('#cards .drop-target'))slot.classList.remove('drop-target');old.el.classList.remove('dragging');if(old.el.hasPointerCapture?.(old.pointer))old.el.releasePointerCapture(old.pointer);
  }
  function closeBag(){
   if(keyDrag){state.cards=keyDrag.order;keyDrag=null;}
@@ -229,8 +241,8 @@
  }
  function playReplay(){
   if(!R.ready(state))return;
-  if(!R.solved(state.cards)){$('#feedback').textContent='Desiree: hmm... I don’t think that is right.';return;}
-  $('#inventory').close();queue=[];keyDrag=null;audio.stop();clearSpeech();state.phase='replay';replay=replayTime=0;replayCue=false;render();announce('The cartoon plays automatically.');startLoop();
+  if(!R.solved(state.cards)){$('#feedback').textContent='Try another order. You can keep rearranging.';return;}
+  cancelDrag();$('#inventory').close();queue=[];keyDrag=null;audio.stop();clearSpeech();state.phase='replay';replay=replayTime=0;replayCue=false;render();announce('The cartoon plays automatically.');startLoop();
  }
  function hint(){
   if(state.phase!=='explore')return;
@@ -350,11 +362,11 @@
  $('#confirm-yes').onclick=()=>{const action=confirmAction;dismissConfirm();if(action==='episodes'){audio.stop();location.href='./index.html';}else restart();};
  $('#cards').addEventListener('pointerdown',e=>{
   const el=e.target.closest('.card');if(!el||!R.ready(state)||e.button!==0)return;
-  e.preventDefault();el.focus();drag={id:el.dataset.card,el,pointer:e.pointerId,x:e.clientX,y:e.clientY};el.setPointerCapture(e.pointerId);el.classList.add('dragging');
+  e.preventDefault();keyDrag=null;$('#cards .chosen')?.classList.remove('chosen');el.focus();drag={id:el.dataset.card,el,pointer:e.pointerId,x:e.clientX,y:e.clientY};el.setPointerCapture(e.pointerId);el.classList.add('dragging');
  });
- $('#cards').addEventListener('pointermove',e=>{if(drag&&drag.pointer===e.pointerId){e.preventDefault();drag.el.style.transform='translate('+(e.clientX-drag.x)+'px,'+(e.clientY-drag.y)+'px)';}});
+ $('#cards').addEventListener('pointermove',e=>{if(drag&&drag.pointer===e.pointerId){e.preventDefault();drag.el.style.transform='translate('+(e.clientX-drag.x)+'px,'+(e.clientY-drag.y)+'px) rotate(-3deg)';previewDrag(slotAt(e.clientX,e.clientY));}});
  $('#cards').addEventListener('pointerup',e=>{
-  if(!drag||drag.pointer!==e.pointerId)return;const id=drag.id,el=document.elementFromPoint(e.clientX,e.clientY)?.closest('.card'),to=el?state.cards.indexOf(el.dataset.card):-1;
+  if(!drag||drag.pointer!==e.pointerId)return;const id=drag.id,to=slotAt(e.clientX,e.clientY);
   cancelDrag();reorder(id,to);
  });
  for(const name of ['pointercancel','lostpointercapture'])$('#cards').addEventListener(name,cancelDrag);

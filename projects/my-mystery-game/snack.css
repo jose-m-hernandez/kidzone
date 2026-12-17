@@ -22,3 +22,21 @@ body:has(dialog[open]) #bag{animation-play-state:paused}
 #snack-game[data-room="kitchen"] .exit.left::before{content:attr(data-destination);position:absolute;left:100%;top:50%;font-size:14px;color:#fff2cc;text-shadow:1px 1px #172d33;white-space:nowrap;pointer-events:none;visibility:hidden}#snack-game[data-room="kitchen"] .exit.left:hover::before,#snack-game[data-room="kitchen"] .exit.left:focus-visible::before{visibility:visible}
 
 #snack-game[data-room="bedroom"] #targets .exit{display:grid;place-items:center}#snack-game[data-room="bedroom"] #targets .exit::after{color:#fff2cc;text-shadow:2px 2px #172d33;font-size:clamp(24px,3vw,34px)}
+
+/* A paper detective board with numbered spaces that stay put as pictures move. */
+#inventory{width:min(96vw,1120px);background:#fff7e3;border:4px solid #d6ae67;box-shadow:0 8px 0 #9b7b4b,0 14px 40px #13262d55}
+#inventory .dialog-heading h2{color:#355e69;font-size:clamp(24px,3vw,32px)}#inventory #close-bag{background:#e3f0e9;border-radius:50%}
+#bag-instructions{color:#566a6d;line-height:1.5;margin:8px 0}#board-status{font-size:16px;font-weight:bold;color:#477363;margin:12px 0 20px}
+#cards{gap:18px;padding:20px 12px 12px;border:2px dashed #dac49a;border-radius:18px;background-color:#fcf0d5;background-image:radial-gradient(#ddcca5 1px,transparent 1px);background-size:15px 15px}
+.event-slot{position:relative;min-width:0;padding:22px 5px 5px;border:2px dashed #c6bb9c;border-radius:13px;background:#fff9e9aa}
+.slot-number{position:absolute;top:-15px;left:12px;width:34px;height:34px;display:grid;place-items:center;border:2px solid #597e8b;border-radius:11px;background:#ffe08c;color:#304e5b;font-size:22px;font-weight:bold;box-shadow:2px 2px #c6b17e;transform:rotate(-5deg);z-index:1}
+#cards .card{padding:9px;background:#fffdf3;border:2px solid #a8c8c5;border-radius:9px;box-shadow:2px 4px #b6b39c55;transition:transform .16s ease;will-change:transform}
+#cards .card::before{content:'';position:absolute;top:-9px;left:36%;width:45px;height:15px;background:#eed49b99;transform:rotate(-6deg);pointer-events:none}
+#cards .event-slot:nth-child(2) .card{border-color:#b3cbe2}#cards .event-slot:nth-child(3) .card{border-color:#dcbfb0}#cards .event-slot:nth-child(4) .card{border-color:#d6c581}
+#cards .card h3{font-size:16px;line-height:1.35;margin:10px 0 3px}#cards .card canvas{border-radius:5px}#cards .card.dragging{transition:none;z-index:4;box-shadow:5px 10px 20px #263b4b55;cursor:grabbing}
+.event-slot.drop-target{background:#ffedaa;border-color:#bfa147}.missing-clue{min-height:125px;display:grid;place-items:center;text-align:center;color:#8d8b77;font-size:15px;margin:0;padding:12px}
+#picture-hint{background:#ffda64;border-color:#d7ae43}#play{background:#d4ebd9;border-color:#719b83;font-size:18px}#play.solved{animation:board-glow 2s ease-in-out infinite;border-color:#527e66}
+@keyframes board-glow{0%,100%{box-shadow:0 0 6px #e8c56088}50%{box-shadow:0 0 18px 4px #e8c560bb}}
+body.paused #play.solved{animation-play-state:paused}body.paused #cards .card{transition:none}
+@media(max-width:700px){#inventory{padding:14px}#cards{gap:18px 10px;padding:20px 6px 8px}.event-slot{padding:20px 0 0}#cards .card{padding:6px}#cards .card h3{font-size:13px}.slot-number{width:29px;height:29px;font-size:19px;left:6px}#bag-instructions{font-size:13px}#board-status{font-size:14px}#inventory .dialog-actions{justify-content:space-between}}
+@media(prefers-reduced-motion:reduce){#cards .card{transition:none}#play.solved{animation:none;box-shadow:0 0 10px #e8c560aa}}
