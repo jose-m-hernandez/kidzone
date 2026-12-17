@@ -1,6 +1,6 @@
 window.SnackStory = {
  title:'The Case of the Midnight Snack',
- intro:[['Desiree','Jose… did you leave the refrigerator open?'],['Jose','I was hoping that was part of my dream.'],['Desiree','I’m going to check.']],
+ intro:[['Desiree','What is that beeping?'],['Desiree','Jose… did you leave the refrigerator open?'],['Jose','I was hoping that was part of my dream.'],['Desiree','I’m going to check.']],
  discovery:[['Desiree','I went to bed with leftover turkey. Now I have three very full suspects.'],['Jose','Before we jump to conclusions… is the pie okay?'],['Desiree','Interesting first question, Jose.']],
  clatter:[['Desiree','Oh no… what are those fur-children up to now?']],
  ending:[['Desiree','Mystery solved. A midnight snack with a full supporting cast.'],['Jose','Looks like someone quit cold turkey.'],['Desiree','You’re all on thin ice. Especially the one who can close the refrigerator.']],

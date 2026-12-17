@@ -2,6 +2,7 @@
 window.SnackArt = function(canvas, state, opts={}) {
  const t=opts.time||0, still=opts.reduced, p=opts.progress||0;
  const common={x:opts.x??105,petTime:t,reducedMotion:still,speaker:opts.speaker||'',mouthOpen:opts.talking&&!still?1+Math.floor(t*8)%2:0,
+  sleepyDesiree:state.room==='bedroom'&&!state.hasLeftBed,asleepDesiree:!opts.awake,
   dadJokeReaction:!!opts.reaction,reactionTime:.6,arloGuilty:true,tongueOut:true,tippieEager:true,
   facing:opts.facing||'front',stride:opts.walking&&!still?Math.sin(t*12):0,
   fridgeUpper:opts.event!=null?true:state.fridgeOpen,fridgeLower:opts.event!=null?true:state.fridgeOpen,laughing:opts.laughing};

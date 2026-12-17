@@ -4,3 +4,7 @@
 #bag{display:flex;align-items:center;gap:6px}.snack-magnifier{flex-shrink:0}
 body:has(dialog[open]) #bag{animation-play-state:paused}
 #end-actions{display:flex;justify-content:center;align-items:center;gap:16px;padding:18px}#end-actions .menu-link{font-size:16px;min-height:44px}
+
+/* Sound captions sit below dialogue on both room layouts. */
+#caption{top:auto;bottom:5%;max-width:84%}
+@media(max-width:700px){#caption{top:auto;bottom:4%}}

@@ -6,7 +6,11 @@ Status: The author approved the bedroom opening, sound sequence, Desiree’s res
 
 The house is dark and quiet. Desiree and Jose are under their bluish-green comforter. A little refrigerator beep comes from the direction of the kitchen.
 
-Desiree opens her eyes and listens. Jose pulls the comforter up slightly and tries to look asleep.
+Desiree stays asleep until the player clicks her or the scene. No Click to begin button is shown. On that click she opens her eyes with a sleepy, half-lidded expression and a small, relaxed speaking mouth.
+
+Desiree: “What is that beeping?”
+
+The beep caption appears lower in the scene, clear of her dialogue. Jose pulls the comforter up slightly and tries to look asleep.
 
 Desiree: “Jose… did you leave the refrigerator open?”
 

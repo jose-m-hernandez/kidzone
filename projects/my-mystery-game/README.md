@@ -204,4 +204,4 @@ First playable limitations: artwork remains deliberately simple; the second epis
 
 Run `node --test projects/my-mystery-game/*.test.mjs`, `node scripts/check.mjs`, and `npx playwright test tests/mystery-episode-2.spec.mjs --global-timeout=280000`. Design decisions are saved under `episodes/episode-2/`.
 
-Episode 2 begins its opening immediately when selected, with no extra Click to begin step. Browsers that restrict audio unlock it on the first normal mouse or keyboard interaction; the visible opening dialogue does not wait for that gesture. Restart returns straight to this opening.
+Episode 2 opens with Desiree asleep and no Click to begin button. She stays asleep until the player clicks her or the scene, then sleepily asks, “What is that beeping?” Browsers that restrict audio unlock it on the first normal mouse or keyboard interaction; the scene stays asleep until the player chooses to wake Desiree. Restart returns to the same sleeping opening. Sound captions sit below the dialogue.

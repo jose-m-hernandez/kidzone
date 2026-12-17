@@ -146,6 +146,16 @@ window.TreeArt = function(canvas, room, options={}) {
  }
  function faceMotion(jose,side=false){
   const laughing=jose&&options.laughing,talking=options.speaker===(jose?'Jose':'Desiree');
+  // Episode 2's wake-up uses relaxed eyelids and a small, soft speaking mouth.
+  if(!jose&&options.sleepyDesiree){
+   const asleep=options.asleepDesiree,open=talking&&!asleep&&options.mouthOpen;
+   if(side){r(7,14,5,3,'#d8a37e');line(7,16,10,16,'#827252');r(7,22,6,5,'#d8a37e');r(8,24,4,open?2:1,'#995f51');}
+   else{
+    for(const eye of [7,18]){r(eye-1,15,6,4,'#d8a37e');if(!asleep)r(eye+1,17,2,1,'#5b9db8');line(eye,16,eye+3,17,'#9f7862');}
+    r(10,24,9,4,'#d8a37e');r(12,26,5,open?2:1,'#995f51');
+   }
+   return;
+  }
   if(!laughing&&!talking)return;
   const open=options.mouthOpen||0;
   if(side){r(7,22,6,5,'#d8a37e');if(laughing){r(7,14,4,2,'#d8a37e');line(7,15,10,14,'#634735')}r(7,23,5,open?3:1,'#854c46');if(open)r(8,23,3,1,'#f3dfc0');}

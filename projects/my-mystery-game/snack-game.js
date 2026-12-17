@@ -35,7 +35,7 @@
  function announce(text){$('#status').textContent=text;}
  function showSequence(lines,done,kind='dialogue'){
   clearSpeech();$('#observation').hidden=true;sequence={lines,index:0,done,kind};state.phase=kind==='joke'?'joke':'dialogue';target=x;pendingRoom=null;
-  render();say(...lines[0]);$('#speech').focus();startLoop();
+  render();say(...lines[0]);announce('Click the dialogue to reveal or continue.');$('#speech').focus();startLoop();
  }
  function advance(){
   if(!started||modal()||suspended)return;
@@ -56,6 +56,10 @@
  function queueJoke(id){if(!state.jokes.includes(id)&&!queue.includes(id))queue.push(id);}
  function begin(){
   if(started)return;started=true;audio.unlock();audio.cue('beep');caption('BEEP BEEP — from the kitchen',.6);
+  state.phase='sleeping';render();announce('Desiree is asleep in bed. Click her or the scene to wake her.');
+ }
+ function wake(){
+  if(state.phase!=='sleeping')return;
   showSequence(S.intro,()=>{state.phase='getup';render();announce('Click the bed or scene to get Desiree out of bed.');});
  }
  function caption(text,duration){$('#caption').textContent=text;captionTime=duration;}
@@ -90,6 +94,7 @@
   $('#bag').disabled=!['explore','end'].includes(state.phase);$('#hint').disabled=state.phase!=='explore';
   $('#bag').classList.toggle('ready',R.ready(state)&&state.phase==='explore');$('#the-end').hidden=state.phase!=='end';
   $('#tools').hidden=['replay','end'].includes(state.phase);$('#end-actions').hidden=state.phase!=='end';$('#episodes').hidden=state.phase==='end';
+  if(state.phase==='sleeping')hotspot('Wake Desiree','wake',[37,34,22,46]);
   if(state.phase==='getup')hotspot('Get out of bed','bed',[37,34,22,46]);
   if(state.phase==='explore'){
    if(state.room==='kitchen'){
@@ -114,7 +119,7 @@
  }
  function draw(){
   const s=sequence?.lines[sequence.index]?.[0]||'';
-  SnackArt($('#scene'),state,{time,x,awake:started,reduced:reduced.matches,walking:Math.abs(target-x)>.5,facing:target>x+.5?'right':target<x-.5?'left':'front',
+  SnackArt($('#scene'),state,{time,x,awake:started&&state.phase!=='sleeping',reduced:reduced.matches,walking:Math.abs(target-x)>.5,facing:target>x+.5?'right':target<x-.5?'left':'front',
    progress:state.phase==='gettingup'?Math.min(1,transition/1.8):state.phase==='run'?Math.min(1,transition/1.1):state.phase==='peeking'?Math.min(1,transition/.7):Math.min(1,replayTime/durations[replay]),
    running:state.phase==='run',peeking:state.phase==='peeking',speaker:s,talking:tw.isActive($('#line')),reaction:reaction>0,
    laughing:reaction>0,acorn:acorn>0,event:state.phase==='replay'?replay:undefined,end:state.phase==='end'});
@@ -125,6 +130,7 @@
   $('#observation').hidden=false;$('#observation').textContent=S.observations[id]||S.observations[state.room];$('#announcement').textContent=$('#observation').textContent;
  }
  function act(id){
+  if(id==='wake'){wake();return;}
   if(id==='bed'){getUp();return;}
   if(state.phase!=='explore')return;
   $('#observation').hidden=true;
@@ -269,6 +275,7 @@
  $('#stage').addEventListener('click',e=>{
   if(e.target.closest('button,#speech'))return;
   if(!started){begin();return;}
+  if(state.phase==='sleeping'){wake();return;}
   if(state.phase==='getup'){getUp();return;}
   if(sequence){advance();return;}
   if(state.phase!=='explore')return;
