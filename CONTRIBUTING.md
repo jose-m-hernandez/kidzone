@@ -139,9 +139,13 @@ After changing `project.json`, run:
 
 ```sh
 node ./scripts/update-project-index.mjs
+node ./scripts/update-social-meta.mjs
 ```
 
-This updates `projects/index.json`, which powers the Kidzone home page.
+The first command updates the home page shelf in `projects/index.json`.
+The second refreshes link previews from project titles, summaries and JPEG
+screenshots. Run it again after replacing a screenshot. It leaves handwritten
+previews alone.
 
 ## 7. Check Your Work
 
