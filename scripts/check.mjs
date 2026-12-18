@@ -3,6 +3,7 @@ import { access, readdir, readFile } from "node:fs/promises";
 import { dirname, extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { checkProjectIndex } from "./update-project-index.mjs";
+import { escapeAttribute } from "./update-social-meta.mjs";
 
 const repoRoot = dirname(dirname(fileURLToPath(import.meta.url)));
 const projectsRoot = join(repoRoot, "projects");
@@ -18,6 +19,7 @@ async function javascriptFiles(directory) {
   for (const entry of entries) {
     const entryPath = join(directory, entry.name);
 
+    if (directory === repoRoot && entry.name === ".codex") continue;
     if (entry.isDirectory() && !skippedDirectories.has(entry.name)) {
       files.push(...await javascriptFiles(entryPath));
     } else if (entry.isFile() && [".js", ".mjs"].includes(extname(entry.name))) {
@@ -83,10 +85,19 @@ export function assertDeclaredExternalUrls(slug, metadata, file, text) {
   // metadata tags pointing to this project's own Pages directory.
   if (extname(file) === ".html") {
     const page = `https://jose-m-hernandez.github.io/kidzone/projects/${slug}/`;
+    const entry = metadata.entry ?? "index.html";
+    const url = entry === "index.html" ? page : page + entry;
     text = text.replace(`<link rel="canonical" href="${page}">`, "")
-      .replace(`<meta property="og:url" content="${page}">`, "")
+      .replace(`<meta property="og:url" content="${url}">`, "")
       .replace(`<meta property="og:image" content="${page}preview.jpg">`, "")
       .replace(`<meta name="twitter:image" content="${page}preview.jpg">`, "");
+    if (metadata.screenshot) {
+      const image = new URL(metadata.screenshot, page).href;
+      if (image.startsWith(page)) {
+        text = text.replace(`<meta property="og:image" content="${image}">`, "")
+          .replace(`<meta name="twitter:image" content="${image}">`, "");
+      }
+    }
   }
   for (const url of externalUrls(text)) {
     if (!declaredUrls.has(url)) {
@@ -286,11 +297,30 @@ export function assertSensitiveApis(slug, metadata, file, text) {
   }
 }
 
+export function assertSocialMeta(file, html, title) {
+  const head = html.replace(/<!--[\s\S]*?-->/g, "").match(/<head\b[^>]*>([\s\S]*?)<\/head>/i)?.[1] ?? "";
+  const tags = new Map();
+  for (const [tag] of head.matchAll(/<meta\b[^>]*>/gi)) {
+    const key = tag.match(/\s(?:property|name)=["']([^"']+)["']/i)?.[1];
+    const content = tag.match(/\scontent=(["'])(.*?)\1/i)?.[2];
+    if (key) tags.set(key, content);
+  }
+  for (const key of ["og:title", "og:description", "og:image", "twitter:card"]) {
+    if (!tags.get(key)?.trim()) throw new Error(file + " needs " + key + ".");
+  }
+  if (title && tags.get("og:title") !== escapeAttribute(title)) {
+    throw new Error(file + " og:title must match project.json.");
+  }
+}
+
 async function checkProjectRiskDeclarations() {
   for (const directory of await projectDirectories()) {
     const slug = directory.name;
     const projectRoot = join(projectsRoot, slug);
     const metadata = JSON.parse(await readFile(join(projectRoot, "project.json"), "utf8"));
+
+    const entry = join(projectRoot, metadata.entry ?? "index.html");
+    assertSocialMeta(entry, await readFile(entry, "utf8"), metadata.title);
 
     for (const file of await codeFiles(projectRoot)) {
       const text = await readFile(file, "utf8");
@@ -328,6 +358,7 @@ export async function runChecks() {
   }
 
   await checkProjectIndex();
+  assertSocialMeta("index.html", await readFile(join(repoRoot, "index.html"), "utf8"));
   await checkProjectRiskDeclarations();
   await checkProjectScreenshots();
 }

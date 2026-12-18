@@ -60,7 +60,8 @@ a new playable update. The initial timestamps were seeded from the latest
 project-content commits, excluding those housekeeping files. They describe
 repository content updates, not original authorship or deployment times.
 Older metadata without `updatedAt` falls back to `date`; `order` then title break
-ties. Run `node scripts/update-project-index.mjs` after metadata updates.
+ties. Run `node scripts/update-project-index.mjs` and then
+`node scripts/update-social-meta.mjs` after metadata updates.
 
 Set `"shelf": false` to keep a
 project published and in `projects/index.json` but off the shelf (the

@@ -1,7 +1,11 @@
 import assert from "node:assert/strict";
+import { readFile, unlink, writeFile } from "node:fs/promises";
+import { randomUUID } from "node:crypto";
+import { fileURLToPath } from "node:url";
 import { test } from "node:test";
 
-import { assertDeclaredExternalUrls, assertSensitiveApis, externalUrls } from "../scripts/check.mjs";
+import { updatePage } from "../scripts/update-social-meta.mjs";
+import { assertSocialMeta, assertDeclaredExternalUrls, assertSensitiveApis, externalUrls } from "../scripts/check.mjs";
 import { projectRecord } from "../scripts/update-project-index.mjs";
 
 function metadata(overrides = {}) {
@@ -196,4 +200,27 @@ test("an updatedAt on a day the calendar does not have is refused like the date"
     projectRecord("sky-catcher", metadata({ updatedAt: "2028-02-29T00:00:00Z" })).updatedAt,
     "2028-02-29T00:00:00Z"
   );
+});
+
+test("project previews escape titles, stay stable and are required", async (t) => {
+  const base = fileURLToPath(new URL("../", import.meta.url));
+  const slug = "dads-dodge-dance";
+  const folder = new URL(`../projects/${slug}/`, import.meta.url);
+  const data = JSON.parse(await readFile(new URL("project.json", folder), "utf8"));
+  const record = projectRecord(slug, data);
+  const page = { ...record, alt: "Screenshot of Dad's Dodge Dance" };
+  const path = `social-${randomUUID()}-index.html`;
+  const file = new URL("../" + path, import.meta.url);
+  const original = await readFile(new URL(record.entry, folder), "utf8");
+  const bare = original.replace(/<!-- social-meta:begin -->[\s\S]*?<!-- social-meta:end -->/, "");
+  await writeFile(file, bare, { flag: "wx" });
+  t.after(() => unlink(file));
+  assert.throws(() => assertSocialMeta(file, bare), /index\.html needs og:title/);
+  await updatePage(base, path, page);
+  const first = await readFile(file, "utf8");
+  assert.match(first, /og:title" content="Dad&#39;s Dodge Dance"/);
+  assertSocialMeta(file, first, "Dad's Dodge Dance");
+  assert.throws(() => assertSocialMeta(file, first, "Other"), /index\.html og:title/);
+  await updatePage(base, path, page);
+  assert.equal(await readFile(file, "utf8"), first);
 });
