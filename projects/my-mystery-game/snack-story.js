@@ -4,6 +4,16 @@ window.SnackStory = {
  discovery:[['Desiree','I went to bed with leftover turkey. Now I have three very full suspects.'],['Jose','Before we jump to conclusions… is the pie okay?'],['Desiree','Interesting first question, Jose.']],
  clatter:[['Desiree','Oh no… what are those fur-children up to now?']],
  ending:[['Desiree','Mystery solved. One midnight snack, three furry accomplices… and one very suspicious boyfriend.'],['Jose','In my defense, I was going to quit cold turkey.'],['Desiree','Tomorrow, we’re putting a lock on the leftovers.']],
+ asides:{
+  buffet:'The buffet is closed, sir.',
+  cushion:'Tippie, that cushion is not an alibi.',
+  cushionLook:'Interesting. This cushion appears to have a turkey filling.',
+  familyPhoto:'Our one successful attempt at getting everyone to look innocent at the same time.',
+  maxPhoto:'There, Max. Your portrait is straight. Your alibi still isn’t.',
+  maxPhotoStraight:'Enjoy this rare moment of Max behaving upright.',
+  arloPhoto:'Arlo insisted on being photographed from his responsible side.',
+  tippiePhoto:'That smile says “good girl.” The gravy says “check the refrigerator.”'
+ },
  jokes:{
  fridge:[['Jose','Hey, Desiree!'],['Desiree','Does this help solve the mystery?'],['Jose','Why was the refrigerator so popular?'],['Desiree','Why, Jose?'],['Jose','It was cool with everyone.']],
  arlo:[['Jose','Hey, Desiree!'],['Desiree','Yes, Jose?'],['Jose','What do you call a turkey detective?'],['Desiree','I’m almost afraid to ask.'],['Jose','An investi-gobbler!']],
@@ -26,6 +36,11 @@ window.SnackStory = {
  tippie:'Tippie’s wagging tail is giving away her hiding place under the couch.',
  fridge:'The refrigerator light is on while its door is open. Closing it stops those two little reminder beeps.',
  dish:'The sturdy serving dish survived its landing. The turkey did not survive the cleanup crew.',
+ 'family-photo':'Desiree, Jose, and three pets in a rare moment of perfect behavior.',
+ 'max-photo':'Max’s little portrait is crooked. Even his picture refuses to follow the rules.',
+ 'arlo-photo':'Arlo looks very dignified. The artist wisely left out the plastic lid.',
+ 'tippie-photo':'Tippie’s portrait captures her sweet face and her excellent knowledge of snack locations.',
+ cushion:'A loose blue-green cushion beside a suspicious little turkey crumb.',
  couch:'A soft blue-green couch, raised just enough for one conspicuously hidden dog.',
  window:'The squirrel offers an acorn as if this were a potluck. Nobody sent him an invitation.',
  desiree:'A sleepy detective with a loving heart and an increasingly well-fed list of suspects.'

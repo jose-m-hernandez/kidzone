@@ -2,7 +2,7 @@
 (function(root) {
   const order = ['fork', 'max', 'arlo', 'tippie'];
   const routes = {bedroom:['bathroom','kitchen'], bathroom:['bedroom','kitchen'], kitchen:['bedroom','bathroom','living'], living:['kitchen']};
-  function fresh() { return {room:'bedroom', phase:'sleeping', found:[], cards:[], jokes:[], fridgeOpen:true, tippieGone:false, peeked:false, hasLeftBed:false}; }
+  function fresh() { return {room:'bedroom', phase:'sleeping', found:[], cards:[], jokes:[], fridgeOpen:true, tippieGone:false, peeked:false, hasLeftBed:false, buffetSeen:false, crumbHidden:false, photoStraight:false}; }
   function collect(s, id) {
     if(s.phase !== 'explore' || !order.includes(id) || s.found.includes(id)) return false;
     if(id === 'tippie' ? s.room !== 'living' || !s.tippieGone || !s.peeked : s.room !== 'kitchen') return false;

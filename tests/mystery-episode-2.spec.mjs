@@ -88,7 +88,7 @@ for(const narrow of [false,true]){
   await expect(page.getByRole('button',{name:'Walk to bathroom',exact:true})).toBeVisible();await page.getByRole('button',{name:'Walk to kitchen',exact:true}).dblclick();await expect(page.locator('#snack-game')).toHaveAttribute('data-room','kitchen');await phase(page,'explore');await expect(page.locator('#snack-game')).toHaveAttribute('data-music','calm');
   expect(await page.evaluate(()=>window.departureWhines)).toBe(1);await page.waitForFunction(()=>window.departureWhine.paused);
   await page.getByRole('button',{name:'Close the refrigerator',exact:true}).click();
-  await phase(page,'joke');await finishDialogue(page);
+  await phase(page,'dialogue');await expect(page.locator('#line')).toHaveAttribute('aria-label','The buffet is closed, sir.');await finishDialogue(page);await expect(page.locator('#snack-game')).toHaveAttribute('data-buffet-seen','true');
   await expect(page.locator('[data-id="max"]')).toHaveCSS('cursor',/inspect-cursor\.png/);await expect(page.getByRole('button',{name:'Walk to living',exact:true})).toHaveCSS('cursor','e-resize');
   await page.locator('[data-id="max"]').focus();await page.locator('[data-id="max"]').press('Shift+F10');
   await expect(page.locator('#observation')).toContainText('green collar');await page.locator('#observation').click();
@@ -98,6 +98,10 @@ for(const narrow of [false,true]){
   await expect(page.locator('#inventory').getByRole('button',{name:'Choose Episode',exact:true})).toHaveCount(0);await page.locator('#close-bag').click();
   await page.locator('#episodes').click();await page.locator('#cancel').click();await expect(page.locator('#count')).toHaveText('2');
   await page.getByRole('button',{name:'Walk to living',exact:true}).click();await expect(page.locator('#snack-game')).toHaveAttribute('data-room','living');
+  await phase(page,'dialogue');await expect(page.locator('#line')).toHaveAttribute('aria-label','Tippie, that cushion is not an alibi.');await finishDialogue(page);await expect(page.locator('#snack-game')).toHaveAttribute('data-crumb-hidden','true');
+  for(const id of ['family-photo','arlo-photo','tippie-photo']){await page.locator('[data-id="'+id+'"]').click();await phase(page,'dialogue');await finishDialogue(page);}
+  await page.locator('[data-id="max-photo"]').click();await phase(page,'dialogue');await expect(page.locator('#snack-game')).toHaveAttribute('data-photo-straight','true');await finishDialogue(page);
+  const floor=await page.locator('#scene').boundingBox();await page.mouse.click(floor.x+floor.width*.85,floor.y+floor.height*.94);await expect(page.locator('#snack-game')).toHaveAttribute('data-photo-straight','false');await expect(page.locator('#count')).toHaveText('2');
   await page.screenshot({path:'/private/tmp/snack-'+(narrow?'phone':'desktop')+'-couch.png',fullPage:true});
   await page.locator('[data-id="tippie"]').click();if(!narrow){await phase(page,'peeking');await expect(page.locator('#detail')).not.toBeVisible();await expect(page.locator('#count')).toHaveText('2');await expect(page.locator('#bag')).toBeDisabled();}await phase(page,'explore');
   await page.screenshot({path:'/private/tmp/snack-'+(narrow?'phone':'desktop')+'-peek.png',fullPage:true});
