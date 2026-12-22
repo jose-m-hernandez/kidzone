@@ -83,6 +83,68 @@ test('paired wall and roof edits undo from either piece without losing solo work
   }
 });
 
+// Over either house-file limit, the house code, house file and ZIP all fail,
+// so undo and redo must not be a way past them.
+const stroke = points => ({tool: 'icing', color: '#fff3d5', points: Array(points).fill([120, 130])});
+const filled = count => Array.from({length: count}, () => structuredClone(star));
+
+test('undo refuses to bring back a 501st decoration and keeps its history', () => {
+  const house = createDesign();
+  house.front = filled(500);
+  const edits = createHistory(house);
+  edits.remove('front', 0);
+  edits.add('back', star);
+  const before = structuredClone(house);
+  assert.equal(edits.undo('front'), false);
+  assert.deepEqual(house, before);
+  assert.equal(edits.canUndo('front'), true);
+  assert.equal(edits.canRedo('front'), false);
+  // With room again, the same undo still brings the decoration back.
+  edits.undo('back');
+  edits.undo('front');
+  assert.equal(house.front.length, 500);
+});
+
+test('redo refuses a mirrored pair that would pass 500 decorations', () => {
+  const house = createDesign();
+  house.front = filled(498);
+  const edits = createHistory(house);
+  edits.add('left', star, true);
+  edits.undo('left');
+  edits.add('back', star);
+  const before = structuredClone(house);
+  assert.equal(edits.redo('left'), false);
+  assert.equal(edits.refusedBy(), 'decorations');
+  assert.deepEqual(house, before);
+  assert.equal(edits.canRedo('left'), true);
+  assert.equal(edits.canRedo('right'), true);
+  assert.equal(edits.canUndo('left'), false);
+});
+
+test('undo refuses to bring back icing past 30000 points', () => {
+  const house = createDesign();
+  house.front = [stroke(20000)];
+  const edits = createHistory(house);
+  edits.remove('front', 0);
+  edits.add('back', stroke(20000));
+  const before = structuredClone(house);
+  assert.equal(edits.undo('front'), false);
+  assert.equal(edits.refusedBy(), 'icing');
+  assert.deepEqual(house, before);
+  assert.equal(edits.canUndo('front'), true);
+  assert.equal(edits.canRedo('front'), false);
+});
+
+test('undo still shrinks a house that is already over both limits', () => {
+  const house = createDesign();
+  house.back = [...filled(600), stroke(31000)];
+  const edits = createHistory(house);
+  edits.add('front', star);
+  edits.undo('front');
+  assert.deepEqual(house.front, []);
+  assert.equal(edits.canRedo('front'), true);
+});
+
 test('removing one decoration preserves layers and the mirrored partner through undo and redo', () => {
   const house = createDesign();
   const edits = createHistory(house);

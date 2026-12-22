@@ -1,6 +1,6 @@
 import {archive} from './archive.js';
 import {starter} from './starters.js';
-import {encodeHouse, maxDecorations, readHouse} from './house-file.js';
+import {encodeHouse, maxDecorations, maxSamples, readHouse, sampleCount} from './house-file.js';
 import {download, fileName, postcard} from './keepsakes.js';
 import {adaptPage, askClaude, canAsk, postcardDisplay} from './host.js';
 import {houseFromReply, housePrompt, progressMessage, waitingLines} from './ideas.js';
@@ -61,9 +61,12 @@ let room = {...defaultRoom};
 let layout = panelLayout(selected, kit);
 let linked = {walls: false, roof: false};
 const pairType = () => selected.role === 'roof' ? 'roof' : 'walls';
+// The pieces a house really has: turret drawings only count with a turret to show them.
+const builtPanels = (id, style) =>
+  kitPanels(id).filter(panel => !panel.turret || turrets(style)[panel.turret].length);
 function chooseModel(id = models[0].id) {
   kit = id;
-  activePanels = kitPanels(id).filter(panel => !panel.turret || turrets(houseStyle)[panel.turret].length);
+  activePanels = builtPanels(id, houseStyle);
   // The last house's piece may not exist on this one.
   selected = activePanels[0];
   layout = panelLayout(selected, kit);
@@ -75,23 +78,32 @@ $('paired').onchange = () => {
   linked[pairType()] = $('paired').checked;
   render();
 };
-// Set when a placement is refused for the house-file limit; the status line
-// shows the full message until the next edit clears it.
+// The message for the house-file limit that just refused something, or false.
+// The status line shows it until the next edit clears it.
 let houseFull = false;
+const decorationsFull = `A house can hold up to ${maxDecorations} decorations. Take some off to add more.`;
+const icingFull = 'This house has all the icing it can hold. Take some off to draw more.';
+// The stroke the icing limit cut short, so placing it does not clear the message.
+let cappedStroke = null;
 const decorationTotal = () => Object.values(design).reduce((n, list) => n + list.length, 0);
+const sampleTotal = () => sampleCount(Object.values(design));
+// A mirrored placement lands on two pieces, so it costs twice the room.
+const copies = () => linked[pairType()] && partner(selected.id, activePanels) ? 2 : 1;
 function place(item) {
-  // A mirrored placement adds one decoration to each of two pieces, so it needs two places.
   const rotation = stampAngle(item.tool);
   if (rotation) item.rotation = rotation;
   if (isCandyCane(item.tool)) item.tool = caneTool();
-  const mirrored = linked[pairType()] && partner(selected.id, activePanels);
-  if (decorationTotal() + (mirrored ? 2 : 1) > maxDecorations) {
-    houseFull = true;
+  if (decorationTotal() + copies() > maxDecorations) {
+    houseFull = decorationsFull;
+    return;
+  }
+  if (sampleTotal() + item.points.length * copies() > maxSamples) {
+    houseFull = icingFull;
     return;
   }
   if (edits.add(selected.id, item, linked[pairType()])) {
     sounds.play(item.tool === 'icing' ? 'icing' : 'pop');
-    houseFull = false;
+    houseFull = item === cappedStroke && icingFull;
     if (firstAction) {
       firstAction=false;
       if ($('first-action')) $('first-action').hidden=true;
@@ -354,11 +366,11 @@ function render(){
  const noun = count === 1 ? 'decoration' : 'decorations';
  $('first-action').hidden = !firstAction || p.id !== 'front';
  $('active-tool').textContent = toolLabel + ' ↓';
- const atLimit = houseFull || total >= maxDecorations;
+ const atLimit = houseFull || (total >= maxDecorations && decorationsFull) ||
+   (sampleTotal() >= maxSamples && icingFull);
  $('status').classList.toggle('quiet-status', !atLimit);
- $('status').textContent = atLimit
-   ? `A house can hold up to ${maxDecorations} decorations. Take some off to add more.`
-   : `${p.name} · ${count} ${noun} here · ${total} on your house · ${toolLabel}`;
+ $('status').textContent = atLimit ||
+   `${p.name} · ${count} ${noun} here · ${total} on your house · ${toolLabel}`;
  if(view)view.update(stroke?{...design,[p.id]:[...design[p.id],stroke]}:design);
 }
 let pending=0;
@@ -401,7 +413,13 @@ $('mirror').onclick = () => {
   // The copy replaces the other roof's list. Refuse only when it would grow the house past the limit.
   const after = decorationTotal() - current.length + proposal.length;
   if (after > maxDecorations && after > decorationTotal()) {
-    houseFull = true;
+    houseFull = decorationsFull;
+    render();
+    return;
+  }
+  const samplesAfter = sampleTotal() - sampleCount([current]) + sampleCount([proposal]);
+  if (samplesAfter > maxSamples && samplesAfter > sampleTotal()) {
+    houseFull = icingFull;
     render();
     return;
   }
@@ -466,7 +484,10 @@ $('flip-cane').onclick = () => {
 function editPiece(action) {
   release();
   houseFull = false;
-  action(selected.id);
+  // Only undo and redo answer false, when a limit refuses them.
+  if (action(selected.id) === false) {
+    houseFull = edits.refusedBy() === 'icing' ? icingFull : decorationsFull;
+  }
   render();
 }
 $('undo').onclick = () => { sounds.play('undo'); editPiece(edits.undo); };
@@ -531,12 +552,18 @@ function drawAt(pt){
   finishStroke();
   return;
  }
- if(!stroke)stroke={tool:'icing',color,size:decorationSize,layer:edits.nextLayer(),points:[pt]};
- else{
-  const prev=stroke.points.at(-1);
-  if(Math.hypot(pt[0]-prev[0],layout.project(pt[1])-layout.project(prev[1]))<2)return;
-  stroke.points.push(pt);
+ const prev=stroke?.points.at(-1);
+ if(prev&&Math.hypot(pt[0]-prev[0],layout.project(pt[1])-layout.project(prev[1]))<2)return;
+ // Stop taking points when the house file has no room for more. What is already
+ // drawn stays, and placing it must still fit, mirrored copy included.
+ if(sampleTotal()+((stroke?.points.length??0)+1)*copies()>maxSamples){
+  cappedStroke=stroke;
+  houseFull=icingFull;
+  scheduleRender();
+  return;
  }
+ if(!stroke)stroke={tool:'icing',color,size:decorationSize,layer:edits.nextLayer(),points:[pt]};
+ else stroke.points.push(pt);
  cursor=pt;
  scheduleRender();
 }
@@ -950,7 +977,9 @@ $('browse-saves').onclick = () => {
 // Show the most decorated piece so a roof-only design never looks empty.
 function offerHouse({design: candidate, kit: shape, room: chosenRoom, environment, name, style}, title) {
   const dialog = $('open-dialog');
-  const panels = kitPanels(shape);
+  // A hand-made code can draw on turrets the house lacks; picking or previewing
+  // one would leave the editor with no piece selected.
+  const panels = builtPanels(shape, style);
   const featured = panels.reduce((best, p) =>
     candidate[p.id].length > candidate[best.id].length ? p : best);
   const count = panels.reduce((sum, p) => sum + candidate[p.id].length, 0);
