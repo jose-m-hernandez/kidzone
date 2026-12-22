@@ -297,7 +297,10 @@ export function assertSensitiveApis(slug, metadata, file, text) {
   }
 }
 
-export function assertSocialMeta(file, html, title) {
+// summary is project.json's one-line description. When given, the og and
+// twitter descriptions must repeat it, so a page cannot drift from its source.
+// The plain name="description" tag is not checked: it is worded on purpose.
+export function assertSocialMeta(file, html, title, summary) {
   const head = html.replace(/<!--[\s\S]*?-->/g, "").match(/<head\b[^>]*>([\s\S]*?)<\/head>/i)?.[1] ?? "";
   const tags = new Map();
   for (const [tag] of head.matchAll(/<meta\b[^>]*>/gi)) {
@@ -311,6 +314,13 @@ export function assertSocialMeta(file, html, title) {
   if (title && tags.get("og:title") !== escapeAttribute(title)) {
     throw new Error(file + " og:title must match project.json.");
   }
+  if (summary) {
+    for (const key of ["og:description", "twitter:description"]) {
+      if (tags.get(key) !== escapeAttribute(summary)) {
+        throw new Error(file + " " + key + " must match project.json summary.");
+      }
+    }
+  }
 }
 
 async function checkProjectRiskDeclarations() {
@@ -320,7 +330,7 @@ async function checkProjectRiskDeclarations() {
     const metadata = JSON.parse(await readFile(join(projectRoot, "project.json"), "utf8"));
 
     const entry = join(projectRoot, metadata.entry ?? "index.html");
-    assertSocialMeta(entry, await readFile(entry, "utf8"), metadata.title);
+    assertSocialMeta(entry, await readFile(entry, "utf8"), metadata.title, metadata.summary);
 
     for (const file of await codeFiles(projectRoot)) {
       const text = await readFile(file, "utf8");
