@@ -714,6 +714,7 @@ export function createView(host,report,onPanel){
  }
  function update(design){
   for(const old of [...decorations.children, ...bladeCandy]){old.removeFromParent();old.traverse(child=>{if(child.geometry!==dome){child.geometry?.dispose();child.material?.dispose();}});}
+  bladeCandy = []; // Disposed just above, so the next redraw must not visit them again.
   const revealRank=new Map(decorationRevealOrder(design,activePanels).map((entry,index)=>[entry.item,index]));
   for(const p of activePanels){
    const s = specs[p.id];
