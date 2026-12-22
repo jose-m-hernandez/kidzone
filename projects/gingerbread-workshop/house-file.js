@@ -13,6 +13,11 @@ const maxBytes = 1024 * 1024;
 // checkHouse below enforces it on both download and open, so changing it changes
 // what a house file may contain: review both sides together.
 export const maxDecorations = 500;
+// The same promise for drawing points (a stamp is one, icing is many): the
+// editor and undo/redo stop here so a long scribble can still be downloaded.
+export const maxSamples = 30000;
+export const sampleCount = lists => lists.reduce((total, list) =>
+  list.reduce((n, item) => n + item.points.length, total), 0);
 const header = ['format', 'version', 'kit', 'design', 'room', 'environment', 'style'];
 const fields = ['tool', 'points', 'color', 'size', 'layer', 'rotation'];
 
@@ -40,7 +45,7 @@ function checkHouse(design, kit) {
       checkKeys(item, fields);
       if (!Array.isArray(item.points)) throw new Error('Missing decoration points.');
       samples += item.points.length;
-      if (samples > 30000 || (item.tool !== 'icing' && item.points.length !== 1)) {
+      if (samples > maxSamples || (item.tool !== 'icing' && item.points.length !== 1)) {
         throw new Error('Unsupported drawing size.');
       }
       if (item.layer > 10000000) throw new Error('Unsupported layer.');
