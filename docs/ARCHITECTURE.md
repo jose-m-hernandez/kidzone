@@ -61,7 +61,7 @@ touch the DOM, as Color Mixer Lab (`logic.js`), Splat Lab (`rules.js`,
 - **Saved data stays in the browser.** See
   [Cheese World's localStorage decision](./decisions/2026-11-21-cheeseworld-saves-level-shapes-in-localstorage.md).
 - **Gingerbread Workshop also runs as a Claude artifact** from the same files.
-  `host.js` is the only file that knows about Claude; see the
+  `host.js` is the only file that reads the Claude host API (`window.claude`); see the
   [workshop README](../projects/gingerbread-workshop/README.md).
 
 ## What the safety gate can't see
