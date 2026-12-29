@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 184" width="880" height="184" role="img" aria-labelledby="ttl">
+<title id="ttl">Five steps: an idea; a parent guides, and riskier ideas wait for approval; an agent builds a draft, one small pull request at a time; checks run for house rules and logic tests; the game is playable, with no accounts and no chat; then they play it and change it together.</title>
+<style>
+  text { font-family: Inter, system-ui, -apple-system, sans-serif; }
+  .t { fill: #222222; }
+  .s { fill: #6d6d6d; }
+  .bg { fill: oklch(0.992 0 0); }
+  .card { fill: oklch(1 0 0); stroke: oklch(0.922 0 0); }
+  .tint { fill: oklch(0.96 0.03 115); }
+  .rule { stroke: oklch(0.52 0.08 115); stroke-width: 3; fill: none; }
+  .edge { stroke: oklch(0.556 0 0); stroke-width: 1.5; fill: none; }
+  .head { fill: oklch(0.556 0 0); }
+  .dash { stroke-dasharray: 5 4; }
+  .lbl { font-size: 14px; font-weight: 500; }
+  .body { font-size: 14px; }
+  .small { font-size: 12px; }
+  .c { text-anchor: middle; }
+</style>
+<defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path class="head" d="M0 0L8 4L0 8z"/></marker></defs>
+<rect x="0" y="0" width="880" height="184" rx="10" class="bg"/>
+
+<rect x="16" y="16" width="148" height="96" rx="8" class="card"/>
+<text x="90" y="53" class="t lbl c">Idea</text>
+<text x="90" y="84" class="s small c">"a maze with a cat"</text>
+<text x="90" y="100" class="s small c">an invented example</text>
+
+<rect x="191" y="16" width="148" height="96" rx="8" class="tint"/>
+<path d="M199 17.5H331" class="rule"/>
+<text x="265" y="53" class="t lbl c">A parent guides</text>
+<text x="265" y="84" class="s small c">riskier ideas wait</text>
+<text x="265" y="100" class="s small c">for approval</text>
+
+<rect x="366" y="16" width="148" height="96" rx="8" class="card"/>
+<text x="440" y="44" class="t lbl c">An agent builds</text>
+<text x="440" y="62" class="t lbl c">a draft</text>
+<text x="440" y="84" class="s small c">one small pull</text>
+<text x="440" y="100" class="s small c">request at a time</text>
+
+<rect x="541" y="16" width="148" height="96" rx="8" class="card"/>
+<text x="615" y="53" class="t lbl c">Checks</text>
+<text x="615" y="84" class="s small c">house rules, and</text>
+<text x="615" y="100" class="s small c">logic tests</text>
+
+<rect x="716" y="16" width="148" height="96" rx="8" class="card"/>
+<text x="790" y="53" class="t lbl c">Playable</text>
+<text x="790" y="84" class="s small c">no accounts</text>
+<text x="790" y="100" class="s small c">and no chat</text>
+
+<path d="M166 64H187" class="edge" marker-end="url(#a)"/>
+<path d="M341 64H362" class="edge" marker-end="url(#a)"/>
+<path d="M516 64H537" class="edge" marker-end="url(#a)"/>
+<path d="M691 64H712" class="edge" marker-end="url(#a)"/>
+
+<path d="M790 112V148H440V116" class="edge dash" marker-end="url(#a)"/>
+<text x="615" y="168" class="t body c">then they play it and change it together</text>
+</svg>
