@@ -3,8 +3,8 @@ window.SnackArt = function(canvas, state, opts={}) {
  const t=opts.time||0, still=opts.reduced, p=opts.progress||0;
  const chewing=opts.event===0&&p>=.14&&p<.3||opts.event===2&&p>=.38&&p<.53,foodComa=opts.event===0&&p>=.44&&p<.65;
  const actorSpeaker=foodComa||chewing&&opts.event===0?'Jose':chewing?'Arlo':opts.speaker||'';
- const common={decorationAngle:opts.photoAngle??.18,fridgeStride:opts.fridgeGag&&!still?Math.sin(t*14):0,x:opts.x??105,petTime:opts.event===1&&p>=.68?0:t,reducedMotion:still,speaker:actorSpeaker,mouthOpen:(foodComa||chewing||opts.talking)&&!still?Math.floor(t*8)%3:0,
-  joseWalking:opts.event===0&&p>=.72,arloStride:opts.event===2&&!still&&(p<.28||p>=.68)?Math.sin(t*12):0,maxStartled:opts.event===1&&p>=.68,arloSurprised:opts.event===1&&p>=.68&&p<.88,tippieAlarm:opts.event===3&&p>=.65,
+ const common={grooming:opts.extraGag==='groom'&&(opts.gagProgress||0)>.48,groomTime:t,decorationAngle:opts.photoAngle??.18,fridgeStride:opts.fridgeGag&&!still?Math.sin(t*14):0,x:opts.x??105,petTime:opts.event===1&&p>=.68?0:t,reducedMotion:still,speaker:actorSpeaker,mouthOpen:(foodComa||chewing||opts.talking)&&!still?Math.floor(t*8)%3:0,
+  joseWalking:opts.event===0&&p>=.72,arloStride:!still&&(opts.event===2&&(p<.28||p>=.68)||opts.extraGag==='guard'&&(opts.gagProgress||0)<.95)?Math.sin(t*12):0,maxStartled:opts.event===1&&p>=.68,arloSurprised:opts.event===1&&p>=.68&&p<.88,tippieAlarm:opts.event===3&&p>=.65,
   sleepyDesiree:state.room==='bedroom'&&!state.hasLeftBed,asleepDesiree:!opts.awake||state.phase==='waking'&&p<.45,
   expression:opts.expression||'neutral',startleLift:opts.startleLift||0,
   dadJokeReaction:!!opts.reaction,reactionTime:.6,arloGuilty:opts.event!=null?false:!opts.discoveryPets,tongueOut:!opts.tippieReaction,tippieEager:!opts.tippieReaction,
@@ -13,7 +13,8 @@ window.SnackArt = function(canvas, state, opts={}) {
   fridgeUpper:opts.event!=null?true:state.fridgeOpen,fridgeLower:opts.event!=null?true:state.fridgeOpen,laughing:opts.laughing};
  if(opts.end){
   const entrance=still?1:Math.min(1,(opts.endTime||0)/1.1);
-  TreeArt(canvas,'curtain',{...common,entrance,waving:true,wavePhase:still?0:Math.sin((opts.endTime||0)*5),afterScene({g,r,line}){
+  const search=still?1:Math.max(0,Math.min(1,((opts.endTime||0)-2.6)/4.2)),lift=still?1:Math.min(1,search/.2,(1-search)/.2),peek=Math.max(0,lift);
+  TreeArt(canvas,'curtain',{...common,curtainMaxSearch:peek,entrance,waving:true,wavePhase:still?0:Math.sin((opts.endTime||0)*5),afterScene({g,r,line}){
    const e=Math.max(0,Math.min(1,(entrance-.4)*2)),ax=500-217*(1-(1-e)**3);
    r(ax+5,233,23,3,'#6095cd');g.save();g.translate(ax+20,242);g.rotate(.22);line(0,-8,0,-3,'#aecbd0');g.globalAlpha=.7;g.fillStyle='#c2e5e6';g.beginPath();g.ellipse(0,3,20,8,0,0,Math.PI*2);g.fill();g.globalAlpha=1;g.strokeStyle='#91bdc9';g.lineWidth=2;g.stroke();g.restore();
   }});return;
@@ -35,7 +36,7 @@ window.SnackArt = function(canvas, state, opts={}) {
   }});return;
  }
  if(!opts.clue&&opts.event==null&&state.room==='bedroom'){
-  TreeArt(canvas, state.hasLeftBed||state.phase==='gettingup'?'bedroom':'opening',{...common,reclinedJose:true,joseTurn:state.phase==='sleeping'?0:state.phase==='waking'?Math.max(0,Math.min(1,(p-.2)/.7)):1,asleepJose:state.phase==='sleeping'||state.phase==='waking'&&p<.45,sleepWakeProgress:!state.hasLeftBed&&state.phase!=='gettingup'?(state.phase==='sleeping'?0:state.phase==='waking'?p:1):undefined,climb:state.phase==='gettingup'?p:null,wake:opts.awake?1:0,reclined:!state.hasLeftBed&&!opts.awake});
+  TreeArt(canvas, state.hasLeftBed||state.phase==='gettingup'?'bedroom':'opening',{...common,reclinedJose:true,joseTurn:state.phase==='sleeping'?0:state.phase==='waking'?Math.max(0,Math.min(1,(p-.2)/.7)):1,asleepJose:state.phase==='sleeping'||state.phase==='waking'&&p<.45,sleepWakeProgress:!state.hasLeftBed&&state.phase!=='gettingup'?(state.phase==='sleeping'?0:state.phase==='waking'?p:1):undefined,climb:state.phase==='gettingup'?p:null,wake:opts.awake?1:0,reclined:!state.hasLeftBed&&!opts.awake,afterScene({g,r,poly}){if(state.pillowSeen){r(302,125,20,20,'#d8c7a7');poly([[302,105],[323,105],[328,125],[304,132]],'#fff0d3');r(309,137,3,2,'#b88750');r(315,135,2,2,'#d8a86a');}}});
   return;
  }
  TreeArt(canvas,'snack',{...common,drawScene(h){
@@ -246,6 +247,11 @@ window.SnackArt = function(canvas, state, opts={}) {
     const q=opts.fridgeProgress||0,ease=v=>{v=Math.max(0,Math.min(1,v));return v*v*(3-2*v);},approach=ease(q/.3),back=ease((q-.65)/.35),reach=Math.sin(Math.PI*ease((q-.3)/.35)),mx=274-151*approach+151*back,my=201-35*reach;
     collaredCat(mx,my,false,1,true,false);
     if(q>.3&&q<.65){g.strokeStyle='#282c31';g.lineWidth=7;g.beginPath();g.moveTo(mx+10,my+27);g.quadraticCurveTo(mx-9,my+12,108,154);g.stroke();oval(108,154,4,3,'#42464b');gravy(107,153,.45);}
+   }else if(opts.extraGag==='groom'){
+    const q=opts.gagProgress||0,travel=q<.25?q/.25:q>.75?(1-q)/.25:1,ease=travel*travel*(3-2*travel),mx=274-148*ease;
+    if(q>.2&&q<.5){g.save();g.beginPath();g.rect(42,122,77,55);g.clip();g.globalAlpha=.32;g.translate(230,0);g.scale(-1,1);cat(126,132,false,.7);g.restore();}
+    collaredCat(mx,201,false,1,true,false,false);
+    if(q>.48&&q<.8){const bob=still?0:Math.sin(t*8)*2;poly([[mx+23,230],[mx+16,223],[mx+10,219+bob],[mx+14,217+bob],[mx+26,226]],'#303c48');oval(mx+12,219+bob,4,3,'#414d5c');gravy(mx+13,218+bob,.7);if(still||Math.sin(t*8)>0)oval(mx+13,217+bob,2,1.5,'#de94a5');}
    }else collaredCat(274,201,false,1,true,opts.discoveryPets);
    collaredCat(362,202,true,1.12,true,opts.discoveryPets);
    if(!state.tippieGone){if(opts.tippieReaction)dog(190,212,1.05,0,0);else{walkingTippie(180+(opts.running?p*340:0),213,opts.running&&!still?Math.sin(p*30):0,'right');gravy(236+p*340,228,.7);}}
@@ -264,7 +270,9 @@ window.SnackArt = function(canvas, state, opts={}) {
      const reveal=Math.min(1,(turn-.24)/.76),ease=reveal*reveal*(3-2*reveal),headY=199+31*ease;
      // The couch edge conceals her body; only her head and front paws slide into view.
      g.save();g.beginPath();g.rect(304,231,62,49);g.clip();
-     oval(320,headY+29,6,4,'#e8dfca');oval(340,headY+29,6,4,'#e8dfca');
+     const offer=state.pawOffered?1:opts.extraGag==='paw'?Math.min(1,(opts.gagProgress||0)*2):0;
+     oval(320,headY+29,6,4,'#e8dfca');
+     if(offer){g.strokeStyle='#eee4d0';g.lineWidth=6;g.beginPath();g.moveTo(340,headY+29);g.quadraticCurveTo(349,headY+24,350,headY+29-13*offer);g.stroke();oval(350,headY+29-13*offer,5,4,'#f5ecd9');}else oval(340,headY+29,6,4,'#e8dfca');
      g.save();g.translate(315,headY);g.scale(1.05,1.05);g.beginPath();g.rect(-1,-2,33,30);g.clip();dog(0,0,1,0,0);gravy(17,19,.8);g.restore();g.restore();
     }
    }
@@ -272,6 +280,10 @@ window.SnackArt = function(canvas, state, opts={}) {
    oval(284,258,4,3,'#b68b57');oval(286,256,2,2,'#e7ba78');
    if(opts.crumbGag&&(opts.crumbProgress||0)>.15&&(opts.crumbProgress||0)<.88){poly([[329,240],[326-22*slide,245],[318-22*slide,250],[329,255]],'#f2ead7');oval(318-22*slide,249,3,3,'#343a39');}
    g.save();g.translate(cx,256);g.rotate(-.1);oval(0,0,19,12,'#416e73');oval(0,-1,17,10,'#91b9b2');line(-12,-5,12,-5,'#c2d8c8');g.restore();
+   if(state.guardCushion||opts.extraGag==='guard'){
+    const q=state.guardCushion||still?1:opts.gagProgress||0,ease=q*q*(3-2*q),ax=35+235*ease;
+    oval(ax+17,262,18,3,'#385353');collaredCat(ax,214,true,1,true,false);
+   }
   }else{
    floor('lino');windowAt(33,35,65,85);r(167,37,119,95,'#cfbe9d');r(173,43,107,83,'#a1bdc0');r(152,140,150,12,'#e7dbbd');r(161,152,130,42,'#b7b9a0');oval(222,143,30,5,'#80a6ac');r(218,123,5,19,'#d9e1d0');r(218,122,17,4,'#d9e1d0');r(40,131,50,55,'#e8eadc');oval(65,184,30,12,'#ecebdb');r(49,185,33,31,'#c9d5c8');r(375,37,62,154,'#a78c6b');r(381,43,50,148,'#687d77');
   }

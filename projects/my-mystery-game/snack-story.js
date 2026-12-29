@@ -5,6 +5,9 @@ window.SnackStory = {
  clatter:[['Desiree','Oh no… what are those fur-children up to now?']],
  ending:[['Desiree','Mystery solved. One midnight snack, three furry accomplices… and one very suspicious boyfriend.'],['Jose','In my defense, I was going to quit cold turkey.'],['Desiree','Tomorrow, we’re putting a lock on the leftovers.']],
  asides:{
+  grooming:'Destroying evidence and grooming. Very efficient.',
+  lawyer:'Oh, good. The evidence has a lawyer.',
+  paw:'A handshake? Tippie, I make no promises about keeping this quiet.',
   buffet:'The buffet is closed, sir.',
   cushion:'Tippie, that cushion is not an alibi.',
   cushionLook:'Interesting. This cushion appears to have a turkey filling.',
@@ -40,6 +43,8 @@ window.SnackStory = {
  'max-photo':'Max’s little portrait is crooked. Even his picture refuses to follow the rules.',
  'arlo-photo':'Arlo looks very dignified. The artist wisely left out the plastic lid.',
  'tippie-photo':'Tippie’s portrait captures her sweet face and her excellent knowledge of snack locations.',
+ pillow:'Jose’s pillow has acquired a tiny turkey crumb. A very soft hiding place for hard evidence.',
+ 'arlo-guard':'Arlo is sitting on the cushion that hides Tippie’s crumb. Legal representation has arrived.',
  cushion:'A loose blue-green cushion beside a suspicious little turkey crumb.',
  couch:'A soft blue-green couch, raised just enough for one conspicuously hidden dog.',
  window:'The squirrel offers an acorn as if this were a potluck. Nobody sent him an invitation.',

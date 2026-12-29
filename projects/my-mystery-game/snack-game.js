@@ -3,7 +3,7 @@
  const $=s=>document.querySelector(s), R=SnackRules, S=SnackStory, reduced=matchMedia('(prefers-reduced-motion: reduce)');
  const tw=createTreeTypewriter({reduced});
  let state=R.fresh(), started=false, x=105, target=105, pendingRoom=null, time=0, last=0, raf=0, suspended=false;
- let sequence=null, transition=0, captionTime=0, beepTime=0, musicTime=0, musicNote=0, musicMode='silent', kitchenMusic=0, glow=0, reaction=0, acorn=0, whineTime=0, discoveryTime=0, peekTail=0, endingLaugh=0, endTime=0, endRequested=false, snugglePurr=false, photoTiltTime=.55, pictureStartX=105, photoFixedAt=136;
+ let sequence=null, transition=0, captionTime=0, beepTime=0, musicTime=0, musicNote=0, musicMode='silent', kitchenMusic=0, glow=0, reaction=0, acorn=0, whineTime=0, discoveryTime=0, peekTail=0, endingLaugh=0, endTime=0, endRequested=false, snugglePurr=false, photoTiltTime=.55, pictureStartX=105, photoFixedAt=136, gag=null;
  let exitGesture=null, flight=null, detailClue=null, detailNew=false, queue=[], returnFocus=null, confirmAction=null, drag=null, keyDrag=null, replay=0, replayTime=0, replayCue=0;
  const durations=[7.8,4.4,5.8,6.8], rooms={bedroom:'The bedroom',bathroom:'The bathroom',kitchen:'The kitchen',living:'The living room'};
  const audio={
@@ -102,6 +102,9 @@
  }
  function requestEnd(){if(state.phase==='snuggle')endRequested=true;else if(state.phase==='endingready')showEnd();}
  function showEnd(){audio.stop();endingLaugh=0;state.phase='end';endTime=0;clearSpeech();render();startLoop();}
+ const extraGags={groom:{duration:3.8,line:'grooming',status:'Max checks his reflection in the refrigerator door, then licks his gravy-covered paw.'},guard:{duration:1.7,line:'lawyer',status:'Arlo settles on the cushion hiding Tippie’s turkey crumb.'},paw:{duration:1.3,line:'paw',status:'Tippie offers Desiree one very innocent paw.'}};
+ function startExtraGag(id){gag=id;target=x;pendingRoom=null;transition=0;state.phase='petgag';clearSpeech();render();announce(extraGags[id].status);if(reduced.matches)finishExtraGag();else startLoop();}
+ function finishExtraGag(){const id=gag;gag=null;if(id==='guard')state.guardCushion=true;if(id==='paw')state.pawOffered=true;showAside(extraGags[id].line);}
  function showAside(id){showSequence([['Desiree',S.asides[id]]],()=>{explore();maybeJoke();});}
  function startFridgeGag(){state.buffetSeen=true;state.phase='fridgegag';transition=0;target=x;pendingRoom=null;clearSpeech();render();announce('Max tries the closed refrigerator handle.');if(reduced.matches)finishFridgeGag();else startLoop();}
  function finishFridgeGag(){showAside('buffet');}
@@ -145,7 +148,7 @@
  function finishDiscoveryGlance(){state.phase='dialogue';render();say(...sequence.lines[sequence.index]);$('#speech').focus();}
  function enter(room){
   if(!R.routes[state.room].includes(room))return;
-  audio.stop(false,true);kitchenMusic=0;if(state.room==='living'){state.photoStraight=false;photoTiltTime=.55;}pendingRoom=null;state.room=room;x=target=room==='bedroom'?78:room==='living'?35:105;clearSpeech();$('#observation').hidden=true;
+  audio.stop(false,true);kitchenMusic=0;if(state.room==='living'){state.photoStraight=false;photoTiltTime=.55;}pendingRoom=null;if(room==='kitchen')state.guardCushion=false;state.room=room;x=target=room==='bedroom'?78:room==='living'?35:105;clearSpeech();$('#observation').hidden=true;
   if(room==='kitchen'&&!state.discovered){state.discovered=true;kitchenMusic=4;state.phase='discoveryarrival';transition=0;discoveryTime=0;target=x;render();announce('Desiree stops in the doorway, eyes wide at the open refrigerator and three suspects.');if(reduced.matches)finishDiscoveryArrival();else startLoop();}
   else if(room==='living'&&state.tippieGone&&!state.crumbHidden)startCrumbGag();
   else {explore();maybeJoke();}
@@ -182,11 +185,11 @@
    if(state.room==='living'){
     hotspot('Look at the couch','couch',[44,35,51,45]);
     hotspot('Look at the family portrait','family-photo',[33.5,12,18,23]);hotspot(state.photoStraight?'Look at Max’s portrait':'Straighten Max’s portrait','max-photo',[26.3,33.5,7.4,14]);
-    hotspot('Look at Arlo’s portrait','arlo-photo',[33.5,34.5,5.9,12]);hotspot('Look at Tippie’s portrait','tippie-photo',[39.7,34.5,5.9,12]);hotspot('Look at the loose cushion','cushion',[55,85,10,12]);
+    hotspot('Look at Arlo’s portrait','arlo-photo',[33.5,34.5,5.9,12]);hotspot('Look at Tippie’s portrait','tippie-photo',[39.7,34.5,5.9,12]);hotspot(state.guardCushion?'Talk to Arlo guarding the cushion':'Look at the loose cushion',state.guardCushion?'arlo-guard':'cushion',[55,79,10,18]);
     if(state.tippieGone)hotspot(state.peeked?'Inspect Tippie’s gravy nose':'Ask Tippie to peek out','tippie',[62,79,15,18]);
     hotspot('Look through the window','window',[6,12,20,39]);
    }
-   if(state.room==='bedroom')hotspot('Talk to Jose','jose',[62,34,18,28]);
+   if(state.room==='bedroom'){hotspot('Talk to Jose','jose',[62,34,18,28]);hotspot('Look under Jose’s pillow','pillow',[62,38,10,14]);}
    for(const room of R.routes[state.room]){
     const side=exitSide(state.room,room),box=state.room==='bedroom'?[room==='bathroom'?8:15,32,room==='bathroom'?7:8,20]:state.room==='kitchen'&&side==='left'?[0,room==='bedroom'?51:76,7,24]:null;
     const b=hotspot('Walk to '+room,'room:'+room,box,'exit '+side);b.dataset.destination=room[0].toUpperCase()+room.slice(1);b.title=b.dataset.destination;
@@ -198,6 +201,8 @@
  }
  function draw(){
   const s=sequence?.lines[sequence.index]?.[0]||'';
+  $('#snack-game').dataset.petGag=gag||'';$('#snack-game').dataset.guardCushion=String(state.guardCushion);$('#snack-game').dataset.pawOffered=String(state.pawOffered);$('#snack-game').dataset.pillowSeen=String(state.pillowSeen);
+  $('#snack-game').dataset.snackSearch=String(state.phase==='end'&&(reduced.matches||endTime>=2.6&&endTime<6.8));
   $('#snack-game').dataset.photoStraight=String(state.photoStraight);$('#snack-game').dataset.crumbHidden=String(state.crumbHidden);$('#snack-game').dataset.buffetSeen=String(state.buffetSeen);
   const straighten=state.phase==='picturefix'?Math.max(0,Math.min(1,(transition-.65)/.2)):0,fixingPicture=state.phase==='picturefix'&&transition>=.65;
   const photoAngle=state.photoStraight?0:state.phase==='picturefix'?.18*(1-straighten):reduced.matches?.18:.18*Math.min(1,photoTiltTime/.55);
@@ -218,6 +223,7 @@
   $('#snack-game').dataset.crashReaction=hearingCrash?(turned?'turned-to-kitchen':'startled'):'';
   SnackArt($('#scene'),state,{time,x,awake:started&&state.phase!=='sleeping',reduced:reduced.matches,walking:Math.abs(target-x)>.5,facing:fixingPicture?'back':turned||lookingBack?'left':target>x+.5?'right':target<x-.5?'left':'front',expression:hearingCrash||state.phase==='discoveryarrival'?'startled':discovery?'suspicious':'neutral',startleLift:reacting&&!turned&&!reduced.matches?Math.sin(transition/.35*Math.PI)*2:0,
    progress:state.phase==='waking'?Math.min(1,transition/1.1):state.phase==='gettingup'?Math.min(1,transition/1.8):state.phase==='run'?Math.min(1,transition/1.1):state.phase==='peeking'?Math.max(0,Math.min(1,(transition-.45)/1.35)):Math.min(1,replayTime/durations[replay]),
+   extraGag:gag,gagProgress:gag?Math.min(1,transition/extraGags[gag].duration):0,
    fridgeGag:state.phase==='fridgegag',fridgeProgress:Math.min(1,transition/3),crumbGag:state.phase==='crumbgag',crumbProgress:state.phase==='crumbgag'?Math.min(1,transition/2.2):state.crumbHidden?1:0,photoAngle,fixingPicture,
    discoveryPets:discovery,discoveryTime,tippieReaction:discovery||state.phase==='tippieglance',tippieLookRight:lookingBack||state.phase==='tippieglance',
    running:state.phase==='run',peeking:state.phase==='peeking',peekTail,speaker:s,talking:tw.isActive($('#line')),reaction:reaction>0,
@@ -243,10 +249,12 @@
   if(id==='max-photo'){if(state.photoStraight)showAside('maxPhotoStraight');else startPictureFix();return;}
   if(id==='arlo-photo'){showAside('arloPhoto');return;}
   if(id==='tippie-photo'){showAside('tippiePhoto');return;}
-  if(id==='cushion'){showAside('cushionLook');return;}
+  if(id==='cushion'){startExtraGag('guard');return;}
+  if(id==='arlo-guard'){audio.play('arlo',.65);showAside('lawyer');return;}
+  if(id==='pillow'){state.pillowSeen=true;showSequence([['Jose','I’d like to speak to my pillow.']],explore);return;}
   if(id==='tippie'&&!state.peeked){state.phase='peeking';transition=0;peekTail=Math.sin(time*12)*.6;audio.play('bark');render();announce('Tippie freezes, then slowly peeks out from under the couch.');startLoop();return;}
   if(R.order.includes(id)){inspect(id);return;}
-  if(id==='max-pet'){audio.play('max');observe('max');return;}
+  if(id==='max-pet'){audio.play('max',.6);startExtraGag('groom');return;}
   if(id==='window'){acorn=3.6;observe('window');startLoop();return;}
   if(id==='jose'){showSequence([['Jose','I’ll save my next dad joke for later. Go solve your mystery!']],explore);return;}
   observe(id);
@@ -263,7 +271,7 @@
   render();openDialog('#detail');$('#detail').tabIndex=-1;$('#detail').focus();
   if(id==='arlo')audio.play('arlo');if(id==='max')audio.play('max');if(id==='tippie')audio.play('tippie');
  }
- function clueComment(id){showSequence([['Desiree',S.clues[id].speech]],()=>{explore();if(returnFocus?.isConnected)returnFocus.focus();maybeJoke();});}
+ function clueComment(id){showSequence([['Desiree',S.clues[id].speech]],()=>{if(id==='tippie'&&!state.pawOffered){startExtraGag('paw');return;}explore();if(returnFocus?.isConnected)returnFocus.focus();maybeJoke();});}
  function finishClueFlight(){
   const id=flight.id;flight=null;$('#clue-flight').hidden=true;glow=1.6;render();clueComment(id);
  }
@@ -356,7 +364,7 @@
  function restart(){
   audio.stop();tw.clear();sequence=null;queue=[];exitGesture=null;flight=null;$('#clue-flight').hidden=true;detailNew=false;detailClue=null;cancelDrag();keyDrag=null;
   for(const d of document.querySelectorAll('dialog[open]'))d.close();
-  state=R.fresh();started=false;audio.on=true;$('#sound').textContent='Sound: on';$('#sound').setAttribute('aria-pressed','true');x=target=105;pendingRoom=null;time=transition=captionTime=beepTime=musicTime=glow=reaction=acorn=whineTime=discoveryTime=peekTail=endingLaugh=endTime=0;musicNote=0;musicMode='silent';kitchenMusic=0;endRequested=snugglePurr=false;photoTiltTime=.55;pictureStartX=105;photoFixedAt=136;
+  state=R.fresh();started=false;audio.on=true;$('#sound').textContent='Sound: on';$('#sound').setAttribute('aria-pressed','true');x=target=105;pendingRoom=null;time=transition=captionTime=beepTime=musicTime=glow=reaction=acorn=whineTime=discoveryTime=peekTail=endingLaugh=endTime=0;musicNote=0;musicMode='silent';kitchenMusic=0;endRequested=snugglePurr=false;photoTiltTime=.55;pictureStartX=105;photoFixedAt=136;gag=null;
   $('#caption').textContent='';$('#observation').hidden=true;$('#the-end').hidden=true;clearSpeech();render();begin();resume();startLoop();
  }
  function frame(now){
@@ -371,6 +379,7 @@
    if(started&&state.fridgeOpen&&state.phase!=='replay'&&state.phase!=='end'){
     beepTime+=dt;if(beepTime>=3.5){beepTime=0;audio.cue('beep');caption('BEEP BEEP — from the kitchen',.55);}
    }
+   if(state.phase==='petgag'){transition+=dt;if(transition>=extraGags[gag].duration)finishExtraGag();}
    if(state.phase==='fridgegag'){transition+=dt;if(transition>=3)finishFridgeGag();}
    if(state.phase==='crumbgag'){const previous=transition;transition+=dt;if(previous<.55&&transition>=.55)audio.cue('rustle');if(transition>=2.2)finishCrumbGag();}
    if(state.phase==='picturefix'){transition+=dt;const u=Math.min(1,transition/.65),smooth=u*u*(3-2*u);x=pictureStartX+(136-pictureStartX)*smooth;if(transition>=.85)finishPictureFix();}

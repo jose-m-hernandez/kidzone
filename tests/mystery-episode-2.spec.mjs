@@ -1,8 +1,8 @@
 import {test,expect} from '@playwright/test';
 const root='/projects/my-mystery-game/';
 async function finishDialogue(page){
- for(let i=0;i<35&&['dialogue','joke','discoveryglance'].includes(await page.locator('#snack-game').getAttribute('data-phase'));i++){
-  if(await page.locator('#snack-game').getAttribute('data-phase')==='discoveryglance')await phase(page,'dialogue');
+ for(let i=0;i<35&&['dialogue','joke','discoveryglance','petgag'].includes(await page.locator('#snack-game').getAttribute('data-phase'));i++){
+  if(await page.locator('#snack-game').getAttribute('data-phase')==='discoveryglance'||await page.locator('#snack-game').getAttribute('data-phase')==='petgag')await phase(page,'dialogue');
   await page.locator('#speech').press('Enter');await page.waitForTimeout(30);
  }
 }
@@ -21,6 +21,7 @@ async function inspect(page,id){
 }
 for(const narrow of [false,true]){
  test('Midnight Snack complete '+(narrow?'phone reduced motion':'desktop animated')+' investigation',async({page,baseURL})=>{
+  test.setTimeout(120000);
   await page.setViewportSize(narrow?{width:390,height:844}:{width:1280,height:900});
   await page.emulateMedia({reducedMotion:narrow?'reduce':'no-preference'});
   await page.addInitScript(()=>{window.plateStarts=0;window.departureWhines=0;window.musicStarts=0;const oscillatorStart=OscillatorNode.prototype.start;OscillatorNode.prototype.start=function(...args){if(['calm','circus'].includes(document.querySelector('#snack-game')?.dataset.music))window.musicStarts++;return oscillatorStart.apply(this,args);};const original=HTMLMediaElement.prototype.play;HTMLMediaElement.prototype.play=function(...args){if(this.src.includes('tippie-whimper.wav')){window.departureWhines++;window.departureWhine=this;}if(this.src.includes('arlo-purr.mp3'))window.cartoonPurr=this;if(this.src.includes('plate-smash.mp3')){this.addEventListener('playing',()=>window.plateStarts++,{once:true});window.plateSound=this;}return original.apply(this,args);};});
@@ -38,7 +39,7 @@ for(const narrow of [false,true]){
   expect(caption.y).toBeGreaterThan(speech.y+speech.height);
   // Jose turns toward Desiree and visibly articulates his unskipped reply.
   for(let i=0;i<12&&(await page.locator('#line').getAttribute('aria-label'))!=='I was hoping that was part of my dream.';i++){
-   if(await page.locator('#snack-game').getAttribute('data-phase')==='discoveryglance')await phase(page,'dialogue');
+   if(await page.locator('#snack-game').getAttribute('data-phase')==='discoveryglance'||await page.locator('#snack-game').getAttribute('data-phase')==='petgag')await phase(page,'dialogue');
   await page.locator('#speech').press('Enter');await page.waitForTimeout(30);
   }
   await expect(page.locator('#speaker')).toHaveText('Jose');
@@ -85,6 +86,7 @@ for(const narrow of [false,true]){
   await phase(page,'explore');
   await expect(page.locator('[data-id="tippie"]')).toHaveCount(0);
   await page.getByRole('button',{name:'Walk to bedroom',exact:true}).dblclick();await expect(page.locator('#snack-game')).toHaveAttribute('data-room','bedroom');
+  await page.locator('[data-id="pillow"]').click();await phase(page,'dialogue');await expect(page.locator('#line')).toHaveAttribute('aria-label','I’d like to speak to my pillow.');await expect(page.locator('#snack-game')).toHaveAttribute('data-pillow-seen','true');await finishDialogue(page);
   await expect(page.getByRole('button',{name:'Walk to bathroom',exact:true})).toBeVisible();await page.getByRole('button',{name:'Walk to kitchen',exact:true}).dblclick();await expect(page.locator('#snack-game')).toHaveAttribute('data-room','kitchen');await phase(page,'explore');await expect(page.locator('#snack-game')).toHaveAttribute('data-music','calm');
   expect(await page.evaluate(()=>window.departureWhines)).toBe(1);await page.waitForFunction(()=>window.departureWhine.paused);
   await page.getByRole('button',{name:'Close the refrigerator',exact:true}).click();
@@ -92,6 +94,7 @@ for(const narrow of [false,true]){
   await expect(page.locator('[data-id="max"]')).toHaveCSS('cursor',/inspect-cursor\.png/);await expect(page.getByRole('button',{name:'Walk to living',exact:true})).toHaveCSS('cursor','e-resize');
   await page.locator('[data-id="max"]').focus();await page.locator('[data-id="max"]').press('Shift+F10');
   await expect(page.locator('#observation')).toContainText('green collar');await page.locator('#observation').click();
+  await page.locator('[data-id="max-pet"]').click();await phase(page,'dialogue');await expect(page.locator('#line')).toHaveAttribute('aria-label','Destroying evidence and grooming. Very efficient.');await finishDialogue(page);
   await inspect(page,'max');await inspect(page,'fork');await expect(page.locator('#count')).toHaveText('2');
   // A modal and returning from the menu confirmation preserve collected clues.
   await page.locator('#bag').click();await expect(page.locator('#play')).toBeDisabled();await expect(page.locator('#snack-game')).toHaveAttribute('data-music','calm');const boardTones=await page.evaluate(()=>window.musicStarts);await expect.poll(()=>page.evaluate(()=>window.musicStarts)).toBeGreaterThan(boardTones);
@@ -99,6 +102,8 @@ for(const narrow of [false,true]){
   await page.locator('#episodes').click();await page.locator('#cancel').click();await expect(page.locator('#count')).toHaveText('2');
   await page.getByRole('button',{name:'Walk to living',exact:true}).click();await expect(page.locator('#snack-game')).toHaveAttribute('data-room','living');
   await phase(page,'dialogue');await expect(page.locator('#line')).toHaveAttribute('aria-label','Tippie, that cushion is not an alibi.');await finishDialogue(page);await expect(page.locator('#snack-game')).toHaveAttribute('data-crumb-hidden','true');
+  await page.locator('[data-id="cushion"]').click();await phase(page,'dialogue');await expect(page.locator('#line')).toHaveAttribute('aria-label','Oh, good. The evidence has a lawyer.');await finishDialogue(page);await expect(page.locator('#snack-game')).toHaveAttribute('data-guard-cushion','true');
+  await page.locator('[data-id="arlo-guard"]').click();await phase(page,'dialogue');await finishDialogue(page);await expect(page.locator('#count')).toHaveText('2');
   for(const id of ['family-photo','arlo-photo','tippie-photo']){await page.locator('[data-id="'+id+'"]').click();await phase(page,'dialogue');await finishDialogue(page);}
   await page.locator('[data-id="max-photo"]').click();await phase(page,'dialogue');await expect(page.locator('#snack-game')).toHaveAttribute('data-photo-straight','true');await finishDialogue(page);
   const floor=await page.locator('#scene').boundingBox();await page.mouse.click(floor.x+floor.width*.85,floor.y+floor.height*.94);await expect(page.locator('#snack-game')).toHaveAttribute('data-photo-straight','false');await expect(page.locator('#count')).toHaveText('2');
@@ -110,6 +115,7 @@ for(const narrow of [false,true]){
   await expect(page.locator('#detail-caption')).toContainText('Gravy on Tippie');
   await page.screenshot({path:'/private/tmp/snack-'+(narrow?'phone':'desktop')+'-closeup.png',fullPage:true});
   await page.locator('#detail').press('Escape');await phase(page,'dialogue');await expect(page.locator('#line')).toHaveAttribute('aria-label','Tippie, I see you’ve been helping with the dishes.');await finishDialogue(page);
+  await expect(page.locator('#snack-game')).toHaveAttribute('data-paw-offered','true');
   await expect(page.locator('#snack-game')).toHaveAttribute('data-peeked','true');await expect(page.getByRole('button',{name:'Inspect Tippie’s gravy nose',exact:true})).toBeVisible();
   await page.getByRole('button',{name:'Walk to kitchen',exact:true}).click();await expect(page.locator('#snack-game')).toHaveAttribute('data-room','kitchen');
   await inspect(page,'arlo');await expect(page.locator('#count')).toHaveText('4');
@@ -158,6 +164,7 @@ for(const narrow of [false,true]){
   await page.waitForTimeout(250);await phase(page,'endingready');await page.screenshot({path:'/private/tmp/snack-ending-snuggle-'+(narrow?'phone':'desktop')+'.png',fullPage:true});
   await page.getByRole('button',{name:'Show The End',exact:true}).click();await phase(page,'end');await expect(page.locator('#snack-game')).toHaveAttribute('data-music','circus');await expect(page.locator('#the-end')).toBeVisible();
   await expect(page.locator('#episode-three')).toHaveText('Episode 3 coming soon');await expect(page.locator('#snack-game')).toHaveAttribute('data-episode-three-ready','true');
+  await expect(page.locator('#snack-game')).toHaveAttribute('data-snack-search','true');
   await page.screenshot({path:'/private/tmp/snack-ending-finale-'+(narrow?'phone':'desktop')+'.png',fullPage:true});expect(errors).toEqual([]);expect(remote).toEqual([]);
   await page.getByRole('button',{name:'Choose Episode',exact:true}).click();await expect(page.getByRole('heading',{name:'Choose a Mystery'})).toBeVisible();
   // The other episode starts through the same menu and can return safely.
