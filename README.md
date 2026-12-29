@@ -35,7 +35,7 @@ screenshots of the games with made-up content, and
 
 ## How it's built
 
-![A kid brings an idea, the new-game skill asks questions, and a parent reviews the plan. Riskier ideas pause for approval. The agent drafts the game, then the kid and parent play and refine it. A small pull request goes through automated checks for undeclared URLs, camera use, file upload, and browser storage. The game goes live on GitHub Pages.](docs/images/production-flow.svg)
+![Five steps: an idea; a parent guides, and riskier ideas wait for approval; an agent builds a draft, one small pull request at a time; checks run for house rules and logic tests; the game is playable, with no accounts and no chat; then they play it and change it together.](docs/readme-path.svg)
 
 What keeps a fast, agent-driven loop safe for kids:
 
